@@ -5,7 +5,6 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
 import { removeTemporaryDirectories } from "../../glossary/glossary-test-utils";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
-import type * as GlossaryModule from "../../glossary/glossary";
 import type * as GlossaryRepositoryModule from "../../glossary/glossary-repository";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 import type { Term } from "../../glossary/glossary-types";
@@ -21,21 +20,26 @@ vi.mock("@raycast/utils", async (importOriginal) => ({
   ...(await importOriginal<typeof RaycastUtils>()),
   showFailureToast: vi.fn<() => Promise<void>>().mockResolvedValue(),
 }));
-vi.mock("../../glossary/glossary", async (importOriginal) => ({
-  ...(await importOriginal<typeof GlossaryModule>()),
-  loadGlossarySource: async (path: string, signal?: AbortSignal): Promise<string> => {
-    const loadedTerms = await mocks.load(path, signal);
-    return `terms: ${JSON.stringify(loadedTerms)}\n`;
-  },
-}));
 vi.mock("../../glossary/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> =>
     Promise.resolve({ createParent: false, path: mocks.path }),
 }));
-vi.mock("../../glossary/glossary-repository", async (importOriginal) => ({
-  ...(await importOriginal<typeof GlossaryRepositoryModule>()),
-  saveGlossaryChange: mocks.save,
-}));
+vi.mock("../../glossary/glossary-repository", async (importOriginal) => {
+  const actual = await importOriginal<typeof GlossaryRepositoryModule>();
+  return {
+    ...actual,
+    glossaryRepository: ({
+      path,
+      ...location
+    }: GlossaryRepositoryModule.GlossaryLocation): GlossaryRepositoryModule.GlossaryRepository => ({
+      ...actual.glossaryRepository({ path, ...location }),
+      add: async (term) => mocks.save(path, { term, type: "add" }),
+      delete: async (original) => mocks.save(path, { original, type: "delete" }),
+      edit: async (original, term) => mocks.save(path, { original, term, type: "edit" }),
+      loadSource: async (signal) => `terms: ${JSON.stringify(await mocks.load(path, signal))}\n`,
+    }),
+  };
+});
 vi.mock("../../utils/prepare-markdown-for-display", async (importOriginal) => {
   const original = await importOriginal<typeof MarkdownRenderer>();
   return {

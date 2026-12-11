@@ -1,10 +1,10 @@
 import { readFile, writeFile, type FileHandle } from "node:fs/promises";
 
-import { glossaryFileSystem, saveGlossaryChange } from "./glossary-repository";
+import { glossaryFileSystem } from "./glossary-repository";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { GlossaryError, loadGlossary } from "./glossary";
-import { removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { GlossaryError } from "./glossary";
+import { loadGlossary, removeTemporaryDirectories, saveGlossaryChange, writeGlossary } from "./glossary-test-utils";
 
 afterEach(async () => {
   vi.restoreAllMocks();

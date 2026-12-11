@@ -10,17 +10,21 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type * as RaycastUtils from "@raycast/utils";
 import type * as GlossaryRepositoryModule from "../../glossary/glossary-repository";
 import Command from "./add-term";
-import { isExistingGlossaryFile } from "../../glossary/glossary-repository";
 import { TermForm } from "../../components/term-form";
-import { GlossaryError, loadGlossary } from "../../glossary/glossary";
+import { GlossaryError } from "../../glossary/glossary";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
+import {
+  createTemporaryPath,
+  loadGlossary,
+  removeTemporaryDirectories,
+  writeGlossary,
+} from "../../glossary/glossary-test-utils";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 
 const mocks = vi.hoisted(() => ({
+  existsChecks: vi.fn<(path: string) => void>(),
   glossaryTarget: { createParent: false, path: "/tmp/glossary.yaml" },
-  saveGlossaryChange:
-    vi.fn<(path: string, change: GlossaryChange, options?: { createParent?: boolean }) => Promise<void>>(),
+  saveGlossaryChange: vi.fn<(path: string, change: GlossaryChange) => Promise<void>>(),
 }));
 
 vi.mock("@raycast/utils", async (importOriginal) => ({
@@ -34,8 +38,20 @@ vi.mock("../../glossary/glossary-repository", async (importOriginal) => {
   const actual = await importOriginal<typeof GlossaryRepositoryModule>();
   return {
     ...actual,
-    isExistingGlossaryFile: vi.fn<typeof actual.isExistingGlossaryFile>(actual.isExistingGlossaryFile),
-    saveGlossaryChange: mocks.saveGlossaryChange,
+    glossaryRepository: (
+      location: GlossaryRepositoryModule.GlossaryLocation,
+    ): GlossaryRepositoryModule.GlossaryRepository => {
+      const glossary = actual.glossaryRepository(location);
+      return {
+        ...glossary,
+        add: async (term) => mocks.saveGlossaryChange(location.path, { term, type: "add" }),
+        edit: async (original, term) => mocks.saveGlossaryChange(location.path, { original, term, type: "edit" }),
+        exists: (): boolean => {
+          mocks.existsChecks(location.path);
+          return glossary.exists();
+        },
+      };
+    },
   };
 });
 
@@ -75,7 +91,11 @@ describe("standalone Add Term folder creation", () => {
     const glossaryFile = join(selectedFolder, "glossary.yaml");
     const actual = await vi.importActual<typeof GlossaryRepositoryModule>("../../glossary/glossary-repository");
     mocks.glossaryTarget = { createParent: false, path: glossaryFile };
-    mocks.saveGlossaryChange.mockImplementation(actual.saveGlossaryChange);
+    mocks.saveGlossaryChange.mockImplementation(async (path, change) =>
+      change.type === "add"
+        ? actual.glossaryRepository({ path }).add(change.term)
+        : Promise.reject(new Error(change.type)),
+    );
 
     render(<Command />);
     await screen.findByTestId("term");
@@ -115,13 +135,13 @@ describe("standalone Add Term Open With action", () => {
 
     render(<Command />);
     await screen.findByTestId("term");
-    expect(isExistingGlossaryFile).toHaveBeenCalledTimes(1);
+    expect(mocks.existsChecks).toHaveBeenCalledTimes(1);
 
     fireEvent.change(screen.getByTestId("term"), { target: { value: "Synthetic term" } });
     fireEvent.change(screen.getByTestId("definition"), { target: { value: "Synthetic definition" } });
 
     expect(screen.getByRole("button", { name: "Open Glossary With…" }).dataset.path).toBe(mocks.glossaryTarget.path);
-    expect(isExistingGlossaryFile).toHaveBeenCalledTimes(1);
+    expect(mocks.existsChecks).toHaveBeenCalledTimes(1);
   });
 });
 

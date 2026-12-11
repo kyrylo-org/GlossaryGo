@@ -1,7 +1,5 @@
-import type { GlossaryChange } from "../../glossary/apply-glossary-change";
 import { GlossaryError } from "../../glossary/glossary-error";
-import type { GlossaryTarget } from "../../glossary/glossary-target";
-import type { SaveGlossaryChangeOptions } from "../../glossary/glossary-repository";
+import type { GlossaryRepository } from "../../glossary/glossary-repository";
 import { validateTermForm, type TermFormValues } from "../../components/term-form-logic";
 
 export type QuickAddTermArguments = TermFormValues;
@@ -13,10 +11,9 @@ export type QuickAddTermFailure = Readonly<{
 
 type QuickAddTermOptions = Readonly<{
   arguments: QuickAddTermArguments;
-  glossaryTarget: GlossaryTarget;
+  glossary: Pick<GlossaryRepository, "add">;
   onFailure: (failure: QuickAddTermFailure) => Promise<void>;
   onSuccess: () => Promise<void>;
-  saveChange: (path: string, change: GlossaryChange, options?: SaveGlossaryChangeOptions) => Promise<void>;
 }>;
 
 const unknownSaveErrorMessage = "The glossary file could not be saved. Try again.";
@@ -33,12 +30,7 @@ export const runQuickAddTerm = async (options: QuickAddTermOptions): Promise<boo
   }
 
   try {
-    const change: GlossaryChange = { term, type: "add" };
-    if (options.glossaryTarget.createParent) {
-      await options.saveChange(options.glossaryTarget.path, change, { createParent: true });
-    } else {
-      await options.saveChange(options.glossaryTarget.path, change);
-    }
+    await options.glossary.add(term);
   } catch (error: unknown) {
     await options.onFailure({
       kind: "save",

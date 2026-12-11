@@ -4,7 +4,7 @@ import { useRef, useState, type ReactElement } from "react";
 
 import { openSelectionWithFeedback } from "../utils/open-glossary-selection";
 import { runAction } from "../utils/run-action";
-import { saveGlossaryChange } from "../glossary/glossary-repository";
+import { glossaryRepository } from "../glossary/glossary-repository";
 import type { Term } from "../glossary/glossary-types";
 import { OpenGlossaryFileAction } from "./open-glossary-file-action";
 import { RevealGlossaryFileAction } from "./reveal-glossary-file-action";
@@ -72,10 +72,11 @@ type SubmitTermFormOptions = Readonly<{
 const submitTermForm = async (options: SubmitTermFormOptions): Promise<boolean> => {
   const { props } = options;
   return runTermFormSubmission({
-    ...(props.mode === "add"
-      ? { mode: "add" as const, ...(props.createParent === true ? { createParent: true } : {}) }
-      : { mode: "edit" as const, original: props.original }),
-    glossaryFile: props.glossaryFile,
+    ...(props.mode === "add" ? { mode: "add" as const } : { mode: "edit" as const, original: props.original }),
+    glossary: glossaryRepository({
+      createParent: props.mode === "add" && props.createParent === true,
+      path: props.glossaryFile,
+    }),
     onEditConflict: async (message: string): Promise<void> => {
       if (props.mode === "edit") {
         await showEditConflict(message, props.onReload);
@@ -89,7 +90,6 @@ const submitTermForm = async (options: SubmitTermFormOptions): Promise<boolean> 
     },
     onSaved: props.onSaved,
     onSubmittingChange: options.onSubmittingChange,
-    saveChange: saveGlossaryChange,
     submitting: options.submitting,
     values: options.values,
   });

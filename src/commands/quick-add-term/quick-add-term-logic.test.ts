@@ -3,10 +3,13 @@ import { dirname, join } from "node:path";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadGlossary } from "../../glossary/glossary";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
-import { resolveGlossaryTarget } from "../../glossary/glossary-target";
-import { saveGlossaryChange } from "../../glossary/glossary-repository";
+import { glossaryRepository, resolveGlossaryTarget } from "../../glossary/glossary-repository";
+import {
+  createTemporaryPath,
+  loadGlossary,
+  removeTemporaryDirectories,
+  writeGlossary,
+} from "../../glossary/glossary-test-utils";
 import { runQuickAddTerm, type QuickAddTermFailure } from "./quick-add-term-logic";
 
 afterEach(async () => {
@@ -22,10 +25,9 @@ describe("runQuickAddTerm validation", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "  First line\nSecond line  ", term: "  API  " },
-      glossaryTarget: { createParent: false, path: glossaryFile },
+      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess,
-      saveChange: saveGlossaryChange,
     });
 
     await expect(loadGlossary(glossaryFile)).resolves.toEqual([
@@ -41,10 +43,9 @@ describe("runQuickAddTerm validation", () => {
 
     await runQuickAddTerm({
       arguments: { definition: " \n ", term: "  " },
-      glossaryTarget: { createParent: false, path: glossaryFile },
+      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
-      saveChange: saveGlossaryChange,
     });
 
     expect(onFailure).toHaveBeenCalledWith({
@@ -62,10 +63,9 @@ describe("runQuickAddTerm target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Application Programming Interface", term: "API" },
-      glossaryTarget,
+      glossary: glossaryRepository(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
-      saveChange: saveGlossaryChange,
     });
 
     await expect(loadGlossary(join(supportPath, "glossary.yaml"))).resolves.toEqual([
@@ -80,10 +80,9 @@ describe("runQuickAddTerm target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Architectural Decision Record", term: "ADR" },
-      glossaryTarget,
+      glossary: glossaryRepository(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
-      saveChange: saveGlossaryChange,
     });
 
     await expect(loadGlossary(customGlossary)).resolves.toEqual([
@@ -101,10 +100,9 @@ describe("runQuickAddTerm folder target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Architectural Decision Record", term: "ADR" },
-      glossaryTarget,
+      glossary: glossaryRepository(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
-      saveChange: saveGlossaryChange,
     });
 
     await expect(loadGlossary(join(glossaryFolder, "glossary.yaml"))).resolves.toEqual([
@@ -122,10 +120,9 @@ describe("runQuickAddTerm folder target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Architectural Decision Record", term: "ADR" },
-      glossaryTarget,
+      glossary: glossaryRepository(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
-      saveChange: saveGlossaryChange,
     });
 
     await expect(loadGlossary(existingGlossary)).resolves.toEqual([
@@ -143,10 +140,9 @@ describe("runQuickAddTerm success feedback", () => {
     await expect(
       runQuickAddTerm({
         arguments: { definition: "Application Programming Interface", term: "API" },
-        glossaryTarget: { createParent: false, path: glossaryFile },
+        glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
         onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
         onSuccess: vi.fn<() => Promise<void>>().mockRejectedValue(new Error("Toast unavailable")),
-        saveChange: saveGlossaryChange,
       }),
     ).resolves.toBe(true);
     await expect(loadGlossary(glossaryFile)).resolves.toEqual([
@@ -163,10 +159,9 @@ describe("runQuickAddTerm save failures", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Duplicate definition", term: "éclair" },
-      glossaryTarget: { createParent: false, path: glossaryFile },
+      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess,
-      saveChange: saveGlossaryChange,
     });
 
     expect(onFailure).not.toHaveBeenCalled();
@@ -181,10 +176,9 @@ describe("runQuickAddTerm save failures", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Application Programming Interface", term: "API" },
-      glossaryTarget: { createParent: false, path: glossaryFile },
+      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess,
-      saveChange: saveGlossaryChange,
     });
 
     expect(onFailure).toHaveBeenCalledWith({

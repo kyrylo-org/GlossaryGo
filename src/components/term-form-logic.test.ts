@@ -1,6 +1,5 @@
 import { describe, expect, test, vi, type Mock } from "vitest";
 
-import type { GlossaryChange } from "../glossary/apply-glossary-change";
 import { GlossaryError } from "../glossary/glossary";
 import type { Term } from "../glossary/glossary-types";
 import {
@@ -10,6 +9,10 @@ import {
   validateTermField,
   validateTermForm,
 } from "./term-form-logic";
+
+type SaveTerm = (...terms: Term[]) => Promise<void>;
+
+const glossaryWith = (save: SaveTerm): Readonly<{ add: SaveTerm; edit: SaveTerm }> => ({ add: save, edit: save });
 
 const values = {
   definition: "  First line\nSecond line  ",
@@ -73,31 +76,20 @@ describe("term form validation", () => {
 describe("runTermFormSubmission add changes", () => {
   test("submits an add with the normalized term", async () => {
     const callbacks = createCallbacks();
-    const saveChange = vi
-      .fn<(path: string, change: GlossaryChange, options?: { createParent?: boolean }) => Promise<void>>()
-      .mockResolvedValue();
+    const saveChange = vi.fn<SaveTerm>().mockResolvedValue();
     const submitting = { current: false };
 
     await expect(
       runTermFormSubmission({
         ...callbacks,
-        createParent: true,
-        glossaryFile: "/tmp/glossary.yaml",
+        glossary: glossaryWith(saveChange),
         mode: "add",
-        saveChange,
         submitting,
         values,
       }),
     ).resolves.toBe(true);
 
-    expect(saveChange).toHaveBeenCalledWith(
-      "/tmp/glossary.yaml",
-      {
-        term: { definition: values.definition, term: "API" },
-        type: "add",
-      },
-      { createParent: true },
-    );
+    expect(saveChange).toHaveBeenCalledWith({ definition: values.definition, term: "API" });
     expect(callbacks.onSaveSuccess).toHaveBeenCalledWith({ definition: values.definition, term: "API" });
     expect(callbacks.onSaved).toHaveBeenCalledWith({ definition: values.definition, term: "API" });
     expect(submitting.current).toBe(true);
@@ -108,23 +100,18 @@ describe("runTermFormSubmission edit changes", () => {
   test("submits an edit with the original snapshot", async () => {
     const callbacks = createCallbacks();
     const original = { definition: "Old definition", term: "API" };
-    const saveChange = vi.fn<(path: string, change: GlossaryChange) => Promise<void>>().mockResolvedValue();
+    const saveChange = vi.fn<SaveTerm>().mockResolvedValue();
 
     await runTermFormSubmission({
       ...callbacks,
-      glossaryFile: "/tmp/glossary.yaml",
+      glossary: glossaryWith(saveChange),
       mode: "edit",
       original,
-      saveChange,
       submitting: { current: false },
       values,
     });
 
-    expect(saveChange).toHaveBeenCalledWith("/tmp/glossary.yaml", {
-      original,
-      term: { definition: values.definition, term: "API" },
-      type: "edit",
-    });
+    expect(saveChange).toHaveBeenCalledWith(original, { definition: values.definition, term: "API" });
     expect(callbacks.onSaveSuccess).toHaveBeenCalledWith({ definition: values.definition, term: "API" });
     expect(callbacks.onSaved).toHaveBeenCalledWith({ definition: values.definition, term: "API" });
   });
@@ -135,15 +122,14 @@ describe("runTermFormSubmission failures", () => {
     const callbacks = createCallbacks();
     const submitting = { current: false };
     const saveChange = vi
-      .fn<(path: string, change: GlossaryChange) => Promise<void>>()
+      .fn<SaveTerm>()
       .mockRejectedValue(new GlossaryError("invalid-schema", "The glossary source is invalid."));
 
     await expect(
       runTermFormSubmission({
         ...callbacks,
-        glossaryFile: "/tmp/glossary.yaml",
+        glossary: glossaryWith(saveChange),
         mode: "add",
-        saveChange,
         submitting,
         values,
       }),
@@ -161,9 +147,8 @@ describe("runTermFormSubmission failures", () => {
 
     await runTermFormSubmission({
       ...callbacks,
-      glossaryFile: "/tmp/glossary.yaml",
+      glossary: glossaryWith(vi.fn<SaveTerm>().mockRejectedValue(new Error())),
       mode: "add",
-      saveChange: vi.fn<(path: string, change: GlossaryChange) => Promise<void>>().mockRejectedValue(new Error()),
       submitting: { current: false },
       values: enteredValues,
     });
@@ -181,12 +166,11 @@ describe("runTermFormSubmission edit failure routing", () => {
 
     await runTermFormSubmission({
       ...callbacks,
-      glossaryFile: "/tmp/glossary.yaml",
+      glossary: glossaryWith(
+        vi.fn<SaveTerm>().mockRejectedValue(new GlossaryError("invalid-schema", "The glossary source is invalid.")),
+      ),
       mode: "edit",
       original: { definition: "Old definition", term: "API" },
-      saveChange: vi
-        .fn<(path: string, change: GlossaryChange) => Promise<void>>()
-        .mockRejectedValue(new GlossaryError("invalid-schema", "The glossary source is invalid.")),
       submitting: { current: false },
       values,
     });
@@ -206,12 +190,9 @@ describe("runTermFormSubmission edit failure routing", () => {
     await expect(
       runTermFormSubmission({
         ...callbacks,
-        glossaryFile: "/tmp/glossary.yaml",
+        glossary: glossaryWith(vi.fn<SaveTerm>().mockRejectedValue(new GlossaryError(code, message))),
         mode: "edit",
         original: { definition: "Old definition", term: "API" },
-        saveChange: vi
-          .fn<(path: string, change: GlossaryChange) => Promise<void>>()
-          .mockRejectedValue(new GlossaryError(code, message)),
         submitting,
         values,
       }),
@@ -230,11 +211,8 @@ describe("runTermFormSubmission safe fallback", () => {
 
     await runTermFormSubmission({
       ...callbacks,
-      glossaryFile: "/tmp/glossary.yaml",
+      glossary: glossaryWith(vi.fn<SaveTerm>().mockRejectedValue(new Error("secret path and stack"))),
       mode: "add",
-      saveChange: vi
-        .fn<(path: string, change: GlossaryChange) => Promise<void>>()
-        .mockRejectedValue(new Error("secret path and stack")),
       submitting: { current: false },
       values,
     });
@@ -246,24 +224,22 @@ describe("runTermFormSubmission safe fallback", () => {
 describe("runTermFormSubmission guarding", () => {
   test("blocks a second submission synchronously while the save is pending", async () => {
     const pendingSave = Promise.withResolvers<number>();
-    const saveChange = vi.fn<(path: string, change: GlossaryChange) => Promise<void>>(async () => {
+    const saveChange = vi.fn<SaveTerm>(async () => {
       await pendingSave.promise;
     });
     const callbacks = createCallbacks();
     const submitting = { current: false };
     const first = runTermFormSubmission({
       ...callbacks,
-      glossaryFile: "/tmp/glossary.yaml",
+      glossary: glossaryWith(saveChange),
       mode: "add",
-      saveChange,
       submitting,
       values,
     });
     const second = runTermFormSubmission({
       ...callbacks,
-      glossaryFile: "/tmp/glossary.yaml",
+      glossary: glossaryWith(saveChange),
       mode: "add",
-      saveChange,
       submitting,
       values,
     });
@@ -278,17 +254,16 @@ describe("runTermFormSubmission guarding", () => {
 describe("runTermFormSubmission edit guarding", () => {
   test("blocks a second edit submission while the selected snapshot save is pending", async () => {
     const pendingSave = Promise.withResolvers<number>();
-    const saveChange = vi.fn<(path: string, change: GlossaryChange) => Promise<void>>(async () => {
+    const saveChange = vi.fn<SaveTerm>(async () => {
       await pendingSave.promise;
     });
     const callbacks = createCallbacks();
     const submitting = { current: false };
     const options = {
       ...callbacks,
-      glossaryFile: "/tmp/glossary.yaml",
+      glossary: glossaryWith(saveChange),
       mode: "edit" as const,
       original: { definition: "Old definition", term: "API" },
-      saveChange,
       submitting,
       values,
     };
@@ -310,9 +285,8 @@ describe("runTermFormSubmission post-save handling", () => {
     await expect(
       runTermFormSubmission({
         ...callbacks,
-        glossaryFile: "/tmp/glossary.yaml",
+        glossary: glossaryWith(vi.fn<SaveTerm>().mockResolvedValue()),
         mode: "add",
-        saveChange: vi.fn<(path: string, change: GlossaryChange) => Promise<void>>().mockResolvedValue(),
         submitting,
         values,
       }),
@@ -333,10 +307,9 @@ describe("runTermFormSubmission post-save handling", () => {
     await expect(
       runTermFormSubmission({
         ...callbacks,
-        glossaryFile: "/tmp/glossary.yaml",
+        glossary: glossaryWith(vi.fn<SaveTerm>().mockResolvedValue()),
         mode: "edit",
         original: { definition: "Old definition", term: "API" },
-        saveChange: vi.fn<(path: string, change: GlossaryChange) => Promise<void>>().mockResolvedValue(),
         submitting,
         values,
       }),

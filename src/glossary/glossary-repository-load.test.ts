@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { chmod, mkdir } from "node:fs/promises";
 
-import { GlossaryError, loadGlossary } from "./glossary";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { GlossaryError } from "./glossary";
+import { createTemporaryPath, loadGlossary, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
 
 afterEach(removeTemporaryDirectories);
 

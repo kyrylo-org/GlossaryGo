@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
-import { resolveGlossaryTarget } from "./glossary-target";
+import { resolveGlossaryTarget } from "./glossary-repository";
 
 afterEach(removeTemporaryDirectories);
 

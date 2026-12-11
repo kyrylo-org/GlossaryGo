@@ -2,10 +2,15 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { chmod, link, mkdir, readFile, readdir, rename, stat, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { loadGlossary } from "./glossary";
 import { GlossaryError } from "./glossary-error";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
-import { glossaryFileSystem, saveGlossaryChange } from "./glossary-repository";
+import {
+  createTemporaryPath,
+  loadGlossary,
+  removeTemporaryDirectories,
+  saveGlossaryChange,
+  writeGlossary,
+} from "./glossary-test-utils";
+import { glossaryFileSystem } from "./glossary-repository";
 
 afterEach(async () => {
   vi.restoreAllMocks();

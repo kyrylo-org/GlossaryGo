@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactElement } from "react";
 
-import { isExistingGlossaryFile } from "../../glossary/glossary-repository";
+import { glossaryRepository } from "../../glossary/glossary-repository";
 import { StandaloneAddTermConfirmation } from "./standalone-add-term-confirmation";
 import {
   createStandaloneAddTermState,
@@ -15,7 +15,7 @@ import type { Term } from "../../glossary/glossary-types";
 const AddTermCommand = ({ glossaryTarget }: Readonly<{ glossaryTarget: GlossaryTarget }>): ReactElement => {
   const [state, setState] = useState(createStandaloneAddTermState);
   const openWithAvailable = useMemo(
-    () => isExistingGlossaryFile(glossaryTarget.path),
+    () => glossaryRepository(glossaryTarget).exists(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [glossaryTarget.path, state.formKey],
   );

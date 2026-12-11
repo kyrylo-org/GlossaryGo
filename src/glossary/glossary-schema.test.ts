@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 
-import { GlossaryError, loadGlossary } from "./glossary";
-import { removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { GlossaryError } from "./glossary";
+import { loadGlossary, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
 
 afterEach(removeTemporaryDirectories);
 

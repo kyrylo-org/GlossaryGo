@@ -1,7 +1,7 @@
 import { Alert, confirmAlert, showInFinder } from "@raycast/api";
 
 import { openGlossarySelection } from "../../utils/open-glossary-selection";
-import { resolveRevealGlossaryPath } from "../../glossary/glossary-repository";
+import { glossaryRepository } from "../../glossary/glossary-repository";
 import { getGlossaryTarget } from "../../glossary/get-glossary-target";
 
 const showRecovery = async (title: string, message: string): Promise<void> => {
@@ -31,7 +31,7 @@ export default async function Command(): Promise<void> {
   let revealPath: string;
   try {
     glossaryFile = (await getGlossaryTarget()).path;
-    revealPath = resolveRevealGlossaryPath(glossaryFile);
+    revealPath = glossaryRepository({ path: glossaryFile }).revealPath();
   } catch {
     await showRecovery(
       "Could Not Reveal Glossary",

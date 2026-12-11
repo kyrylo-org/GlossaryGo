@@ -11,8 +11,12 @@ import AddTerm from "../commands/add-term/add-term";
 import QuickAddTerm from "../commands/quick-add-term/quick-add-term";
 import RevealGlossary from "../commands/reveal-glossary-file/reveal-glossary-file";
 import SearchTerm from "../commands/search-term/search-term";
-import { loadGlossary } from "../glossary/glossary";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../glossary/glossary-test-utils";
+import {
+  createTemporaryPath,
+  loadGlossary,
+  removeTemporaryDirectories,
+  writeGlossary,
+} from "../glossary/glossary-test-utils";
 import { selectGlossaryFile } from "../glossary/select-glossary-file";
 import { environment, raycastApiMocks } from "./raycast-api-stub";
 

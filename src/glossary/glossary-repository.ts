@@ -42,8 +42,21 @@ type GlossaryFileSnapshot = Readonly<{
   source: string;
 }>;
 
-export type SaveGlossaryChangeOptions = Readonly<{
+type SaveOptions = Readonly<{
   createParent?: boolean;
+}>;
+
+export type GlossaryLocation = SaveOptions & Readonly<{ path: string }>;
+
+export type GlossaryRepository = Readonly<{
+  add: (term: Term) => Promise<void>;
+  delete: (original: Term) => Promise<void>;
+  edit: (original: Term, term: Term) => Promise<void>;
+  exists: () => boolean;
+  load: (signal?: AbortSignal) => Promise<readonly Term[]>;
+  loadSource: (signal?: AbortSignal) => Promise<string>;
+  path: string;
+  revealPath: () => string;
 }>;
 
 const fileOperations = {
@@ -169,7 +182,7 @@ const readSnapshot = async (path: string): Promise<GlossaryFileSnapshot> => {
 // Exported so tests can inject individual file-system failures.
 export const glossaryFileSystem = Object.assign(fileOperations, { readSnapshot });
 
-export const loadGlossarySource = async (path: string, signal?: AbortSignal): Promise<string> => {
+const loadGlossarySource = async (path: string, signal?: AbortSignal): Promise<string> => {
   throwIfGlossaryLoadCancelled(signal);
   if (!hasGlossaryExtension(path)) {
     throw invalidExtensionError();
@@ -194,7 +207,7 @@ export const loadGlossarySource = async (path: string, signal?: AbortSignal): Pr
   return source;
 };
 
-export const loadGlossary = async (path: string, signal?: AbortSignal): Promise<readonly Term[]> =>
+const loadGlossary = async (path: string, signal?: AbortSignal): Promise<readonly Term[]> =>
   parseGlossarySource(await loadGlossarySource(path, signal));
 
 const snapshotMatches = (left: GlossaryFileSnapshot, right: GlossaryFileSnapshot): boolean =>
@@ -268,11 +281,7 @@ const createParentDirectory = async (path: string): Promise<void> => {
   }
 };
 
-const createInitialGlossary = async (
-  path: string,
-  change: GlossaryChange,
-  options: SaveGlossaryChangeOptions,
-): Promise<void> => {
+const createInitialGlossary = async (path: string, change: GlossaryChange, options: SaveOptions): Promise<void> => {
   if (change.type !== "add") {
     throw createMissingError();
   }
@@ -297,7 +306,7 @@ const createInitialGlossary = async (
   }
 };
 
-const saveOnce = async (path: string, change: GlossaryChange, options: SaveGlossaryChangeOptions): Promise<void> => {
+const saveOnce = async (path: string, change: GlossaryChange, options: SaveOptions): Promise<void> => {
   try {
     await inspectWriteTarget(path);
   } catch (error: unknown) {
@@ -309,11 +318,7 @@ const saveOnce = async (path: string, change: GlossaryChange, options: SaveGloss
   return replaceExisting(path, change);
 };
 
-export const saveGlossaryChange = async (
-  path: string,
-  change: GlossaryChange,
-  options: SaveGlossaryChangeOptions = {},
-): Promise<void> => {
+const saveGlossaryChange = async (path: string, change: GlossaryChange, options: SaveOptions = {}): Promise<void> => {
   if (!hasGlossaryExtension(path)) {
     throw invalidExtensionError();
   }
@@ -331,7 +336,7 @@ export const saveGlossaryChange = async (
   return tracked;
 };
 
-export const isExistingGlossaryFile = (path: string): boolean => {
+const isExistingGlossaryFile = (path: string): boolean => {
   try {
     return statSync(path).isFile();
   } catch {
@@ -339,7 +344,7 @@ export const isExistingGlossaryFile = (path: string): boolean => {
   }
 };
 
-export const resolveRevealGlossaryPath = (glossaryFile: string): string => {
+const resolveRevealGlossaryPath = (glossaryFile: string): string => {
   let revealPath = glossaryFile;
   for (;;) {
     try {
@@ -371,3 +376,14 @@ export const resolveGlossaryTarget = (supportPath: string, glossaryLocation?: st
     };
   }
 };
+
+export const glossaryRepository = ({ createParent = false, path }: GlossaryLocation): GlossaryRepository => ({
+  add: async (term) => saveGlossaryChange(path, { term, type: "add" }, { createParent }),
+  delete: async (original) => saveGlossaryChange(path, { original, type: "delete" }),
+  edit: async (original, term) => saveGlossaryChange(path, { original, term, type: "edit" }),
+  exists: () => isExistingGlossaryFile(path),
+  load: async (signal) => loadGlossary(path, signal),
+  loadSource: async (signal) => loadGlossarySource(path, signal),
+  path,
+  revealPath: () => resolveRevealGlossaryPath(path),
+});

@@ -16,7 +16,7 @@ import { createDeeplink } from "@raycast/utils";
 import { memo, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { runDeleteTerm } from "./delete-term-logic";
-import { isExistingGlossaryFile, saveGlossaryChange } from "../../glossary/glossary-repository";
+import { glossaryRepository } from "../../glossary/glossary-repository";
 import { OpenGlossaryFileAction } from "../../components/open-glossary-file-action";
 import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-action";
 import { TermForm } from "../../components/term-form";
@@ -169,12 +169,11 @@ const DeleteTermAction = ({ glossaryFile, onReload, term }: DeleteTermActionProp
             runDeleteTerm({
               confirmDelete,
               deleting,
-              glossaryFile,
+              glossary: glossaryRepository({ path: glossaryFile }),
               onDeleteFailure: showDeleteFailure,
               onDeleteSuccess: showDeleteSuccess,
               original: term,
               reload: onReload,
-              saveChange: saveGlossaryChange,
             }),
           "Failed to Delete Term",
         )
@@ -459,7 +458,7 @@ const useResultSelection = (
 };
 
 const useOpenWithAvailable = (glossaryFile: string, status: CommandState["status"]): boolean =>
-  useMemo(() => status !== "missing" && isExistingGlossaryFile(glossaryFile), [glossaryFile, status]);
+  useMemo(() => status !== "missing" && glossaryRepository({ path: glossaryFile }).exists(), [glossaryFile, status]);
 
 const reopenSearch = (): Promise<void> => open(createDeeplink({ command: "search-term" }));
 
