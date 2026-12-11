@@ -1,7 +1,7 @@
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
 import { GlossaryError } from "../../glossary/glossary-error";
 import type { GlossaryTarget } from "../../glossary/glossary-target";
-import type { SaveGlossaryChangeOptions } from "../../glossary/save-glossary-change";
+import type { SaveGlossaryChangeOptions } from "../../glossary/glossary-repository";
 import { validateTermForm, type TermFormValues } from "../../components/term-form-logic";
 
 export type QuickAddTermArguments = TermFormValues;

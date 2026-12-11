@@ -16,7 +16,7 @@ import { createDeeplink } from "@raycast/utils";
 import { memo, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { runDeleteTerm } from "./delete-term-logic";
-import { isExistingGlossaryFile } from "../../glossary/is-existing-glossary-file";
+import { isExistingGlossaryFile, saveGlossaryChange } from "../../glossary/glossary-repository";
 import { OpenGlossaryFileAction } from "../../components/open-glossary-file-action";
 import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-action";
 import { TermForm } from "../../components/term-form";
@@ -24,7 +24,6 @@ import { getEntryIdentity } from "../../glossary/entry-identity";
 import { areTermsEquivalent } from "../../glossary/term-matching";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { EffectiveGlossaryTarget } from "../../glossary/get-glossary-target";
-import { saveGlossaryChange } from "../../glossary/save-glossary-change";
 import type { SearchResult } from "./search";
 import { useGlossary, type CommandState } from "./use-glossary";
 import { copyWithFeedback } from "./copy-with-feedback";

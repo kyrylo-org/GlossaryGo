@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { loadGlossary } from "./glossary";
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
 import { getGlossaryTarget } from "./get-glossary-target";
-import { saveGlossaryChange } from "./save-glossary-change";
+import { saveGlossaryChange } from "./glossary-repository";
 import { getSelectedGlossaryFile, selectGlossaryFile } from "./select-glossary-file";
 
 beforeEach(async () => {

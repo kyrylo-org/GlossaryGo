@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactElement } from "react";
 
-import { isExistingGlossaryFile } from "../../glossary/is-existing-glossary-file";
+import { isExistingGlossaryFile } from "../../glossary/glossary-repository";
 import { StandaloneAddTermConfirmation } from "./standalone-add-term-confirmation";
 import {
   createStandaloneAddTermState,

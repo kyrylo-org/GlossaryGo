@@ -8,10 +8,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type * as RaycastUtils from "@raycast/utils";
-import type * as IsExistingGlossaryFileModule from "../../glossary/is-existing-glossary-file";
-import type * as SaveGlossaryChangeModule from "../../glossary/save-glossary-change";
+import type * as GlossaryRepositoryModule from "../../glossary/glossary-repository";
 import Command from "./add-term";
-import { isExistingGlossaryFile } from "../../glossary/is-existing-glossary-file";
+import { isExistingGlossaryFile } from "../../glossary/glossary-repository";
 import { TermForm } from "../../components/term-form";
 import { GlossaryError, loadGlossary } from "../../glossary/glossary";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
@@ -31,10 +30,13 @@ vi.mock("@raycast/utils", async (importOriginal) => ({
 vi.mock("../../glossary/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> => Promise.resolve(mocks.glossaryTarget),
 }));
-vi.mock("../../glossary/save-glossary-change", () => ({ saveGlossaryChange: mocks.saveGlossaryChange }));
-vi.mock("../../glossary/is-existing-glossary-file", async (importOriginal) => {
-  const actual = await importOriginal<typeof IsExistingGlossaryFileModule>();
-  return { isExistingGlossaryFile: vi.fn<typeof actual.isExistingGlossaryFile>(actual.isExistingGlossaryFile) };
+vi.mock("../../glossary/glossary-repository", async (importOriginal) => {
+  const actual = await importOriginal<typeof GlossaryRepositoryModule>();
+  return {
+    ...actual,
+    isExistingGlossaryFile: vi.fn<typeof actual.isExistingGlossaryFile>(actual.isExistingGlossaryFile),
+    saveGlossaryChange: mocks.saveGlossaryChange,
+  };
 });
 
 const valueOf = (id: string): string => {
@@ -71,7 +73,7 @@ describe("standalone Add Term folder creation", () => {
   test("creates glossary.yaml in the selected folder only after a valid submission", async () => {
     const selectedFolder = dirname(await createTemporaryPath("placeholder"));
     const glossaryFile = join(selectedFolder, "glossary.yaml");
-    const actual = await vi.importActual<typeof SaveGlossaryChangeModule>("../../glossary/save-glossary-change");
+    const actual = await vi.importActual<typeof GlossaryRepositoryModule>("../../glossary/glossary-repository");
     mocks.glossaryTarget = { createParent: false, path: glossaryFile };
     mocks.saveGlossaryChange.mockImplementation(actual.saveGlossaryChange);
 

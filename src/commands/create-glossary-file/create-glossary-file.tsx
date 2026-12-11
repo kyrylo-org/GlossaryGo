@@ -10,7 +10,7 @@ import {
 } from "@raycast/api";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
-import { isExistingGlossaryFile } from "../../glossary/is-existing-glossary-file";
+import { isExistingGlossaryFile } from "../../glossary/glossary-repository";
 import { loadGlossary } from "../../glossary/glossary";
 import { GlossaryError } from "../../glossary/glossary-error";
 import { selectGlossaryFile } from "../../glossary/select-glossary-file";

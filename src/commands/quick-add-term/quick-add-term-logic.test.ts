@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { loadGlossary } from "../../glossary/glossary";
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
 import { resolveGlossaryTarget } from "../../glossary/glossary-target";
-import { saveGlossaryChange } from "../../glossary/save-glossary-change";
+import { saveGlossaryChange } from "../../glossary/glossary-repository";
 import { runQuickAddTerm, type QuickAddTermFailure } from "./quick-add-term-logic";
 
 afterEach(async () => {

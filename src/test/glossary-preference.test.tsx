@@ -10,7 +10,7 @@ import { parseAllDocuments } from "yaml";
 
 import AddTerm from "../commands/add-term/add-term";
 import { loadGlossary } from "../glossary/glossary";
-import { glossaryReadFileSystem } from "../glossary/glossary-file";
+import { glossaryFileSystem } from "../glossary/glossary-repository";
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../glossary/glossary-test-utils";
 import { selectGlossaryFile } from "../glossary/select-glossary-file";
 import SearchTerm from "../commands/search-term/search-term";
@@ -55,7 +55,7 @@ test("clearing Glossary File redirects Add, mounted Search reload and reopened S
   expect(await searchPath("Stale")).toBe(previous);
 
   vi.mocked(getPreferenceValues).mockReturnValue({});
-  const reads = vi.spyOn(glossaryReadFileSystem, "open");
+  const reads = vi.spyOn(glossaryFileSystem, "open");
   await addTerm(fallback);
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "Sta" } });
   fireEvent.click(screen.getByRole("button", { name: "Reload Glossary" }));

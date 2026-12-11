@@ -1,6 +1,6 @@
 import type { GlossaryChange } from "../glossary/apply-glossary-change";
 import { GlossaryError } from "../glossary/glossary";
-import type { SaveGlossaryChangeOptions } from "../glossary/save-glossary-change";
+import type { SaveGlossaryChangeOptions } from "../glossary/glossary-repository";
 import type { Term } from "../glossary/glossary-types";
 
 export type TermFormField = "definition" | "term";

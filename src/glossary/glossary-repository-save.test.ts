@@ -4,9 +4,8 @@ import { dirname, join } from "node:path";
 
 import { loadGlossary } from "./glossary";
 import { GlossaryError } from "./glossary-error";
-import { glossarySaveFileSystem, glossaryWriteTargetFileSystem } from "./glossary-file";
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
-import { saveGlossaryChange } from "./save-glossary-change";
+import { glossaryFileSystem, saveGlossaryChange } from "./glossary-repository";
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -182,7 +181,7 @@ describe("saveGlossaryChange missing targets", () => {
 describe("saveGlossaryChange first write failure", () => {
   test("removes a new glossary when its first write fails", async () => {
     const path = await createTemporaryPath("missing.yaml");
-    vi.spyOn(glossarySaveFileSystem, "write").mockRejectedValueOnce(new Error("ENOSPC: private term data"));
+    vi.spyOn(glossaryFileSystem, "write").mockRejectedValueOnce(new Error("ENOSPC: private term data"));
 
     await expect(
       saveGlossaryChange(path, { term: { definition: "Secret Definition", term: "Secret Term" }, type: "add" }),
@@ -227,7 +226,7 @@ describe("saveGlossaryChange effective write access", () => {
       const path = await writeGlossary("terms: []\n");
       const original = await readFile(path);
       await chmod(path, 0o460);
-      vi.spyOn(glossaryWriteTargetFileSystem, "checkWriteAccess").mockRejectedValue(
+      vi.spyOn(glossaryFileSystem, "checkWriteAccess").mockRejectedValue(
         Object.assign(new Error("EACCES: effective access denied"), { code: "EACCES" }),
       );
 
@@ -244,7 +243,7 @@ describe("saveGlossaryChange effective write access", () => {
 describe("saveGlossaryChange replacement", () => {
   test("hides raw read failures at the writer boundary", async () => {
     const path = await writeGlossary("terms: []\n");
-    vi.spyOn(glossarySaveFileSystem, "readSnapshot").mockRejectedValueOnce(
+    vi.spyOn(glossaryFileSystem, "readSnapshot").mockRejectedValueOnce(
       new Error("EIO: hidden filesystem detail and Secret Term"),
     );
 
@@ -266,7 +265,7 @@ describe("saveGlossaryChange replacement", () => {
       "terms:\n  - term: Zulu\n    definition: Last\n  - term: Alpha\n    definition: First\n",
     );
     const original = await readFile(path);
-    vi.spyOn(glossarySaveFileSystem, "rename").mockRejectedValue(
+    vi.spyOn(glossaryFileSystem, "rename").mockRejectedValue(
       new Error("EACCES: hidden filesystem detail and Secret Term"),
     );
 
@@ -288,7 +287,7 @@ describe("saveGlossaryChange temporary file failures", () => {
     const path = await writeGlossary("terms: []\n");
     const original = await readFile(path);
     await writeFile(join(dirname(path), "keep.txt"), "keep");
-    vi.spyOn(glossarySaveFileSystem, "write").mockRejectedValue(
+    vi.spyOn(glossaryFileSystem, "write").mockRejectedValue(
       new Error("ENOSPC: hidden filesystem detail and Secret Definition"),
     );
 
@@ -307,7 +306,7 @@ describe("saveGlossaryChange temporary file failures", () => {
   test.each(["flush", "close"] as const)("keeps the original file when temporary-file %s fails", async (operation) => {
     const path = await writeGlossary("terms: []\n");
     const original = await readFile(path);
-    vi.spyOn(glossarySaveFileSystem, operation).mockRejectedValueOnce(
+    vi.spyOn(glossaryFileSystem, operation).mockRejectedValueOnce(
       new Error("EIO: hidden filesystem detail and Secret Definition"),
     );
 
@@ -329,7 +328,7 @@ describe("saveGlossaryChange exclusive temporary creation", () => {
     const path = await writeGlossary("terms: []\n");
     const preExistingBytes = Buffer.from("unrelated file bytes");
     let attemptedPath = "";
-    vi.spyOn(glossarySaveFileSystem, "createExclusive").mockImplementation(async (temporaryPath) => {
+    vi.spyOn(glossaryFileSystem, "createExclusive").mockImplementation(async (temporaryPath) => {
       attemptedPath = temporaryPath;
       await writeFile(temporaryPath, preExistingBytes);
       throw Object.assign(new Error("EEXIST: temporary path already exists"), { code: "EEXIST" });
@@ -347,8 +346,8 @@ describe("saveGlossaryChange exclusive temporary creation", () => {
 describe("saveGlossaryChange cleanup failure", () => {
   test("does not obscure a write failure when temporary cleanup also fails", async () => {
     const path = await writeGlossary("terms: []\n");
-    vi.spyOn(glossarySaveFileSystem, "write").mockRejectedValueOnce(new Error("ENOSPC: original failure"));
-    vi.spyOn(glossarySaveFileSystem, "remove").mockRejectedValueOnce(new Error("EACCES: cleanup failure"));
+    vi.spyOn(glossaryFileSystem, "write").mockRejectedValueOnce(new Error("ENOSPC: original failure"));
+    vi.spyOn(glossaryFileSystem, "remove").mockRejectedValueOnce(new Error("EACCES: cleanup failure"));
 
     await expect(
       saveGlossaryChange(path, { term: { definition: "Secret Definition", term: "Secret Term" }, type: "add" }),
@@ -363,8 +362,8 @@ describe("saveGlossaryChange conflict detection", () => {
     const source = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("terms: []\n")]);
     const path = await writeGlossary(source);
     const original = await readFile(path);
-    const readSnapshot = glossarySaveFileSystem.readSnapshot;
-    vi.spyOn(glossarySaveFileSystem, "readSnapshot")
+    const readSnapshot = glossaryFileSystem.readSnapshot;
+    vi.spyOn(glossaryFileSystem, "readSnapshot")
       .mockImplementationOnce(readSnapshot)
       .mockImplementationOnce(async (targetPath) => {
         const snapshot = await readSnapshot(targetPath);
@@ -381,8 +380,8 @@ describe("saveGlossaryChange conflict detection", () => {
   test("rejects changed identity metadata even when the bytes match", async () => {
     const path = await writeGlossary("terms: []\n");
     const original = await readFile(path);
-    const readSnapshot = glossarySaveFileSystem.readSnapshot;
-    vi.spyOn(glossarySaveFileSystem, "readSnapshot")
+    const readSnapshot = glossaryFileSystem.readSnapshot;
+    vi.spyOn(glossaryFileSystem, "readSnapshot")
       .mockImplementationOnce(readSnapshot)
       .mockImplementationOnce(async (targetPath) => {
         const snapshot = await readSnapshot(targetPath);
@@ -401,8 +400,8 @@ describe("saveGlossaryChange external replacement", () => {
   test("does not overwrite a file replaced by an external writer", async () => {
     const path = await writeGlossary("terms: []\n");
     const externalSource = "terms:\n  - term: External\n    definition: External change\n";
-    const readSnapshot = glossarySaveFileSystem.readSnapshot;
-    vi.spyOn(glossarySaveFileSystem, "readSnapshot")
+    const readSnapshot = glossaryFileSystem.readSnapshot;
+    vi.spyOn(glossaryFileSystem, "readSnapshot")
       .mockImplementationOnce(readSnapshot)
       .mockImplementationOnce(async (targetPath) => {
         const replacementPath = join(dirname(targetPath), "external.yaml");
@@ -521,7 +520,7 @@ describe("saveGlossaryChange queue recovery", () => {
 
   test("continues with the next queued save after a failed save", async () => {
     const path = await writeGlossary("terms: []\n");
-    vi.spyOn(glossarySaveFileSystem, "write").mockRejectedValueOnce(new Error("ENOSPC: first save fails"));
+    vi.spyOn(glossaryFileSystem, "write").mockRejectedValueOnce(new Error("ENOSPC: first save fails"));
     const first = saveGlossaryChange(path, { term: { definition: "Decision record", term: "ADR" }, type: "add" });
     const second = saveGlossaryChange(path, {
       term: { definition: "Transfer protocol", term: "HTTP" },

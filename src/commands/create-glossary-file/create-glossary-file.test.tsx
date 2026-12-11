@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getFrontmostApplication, getSelectedFinderItems, LocalStorage } from "@raycast/api";
 
 import { commands } from "../../../package.json";
-import { glossaryReadFileSystem } from "../../glossary/glossary-file";
+import { glossaryFileSystem } from "../../glossary/glossary-repository";
 import Command from "./create-glossary-file";
 import { getSelectedGlossaryFile, selectGlossaryFile } from "../../glossary/select-glossary-file";
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
@@ -107,7 +107,7 @@ describe("closing during activation", () => {
     const pending = new Promise<FileHandle>((resolve) => {
       release = resolve;
     });
-    vi.spyOn(glossaryReadFileSystem, "open").mockReturnValueOnce(pending);
+    vi.spyOn(glossaryFileSystem, "open").mockReturnValueOnce(pending);
     fireEvent.click(screen.getByRole("button", { name: "Use This Glossary" }));
     view.unmount();
     const handle = await open(candidate, "r");
@@ -163,7 +163,7 @@ describe("Invalid Finder items", () => {
   test.each([0, 2])("rejects a selection of %i items without previewing the first", async (count) => {
     const path = await writeGlossary("terms: []\n");
     vi.mocked(getSelectedFinderItems).mockResolvedValueOnce(Array.from({ length: count }, () => ({ path })));
-    const read = vi.spyOn(glossaryReadFileSystem, "open");
+    const read = vi.spyOn(glossaryFileSystem, "open");
     render(<Command />);
     fireEvent.click(screen.getByRole("button", { name: "Use Finder Selection" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Select exactly one file in Finder");

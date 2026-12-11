@@ -1,7 +1,3 @@
-import { hasGlossaryExtension } from "./has-glossary-extension";
-import { GlossaryError } from "./glossary-error";
-import { readGlossarySource } from "./glossary-file";
-import { throwIfGlossaryLoadCancelled } from "./glossary-load-cancellation";
 import { parseValidatedGlossarySource } from "./validated-glossary-source";
 import type { Term } from "./glossary-types";
 
@@ -14,19 +10,4 @@ export const parseGlossarySource = (source: string): readonly Term[] => {
 
 export { GlossaryError } from "./glossary-error";
 export type { GlossaryErrorCode } from "./glossary-error";
-
-export const loadGlossarySource = async (path: string, signal?: AbortSignal): Promise<string> => {
-  throwIfGlossaryLoadCancelled(signal);
-  if (!hasGlossaryExtension(path)) {
-    throw new GlossaryError("invalid-extension", "Choose a file with the .yaml or .yml extension.");
-  }
-
-  const source = await readGlossarySource(path, signal);
-  throwIfGlossaryLoadCancelled(signal);
-  return source;
-};
-
-export const loadGlossary = async (path: string, signal?: AbortSignal): Promise<readonly Term[]> => {
-  const source = await loadGlossarySource(path, signal);
-  return parseGlossarySource(source);
-};
+export { loadGlossary, loadGlossarySource } from "./glossary-repository";

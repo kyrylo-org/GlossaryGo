@@ -1,7 +1,7 @@
 import { Alert, confirmAlert, showInFinder } from "@raycast/api";
 
 import { openGlossarySelection } from "../../utils/open-glossary-selection";
-import { resolveRevealGlossaryPath } from "../../glossary/reveal-glossary-path";
+import { resolveRevealGlossaryPath } from "../../glossary/glossary-repository";
 import { getGlossaryTarget } from "../../glossary/get-glossary-target";
 
 const showRecovery = async (title: string, message: string): Promise<void> => {

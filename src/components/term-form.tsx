@@ -4,7 +4,7 @@ import { useRef, useState, type ReactElement } from "react";
 
 import { openSelectionWithFeedback } from "../utils/open-glossary-selection";
 import { runAction } from "../utils/run-action";
-import { saveGlossaryChange } from "../glossary/save-glossary-change";
+import { saveGlossaryChange } from "../glossary/glossary-repository";
 import type { Term } from "../glossary/glossary-types";
 import { OpenGlossaryFileAction } from "./open-glossary-file-action";
 import { RevealGlossaryFileAction } from "./reveal-glossary-file-action";

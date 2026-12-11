@@ -2,7 +2,7 @@ import { showToast, Toast, type LaunchProps } from "@raycast/api";
 
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { getGlossaryTarget } from "../../glossary/get-glossary-target";
-import { saveGlossaryChange } from "../../glossary/save-glossary-change";
+import { saveGlossaryChange } from "../../glossary/glossary-repository";
 import { runQuickAddTerm, type QuickAddTermArguments, type QuickAddTermFailure } from "./quick-add-term-logic";
 
 const showFailure = async (failure: QuickAddTermFailure): Promise<void> => {

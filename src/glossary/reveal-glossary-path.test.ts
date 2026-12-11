@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { dirname } from "node:path";
 
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
-import { resolveRevealGlossaryPath } from "./reveal-glossary-path";
+import { resolveRevealGlossaryPath } from "./glossary-repository";
 
 afterEach(removeTemporaryDirectories);
 

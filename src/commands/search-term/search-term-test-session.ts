@@ -6,6 +6,7 @@ import { confirmAlert, getPreferenceValues } from "@raycast/api";
 import { removeTemporaryDirectories } from "../../glossary/glossary-test-utils";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
 import type * as GlossaryModule from "../../glossary/glossary";
+import type * as GlossaryRepositoryModule from "../../glossary/glossary-repository";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 import type { Term } from "../../glossary/glossary-types";
 import type * as RaycastUtils from "@raycast/utils";
@@ -31,7 +32,10 @@ vi.mock("../../glossary/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> =>
     Promise.resolve({ createParent: false, path: mocks.path }),
 }));
-vi.mock("../../glossary/save-glossary-change", () => ({ saveGlossaryChange: mocks.save }));
+vi.mock("../../glossary/glossary-repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof GlossaryRepositoryModule>()),
+  saveGlossaryChange: mocks.save,
+}));
 vi.mock("../../utils/prepare-markdown-for-display", async (importOriginal) => {
   const original = await importOriginal<typeof MarkdownRenderer>();
   return {
