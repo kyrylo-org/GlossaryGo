@@ -33,6 +33,45 @@ describe("searchTerms query behavior", () => {
   });
 });
 
+describe("fuzzy name search", () => {
+  test.each(["  KuBeRnEtS ", "kbrnts", "kubernwtes", "kubernetse", "kubernetess"])(
+    "finds Kubernetes for %s",
+    (query) => {
+      const kubernetes = term("Kubernetes");
+      const terms = [term("Cluster", "Kubernetes"), kubernetes];
+      expect(searchTerms(terms, query)).toEqual({ terms: [kubernetes], totalMatchCount: 1 });
+    },
+  );
+
+  test("ranks exact names, prefixes, then tighter fuzzy hits with alphabetical ties", () => {
+    const first = term("API", "First");
+    const second = term("API", "Second");
+    const terms = [
+      term("A long PI"),
+      term("AxPI"),
+      term("API Z"),
+      first,
+      term("AbPI"),
+      second,
+      term("API A"),
+      term("xAPI"),
+    ];
+    const result = searchTerms(terms, "api", [terms[0]]);
+    expect(result).toEqual({
+      terms: [first, second, term("API A"), term("API Z"), term("xAPI"), term("AbPI"), term("AxPI"), term("A long PI")],
+      totalMatchCount: 8,
+    });
+    expect(result.terms[0]).toBe(first);
+    expect(result.terms[1]).toBe(second);
+  });
+
+  test("keeps accents significant in partial and mistyped names", () => {
+    const terms = [term("café"), term("cafe"), term("cafe\u0301")];
+    expect(searchTerms(terms, "CE\u0301")).toEqual({ terms: [terms[0], terms[2]], totalMatchCount: 2 });
+    expect(searchTerms(terms, "cafe")).toEqual({ terms: [terms[1]], totalMatchCount: 1 });
+  });
+});
+
 describe("searchTerms Unicode and complete results", () => {
   test("is accent-sensitive while matching canonically equivalent Unicode", () => {
     const terms = [term("eclair"), term("éclair")];
@@ -135,13 +174,24 @@ describe("prepared search parity", () => {
     });
   };
 
-  test.each([499, 500, 501])("keeps prefix results identical at %i loaded ASCII terms", (count) => {
-    const terms = asciiTerms(count);
+  test.each([499, 500, 501])("keeps results identical at %i loaded terms", (count) => {
+    const recent = term("Zulu");
+    const first = term("Kubernetes", "Same");
+    const second = term("Kubernetes", "Same");
+    const controls = [first, second, recent, term("café"), term("Cluster", "zzqx"), term("API"), term("AxPI")];
+    const terms = [...asciiTerms(count - controls.length), ...controls];
     const prepared = prepareTermsForSearch(terms);
 
-    for (const query of [" ", "a", "api-", "architecture-4", "no-match"]) {
-      expect(searchPreparedTerms(prepared, query)).toEqual(searchTerms(terms, query));
+    for (const query of [" ", "a", "api", "api-", "architecture-4", "cE\u0301", "KuBeRnEtS", "kbrnts", "zzqx"]) {
+      const result = searchPreparedTerms(prepared, query, [recent]);
+      expect(result).toEqual(searchTerms(terms, query, [recent]));
     }
+    expect(searchPreparedTerms(prepared, " ", [recent]).terms[0]).toBe(recent);
+    expect(searchPreparedTerms(prepared, "zzqx")).toEqual({ terms: [], totalMatchCount: 0 });
+    const partial = searchPreparedTerms(prepared, "kbrnts");
+    expect(partial.totalMatchCount).toBe(2);
+    expect(partial.terms[0]).toBe(first);
+    expect(partial.terms[1]).toBe(second);
   });
 
   test("keeps ICU Unicode matching and ordering when a large glossary contains a non-ASCII name", () => {

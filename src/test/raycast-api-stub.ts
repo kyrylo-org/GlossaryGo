@@ -2,7 +2,7 @@
 
 import { createElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { vi } from "vitest";
-import type { KeyboardShortcut } from "@raycast/api";
+import type { Application, FileSystemItem, KeyboardShortcut } from "@raycast/api";
 
 type ActionProps = Readonly<{
   nativeOpenWith?: boolean;
@@ -115,6 +115,7 @@ export const Keyboard = {
     Common: {
       Edit: { key: "e", modifiers: ["cmd"] },
       New: { key: "n", modifiers: ["cmd"] },
+      Refresh: { key: "r", modifiers: ["cmd"] },
     },
   },
 };
@@ -175,12 +176,27 @@ export const Form = Object.assign(
     TextField: (props: FieldProps): ReactElement => renderField("input", props),
   },
 );
-export const Icon = { Checkmark: "checkmark", Document: "document", Finder: "finder", Pencil: "pencil", Plus: "plus" };
+export const Icon = {
+  Checkmark: "checkmark",
+  CodeBlock: "code-block",
+  Document: "document",
+  Finder: "finder",
+  Pencil: "pencil",
+  Plus: "plus",
+};
 export const launchCommand = vi.fn<(options: unknown) => Promise<void>>().mockResolvedValue();
 export const LaunchType = { UserInitiated: "userInitiated" };
 export const Toast = { Style: { Failure: "failure", Success: "success" } };
 export const closeMainWindow = raycastApiMocks.closeMainWindow;
+export const getFrontmostApplication = vi.fn<() => Promise<Application>>().mockResolvedValue({
+  bundleId: "com.apple.finder",
+  name: "Finder",
+  path: "/System/Library/CoreServices/Finder.app",
+});
+export const getSelectedFinderItems = vi.fn<() => Promise<FileSystemItem[]>>().mockResolvedValue([]);
+export const getApplications = vi.fn<() => Promise<Application[]>>().mockResolvedValue([]);
 export const getPreferenceValues = vi.fn<() => { glossaryFile?: string }>().mockReturnValue({});
+export const open = vi.fn<(target: string, application?: Application | string) => Promise<void>>().mockResolvedValue();
 export const openExtensionPreferences = vi.fn<() => Promise<void>>().mockResolvedValue();
 export const showInFinder = raycastApiMocks.showInFinder;
 export const showToast = raycastApiMocks.showToast;
@@ -204,7 +220,9 @@ export const Clipboard = { copy: raycastApiMocks.copy };
 export const Alert = { ActionStyle: { Cancel: "cancel", Destructive: "destructive" } };
 export const confirmAlert = vi.fn<(options: unknown) => Promise<boolean>>().mockResolvedValue(false);
 export const environment = {
+  assetsPath: "assets",
   canAccess: vi.fn<(_value: unknown) => boolean>().mockReturnValue(true),
+  extensionName: "glossarygo",
   supportPath: "/tmp/glossarygo-support",
 };
 export const AI = { ask: vi.fn<(_prompt: string, _options: unknown) => Promise<string>>() };
@@ -218,6 +236,7 @@ const ListContainer = ({
   isShowingDetail,
   onSearchTextChange,
   onSelectionChange,
+  searchBarPlaceholder,
   searchText,
   selectedItemId,
 }: ContainerProps &
@@ -225,6 +244,7 @@ const ListContainer = ({
     isShowingDetail: boolean;
     onSearchTextChange: (value: string) => void;
     onSelectionChange?: (id: string | null) => void;
+    searchBarPlaceholder?: string;
     searchText: string;
     selectedItemId?: string;
     // eslint-disable-next-line max-lines-per-function
@@ -264,6 +284,7 @@ const ListContainer = ({
     createElement("input", {
       "aria-label": "Search terms",
       onChange: (event: Readonly<{ target: Readonly<{ value: string }> }>) => onSearchTextChange(event.target.value),
+      placeholder: searchBarPlaceholder,
       value: searchText,
     }),
     children,
@@ -299,8 +320,12 @@ const listDetail = Object.assign(
   },
 );
 export const List = Object.assign(ListContainer, {
-  EmptyView: ({ actions, title }: ContainerProps & Readonly<{ title: string }>): ReactElement =>
-    createElement("section", {}, createElement("h2", {}, title), actions),
+  EmptyView: ({
+    actions,
+    description,
+    title,
+  }: ContainerProps & Readonly<{ description?: string; title: string }>): ReactElement =>
+    createElement("section", {}, createElement("h2", {}, title), description, actions),
   Item: Object.assign(listItem, { Detail: listDetail }),
   Section: listSection,
 });

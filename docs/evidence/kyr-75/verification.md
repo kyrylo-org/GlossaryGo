@@ -3,8 +3,8 @@
 Ticket: https://linear.app/kyrylo1/issue/KYR-75/allow-selecting-any-yaml-glossary-file-instead-of-a-folder
 
 Scope clarification: replace the creation flow entirely with file selection. Keep the `create-glossary-file` command ID
-for existing aliases; its displayed title is Select Glossary File. The unused exclusive-create service remains in the
-repository because this workspace prohibits file deletion. No command invokes it.
+for existing aliases. Its displayed title is Select Glossary File. The unused creation service stayed in the repository
+at the time of this check. [KYR-61](../kyr-61/verification.md) later removed it.
 
 ## Automated evidence
 

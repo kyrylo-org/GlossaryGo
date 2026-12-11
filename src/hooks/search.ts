@@ -1,5 +1,5 @@
 import { getNormalizedTermName } from "../glossary/entry-identity";
-import { normalizeTermName, normalizedTermStartsWith } from "../glossary/term-matching";
+import { areNormalizedTermsEquivalent, normalizeTermName, normalizedTermStartsWith } from "../glossary/term-matching";
 import type { Term } from "../utils/types";
 
 import { resolveRecentTerms } from "./recent-terms";
@@ -9,119 +9,109 @@ export type SearchResult = Readonly<{
   totalMatchCount: number;
 }>;
 
-type IndexedTerm = Readonly<{
-  key: string;
-  normalizedTerm: string;
-  term: Term;
-}>;
+type SearchName = Readonly<{ ascii: boolean; value: string }>;
+type IndexedTerm = Readonly<{ name: SearchName; term: Term }>;
 
 export type PreparedTermsForSearch = Readonly<{
   alphabetical: readonly Term[];
-  asciiPrefixIndex: readonly IndexedTerm[] | null;
-  nonAsciiTerms: readonly IndexedTerm[];
-  normalizedTerms: readonly IndexedTerm[];
+  indexed: readonly IndexedTerm[] | null;
   terms: readonly Term[];
 }>;
 
 const termCollator = new Intl.Collator([], { sensitivity: "accent", usage: "sort" });
+const compareNames = (left: Term, right: Term): number => termCollator.compare(left.term, right.term);
 const ASCII_ONLY = /^[\u0020-\u007E]*$/u;
 export const PREPARED_PREFIX_SEARCH_THRESHOLD = 500;
 
-const lowerBound = (entries: readonly IndexedTerm[], key: string): number => {
-  let start = 0;
-  let end = entries.length;
-  while (start < end) {
-    const middle = Math.floor((start + end) / 2);
-    if (entries[middle].key < key) {
-      start = middle + 1;
-    } else {
-      end = middle;
-    }
-  }
-  return start;
+const searchName = (normalized: string): SearchName => {
+  const ascii = ASCII_ONLY.test(normalized);
+  return { ascii, value: ascii ? normalized.toLowerCase() : normalized };
 };
 
-const buildSearchResult = (
-  terms: readonly Term[],
-  alphabetical: readonly Term[],
-  query: string,
-  history: readonly Term[],
-): SearchResult => {
-  const recent = query.length === 0 ? resolveRecentTerms(history, terms) : [];
-  const recentEntries = new Set(recent);
-  const matches = [...recent, ...alphabetical.filter((entry) => !recentEntries.has(entry))];
-  return Object.freeze({ terms: Object.freeze(matches), totalMatchCount: matches.length });
-};
+const indexTerm = (term: Term): IndexedTerm => ({ name: searchName(getNormalizedTermName(term)), term });
 
 export const prepareTermsForSearch = (terms: readonly Term[]): PreparedTermsForSearch => {
-  const alphabetical = terms.toSorted((left, right) => termCollator.compare(left.term, right.term));
-  const normalizedTerms = terms.map((term) => ({
-    key: "",
-    normalizedTerm: getNormalizedTermName(term),
-    term,
-  }));
-  if (terms.length <= PREPARED_PREFIX_SEARCH_THRESHOLD) {
-    return Object.freeze({
-      alphabetical: Object.freeze(alphabetical),
-      asciiPrefixIndex: null,
-      nonAsciiTerms: Object.freeze(normalizedTerms),
-      normalizedTerms: Object.freeze(normalizedTerms),
-      terms,
-    });
-  }
-
-  const asciiPrefixIndex: IndexedTerm[] = [];
-  const nonAsciiTerms: IndexedTerm[] = [];
-  for (const entry of normalizedTerms) {
-    if (ASCII_ONLY.test(entry.normalizedTerm)) {
-      asciiPrefixIndex.push({ ...entry, key: entry.normalizedTerm.toLowerCase() });
-    } else {
-      nonAsciiTerms.push(entry);
-    }
-  }
-  asciiPrefixIndex.sort((left, right) => {
-    if (left.key === right.key) {
-      return 0;
-    }
-    return left.key < right.key ? -1 : 1;
-  });
-  return Object.freeze({
-    alphabetical: Object.freeze(alphabetical),
-    asciiPrefixIndex: Object.freeze(asciiPrefixIndex),
-    nonAsciiTerms: Object.freeze(nonAsciiTerms),
-    normalizedTerms: Object.freeze(normalizedTerms),
-    terms,
-  });
+  // Fuzzy matches can start anywhere. Cache folded names for large glossaries instead of sorting by prefix.
+  const indexed = terms.length > PREPARED_PREFIX_SEARCH_THRESHOLD ? Object.freeze(terms.map(indexTerm)) : null;
+  return Object.freeze({ alphabetical: Object.freeze(terms.toSorted(compareNames)), indexed, terms });
 };
 
-const findPreparedPrefixMatches = (prepared: PreparedTermsForSearch, normalizedQuery: string): readonly Term[] => {
-  if (!prepared.asciiPrefixIndex || !ASCII_ONLY.test(normalizedQuery)) {
-    return prepared.normalizedTerms
-      .filter(({ normalizedTerm }) => normalizedTermStartsWith(normalizedTerm, normalizedQuery))
-      .map(({ term }) => term);
-  }
+const result = (terms: Term[]): SearchResult =>
+  Object.freeze({ terms: Object.freeze(terms), totalMatchCount: terms.length });
 
-  const lowercaseQuery = normalizedQuery.toLowerCase();
-  const matches: Term[] = [];
-  for (
-    let index = lowerBound(prepared.asciiPrefixIndex, lowercaseQuery);
-    index < prepared.asciiPrefixIndex.length;
-    index += 1
-  ) {
-    const candidate = prepared.asciiPrefixIndex[index];
-    if (!candidate.key.startsWith(lowercaseQuery)) {
-      break;
-    }
-    if (normalizedTermStartsWith(candidate.normalizedTerm, normalizedQuery)) {
-      matches.push(candidate.term);
+const blankSearch = (terms: readonly Term[], alphabetical: readonly Term[], history: readonly Term[]): SearchResult => {
+  const recent = resolveRecentTerms(history, terms);
+  const recentEntries = new Set(recent);
+  return result([...recent, ...alphabetical.filter((entry) => !recentEntries.has(entry))]);
+};
+
+// Missing letters already match in order. Allow one extra, replaced, or transposed letter in a longer ASCII query.
+const isSingleTypo = (name: string, query: string): boolean => {
+  if (query.length < 4 || query.length < name.length || query.length > name.length + 1) {
+    return false;
+  }
+  let index = 0;
+  while (index < name.length && name[index] === query[index]) {
+    index += 1;
+  }
+  if (query.length > name.length) {
+    return name.slice(index) === query.slice(index + 1);
+  }
+  return (
+    name.slice(index + 1) === query.slice(index + 1) ||
+    (name[index] === query[index + 1] &&
+      name[index + 1] === query[index] &&
+      name.slice(index + 2) === query.slice(index + 2))
+  );
+};
+
+const fuzzyPenalty = (name: string, letters: readonly string[], ascii: boolean): number | null => {
+  if (letters.length < 2 || letters.length > name.length) {
+    return null;
+  }
+  let matched = 0;
+  let penalty = 0;
+  for (const letter of name) {
+    if (ascii ? letter === letters[matched] : areNormalizedTermsEquivalent(letter, letters[matched])) {
+      matched += 1;
+      if (matched === letters.length) {
+        return penalty;
+      }
+    } else {
+      // Prefer adjacent letters over equally early hits with gaps inside the match.
+      penalty += matched === 0 ? 1 : 2;
     }
   }
-  return [
-    ...matches,
-    ...prepared.nonAsciiTerms
-      .filter(({ normalizedTerm }) => normalizedTermStartsWith(normalizedTerm, normalizedQuery))
-      .map(({ term }) => term),
-  ];
+  return null;
+};
+
+const rankName = (name: SearchName, query: SearchName, letters: readonly string[]): number | null => {
+  const ascii = name.ascii && query.ascii;
+  if (ascii ? name.value === query.value : areNormalizedTermsEquivalent(name.value, query.value)) {
+    return 0;
+  }
+  if (ascii ? name.value.startsWith(query.value) : normalizedTermStartsWith(name.value, query.value)) {
+    return 1;
+  }
+  if (ascii && isSingleTypo(name.value, query.value)) {
+    return 2;
+  }
+  const penalty = fuzzyPenalty(name.value, letters, ascii);
+  return penalty === null ? null : 2 + penalty;
+};
+
+const rankedSearch = (indexed: readonly IndexedTerm[], normalizedQuery: string): SearchResult => {
+  const query = searchName(normalizedQuery);
+  const letters = [...query.value];
+  const matches: Array<{ rank: number; term: Term }> = [];
+  for (const { name, term } of indexed) {
+    const rank = rankName(name, query, letters);
+    if (rank !== null) {
+      matches.push({ rank, term });
+    }
+  }
+  matches.sort((left, right) => left.rank - right.rank || compareNames(left.term, right.term));
+  return result(matches.map(({ term }) => term));
 };
 
 export const searchPreparedTerms = (
@@ -131,18 +121,15 @@ export const searchPreparedTerms = (
 ): SearchResult => {
   const normalizedQuery = normalizeTermName(query.trim());
   if (normalizedQuery.length === 0) {
-    return buildSearchResult(prepared.terms, prepared.alphabetical, normalizedQuery, history);
+    return blankSearch(prepared.terms, prepared.alphabetical, history);
   }
-  const alphabetical = findPreparedPrefixMatches(prepared, normalizedQuery).toSorted((left, right) =>
-    termCollator.compare(left.term, right.term),
-  );
-  return buildSearchResult(prepared.terms, alphabetical, normalizedQuery, history);
+  return rankedSearch(prepared.indexed ?? prepared.terms.map(indexTerm), normalizedQuery);
 };
 
 export const searchTerms = (terms: readonly Term[], query: string, history: readonly Term[] = []): SearchResult => {
   const normalizedQuery = normalizeTermName(query.trim());
-  const alphabetical = terms
-    .filter((entry) => normalizedTermStartsWith(getNormalizedTermName(entry), normalizedQuery))
-    .sort((left, right) => termCollator.compare(left.term, right.term));
-  return buildSearchResult(terms, alphabetical, normalizedQuery, history);
+  if (normalizedQuery.length === 0) {
+    return blankSearch(terms, terms.toSorted(compareNames), history);
+  }
+  return rankedSearch(terms.map(indexTerm), normalizedQuery);
 };

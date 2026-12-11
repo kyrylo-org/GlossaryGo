@@ -2,6 +2,7 @@
 /// <reference lib="dom" />
 
 import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { LaunchType, LocalStorage, getPreferenceValues, launchCommand } from "@raycast/api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -11,9 +12,11 @@ import QuickAddTerm from "./quick-add-term";
 import RevealGlossary from "./reveal-glossary-file";
 import SearchTerm from "./search-term";
 import { loadGlossary } from "./glossary/glossary";
-import { removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
 import { selectGlossaryFile } from "./glossary/select-glossary-file";
-import { raycastApiMocks } from "./test/raycast-api-stub";
+import { environment, raycastApiMocks } from "./test/raycast-api-stub";
+
+const originalSupportPath = environment.supportPath;
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -21,7 +24,23 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   cleanup();
+  environment.supportPath = originalSupportPath;
   await removeTemporaryDirectories();
+});
+
+test("Add Term creates the default glossary only when the first entry is saved", async () => {
+  vi.mocked(getPreferenceValues).mockReturnValue({});
+  environment.supportPath = await createTemporaryPath("support");
+  const path = join(environment.supportPath, "glossary.yaml");
+  render(<AddTerm />);
+  fireEvent.change(await screen.findByTestId("term"), { target: { value: "Alpha" } });
+  fireEvent.change(screen.getByTestId("definition"), { target: { value: "First" } });
+  await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" });
+
+  fireEvent.click(screen.getByRole("button", { name: "Save Term" }));
+  await screen.findByRole("heading", { name: "Term Added" });
+  await expect(loadGlossary(path)).resolves.toEqual([{ definition: "First", term: "Alpha" }]);
+  expect(LocalStorage.setItem).not.toHaveBeenCalled();
 });
 
 describe("selected Glossary File across commands", () => {

@@ -13,9 +13,13 @@ afterEach(removeTemporaryDirectories);
 
 describe("effective Glossary File selection", () => {
   test("retains the configured glossary until an existing file is explicitly activated", async () => {
-    expect(await getGlossaryTarget()).toEqual({ createParent: false, path: "/legacy/glossary.yaml" });
+    expect(await getGlossaryTarget()).toEqual({
+      createParent: false,
+      path: "/legacy/glossary.yaml",
+      source: "preference",
+    });
     const path = await writeGlossary("terms: []\n", "vocabulary.yml");
     await selectGlossaryFile(path);
-    expect(await getGlossaryTarget()).toEqual({ createParent: false, path });
+    expect(await getGlossaryTarget()).toEqual({ createParent: false, path, source: "selected" });
   });
 });
