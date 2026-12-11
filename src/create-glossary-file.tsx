@@ -1,10 +1,21 @@
-import { Action, ActionPanel, closeMainWindow, Detail, Form, Icon } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  closeMainWindow,
+  Detail,
+  Form,
+  getFrontmostApplication,
+  getSelectedFinderItems,
+  Icon,
+} from "@raycast/api";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
+import { isExistingGlossaryFile } from "./components/is-existing-glossary-file";
 import { loadGlossary } from "./glossary/glossary";
 import { GlossaryError } from "./glossary/glossary-error";
 import { selectGlossaryFile } from "./glossary/select-glossary-file";
 import { renderPlainTextAsMarkdown } from "./utils/render-plain-text-as-markdown";
+import { runAction } from "./utils/run-action";
 
 const selectionError = (error: unknown): string =>
   error instanceof GlossaryError
@@ -28,35 +39,66 @@ export default function Command(): ReactElement {
 
   useEffect(() => (): void => pending.current?.abort(), []);
 
+  const beginSelection = (candidate: string): AbortSignal => {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    setPath(candidate);
+    setError("");
+    setTermCount(null);
+    return controller.signal;
+  };
+
   const chooseFile = (paths: string[]): void => {
     if (activating.current) {
       return;
     }
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
     const candidate = paths[0] ?? "";
-    setPath(candidate);
-    setError("");
-    setTermCount(null);
+    const signal = beginSelection(candidate);
     setIsLoading(candidate !== "");
     if (!candidate) {
       return;
     }
-    loadGlossary(candidate, controller.signal)
+    loadGlossary(candidate, signal)
       .then((terms) => {
-        if (!controller.signal.aborted) {
+        if (!signal.aborted) {
           setTermCount(terms.length);
           setIsLoading(false);
         }
         return null;
       })
       .catch((failure: unknown) => {
-        if (!controller.signal.aborted) {
+        if (!signal.aborted) {
           setError(selectionError(failure));
           setIsLoading(false);
         }
       });
+  };
+
+  const chooseFromFinder = async (): Promise<void> => {
+    if (activating.current) {
+      return;
+    }
+    const signal = beginSelection("");
+    setIsLoading(true);
+    // Raycast can return Finder's previous selection even when another app is frontmost.
+    const app = await getFrontmostApplication().catch(() => null);
+    const items =
+      app?.bundleId === "com.apple.finder" && !signal.aborted ? await getSelectedFinderItems().catch(() => null) : null;
+    if (signal.aborted) {
+      return;
+    }
+    if (!items) {
+      setError("Open this command from Finder with one file selected, or choose a file manually.");
+    } else if (items.length !== 1) {
+      setError("Select exactly one file in Finder and try again.");
+    } else if (isExistingGlossaryFile(items[0].path)) {
+      chooseFile([items[0].path]);
+      return;
+    } else {
+      setError("Select a regular file in Finder. Folders and inaccessible items cannot be used.");
+    }
+    setIsLoading(false);
   };
 
   const activate = async (): Promise<void> => {
@@ -106,6 +148,11 @@ export default function Command(): ReactElement {
       actions={
         <ActionPanel>
           <Action.SubmitForm title="Use This Glossary" icon={Icon.Document} onSubmit={activate} />
+          <Action
+            title="Use Finder Selection"
+            icon={Icon.Finder}
+            onAction={() => runAction(chooseFromFinder, "Could Not Read Finder Selection")}
+          />
         </ActionPanel>
       }
       enableDrafts={false}

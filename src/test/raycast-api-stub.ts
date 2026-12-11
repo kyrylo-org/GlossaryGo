@@ -2,7 +2,7 @@
 
 import { createElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { vi } from "vitest";
-import type { KeyboardShortcut } from "@raycast/api";
+import type { Application, FileSystemItem, KeyboardShortcut } from "@raycast/api";
 
 type ActionProps = Readonly<{
   nativeOpenWith?: boolean;
@@ -181,6 +181,12 @@ export const launchCommand = vi.fn<(options: unknown) => Promise<void>>().mockRe
 export const LaunchType = { UserInitiated: "userInitiated" };
 export const Toast = { Style: { Failure: "failure", Success: "success" } };
 export const closeMainWindow = raycastApiMocks.closeMainWindow;
+export const getFrontmostApplication = vi.fn<() => Promise<Application>>().mockResolvedValue({
+  bundleId: "com.apple.finder",
+  name: "Finder",
+  path: "/System/Library/CoreServices/Finder.app",
+});
+export const getSelectedFinderItems = vi.fn<() => Promise<FileSystemItem[]>>().mockResolvedValue([]);
 export const getPreferenceValues = vi.fn<() => { glossaryFile?: string }>().mockReturnValue({});
 export const openExtensionPreferences = vi.fn<() => Promise<void>>().mockResolvedValue();
 export const showInFinder = raycastApiMocks.showInFinder;
