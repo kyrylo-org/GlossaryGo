@@ -25,7 +25,7 @@ export type PreparedTermsForSearch = Readonly<{
 const termCollator = new Intl.Collator([], { sensitivity: "accent", usage: "sort" });
 const compareNames = (left: Term, right: Term): number => termCollator.compare(left.term, right.term);
 const ASCII_ONLY = /^[\u0020-\u007E]*$/u;
-export const PREPARED_PREFIX_SEARCH_THRESHOLD = 500;
+const PREPARED_PREFIX_SEARCH_THRESHOLD = 500;
 
 const searchName = (normalized: string): SearchName => {
   const ascii = ASCII_ONLY.test(normalized);
@@ -127,10 +127,5 @@ export const searchPreparedTerms = (
   return rankedSearch(prepared.indexed ?? prepared.terms.map(indexTerm), normalizedQuery);
 };
 
-export const searchTerms = (terms: readonly Term[], query: string, history: readonly Term[] = []): SearchResult => {
-  const normalizedQuery = normalizeTermName(query.trim());
-  if (normalizedQuery.length === 0) {
-    return blankSearch(terms, terms.toSorted(compareNames), history);
-  }
-  return rankedSearch(terms.map(indexTerm), normalizedQuery);
-};
+export const searchTerms = (terms: readonly Term[], query: string, history: readonly Term[] = []): SearchResult =>
+  searchPreparedTerms(prepareTermsForSearch(terms), query, history);

@@ -1,4 +1,8 @@
-import { buildAskGlossaryPrompt, MAX_ASK_QUESTION_CHARACTERS } from "./ask-glossary-context";
+import {
+  buildAskGlossaryPrompt,
+  MAX_ASK_QUESTION_CHARACTERS,
+  type AskGlossaryPromptFailure,
+} from "./ask-glossary-context";
 import { GlossaryError } from "../../glossary/glossary-error";
 import type { Term } from "../../glossary/glossary-types";
 
@@ -7,14 +11,12 @@ export type AskGlossaryAi = (
   options: Readonly<{ onData: (chunk: string) => void; signal: AbortSignal }>,
 ) => Promise<string>;
 
+type AskGlossaryFailureKind = "access" | "ai" | "context" | "glossary" | "question";
+
 export type AskGlossaryOutcome =
   | Readonly<{ answer: string; status: "answered" }>
   | Readonly<{ status: "cancelled" }>
-  | Readonly<{
-      kind: "access" | "ai" | "context" | "glossary" | "question";
-      message: string;
-      status: "failed";
-    }>;
+  | Readonly<{ kind: AskGlossaryFailureKind; message: string; status: "failed" }>;
 
 export type RunAskGlossaryOptions = Readonly<{
   askAi: AskGlossaryAi;
@@ -35,15 +37,13 @@ const failureMessages = {
   unknownGlossary: "The glossary could not be loaded. Try again.",
 } as const;
 
-const failed = (kind: "access" | "ai" | "context" | "glossary" | "question", message: string): AskGlossaryOutcome => ({
+const failed = (kind: AskGlossaryFailureKind, message: string): AskGlossaryOutcome => ({
   kind,
   message,
   status: "failed",
 });
 
-const promptFailure = (
-  reason: "context-too-large" | "empty-glossary" | "empty-question" | "question-too-long",
-): AskGlossaryOutcome => {
+const promptFailure = (reason: AskGlossaryPromptFailure["reason"]): AskGlossaryOutcome => {
   switch (reason) {
     case "context-too-large": {
       return failed("context", failureMessages.context);
@@ -67,8 +67,7 @@ export const runAskGlossary = async (options: RunAskGlossaryOptions): Promise<As
 
   const questionCheck = buildAskGlossaryPrompt(options.question, []);
   if (questionCheck.status === "rejected" && questionCheck.reason !== "empty-glossary") {
-    const isEmpty = questionCheck.reason === "empty-question";
-    return failed("question", isEmpty ? failureMessages.emptyQuestion : failureMessages.questionTooLong);
+    return promptFailure(questionCheck.reason);
   }
 
   if (!options.canAccessAi()) {

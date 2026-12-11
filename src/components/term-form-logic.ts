@@ -45,7 +45,7 @@ const validationMessages: Readonly<Record<TermFormField, string>> = {
   term: "Term must contain non-whitespace text.",
 };
 
-const unknownSaveErrorMessage = "The glossary file could not be saved. Try again.";
+export const unknownSaveErrorMessage = "The glossary file could not be saved. Try again.";
 
 export const getInitialTerm = (mode: TermFormMode): Term => {
   return mode.mode === "add"

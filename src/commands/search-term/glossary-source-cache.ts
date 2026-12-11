@@ -51,8 +51,6 @@ export const createGlossarySourceCache = (
       if (entry?.path === path && entry.source === source) {
         return entry.terms;
       }
-
-      throwIfGlossaryLoadCancelled(signal);
       const terms = dependencies.parseSource(source);
       entry = { path, source, terms };
       return terms;

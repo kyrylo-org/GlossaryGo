@@ -22,9 +22,6 @@ const getTermsSequence = (contents: ParsedNode | null, lineCounter: LineCounter)
   }
 
   const termsPair = contents.items[0];
-  if (!isScalar(termsPair.key) || termsPair.key.value !== "terms") {
-    throw createInvalidRootError(lineCounter, isScalar(termsPair.key) ? termsPair.key.range : contents.range);
-  }
 
   if (!isSeq(termsPair.value)) {
     throw createInvalidRootError(lineCounter, isNode(termsPair.value) ? termsPair.value.range : termsPair.key.range);

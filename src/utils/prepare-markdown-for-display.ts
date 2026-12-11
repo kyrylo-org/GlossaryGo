@@ -80,10 +80,6 @@ const applySanitizationPlan = (markdown: string, plan: SanitizationPlan): string
   return parts.join("");
 };
 
-const fallbackToLiteralMarkdown = (markdown: string): string => {
-  return renderPlainTextAsMarkdown(markdown);
-};
-
 const hasInvalidPlan = (markdown: string, plan: SanitizationPlan): boolean => {
   const { length } = markdown;
   return (
@@ -100,16 +96,16 @@ export const prepareMarkdownForDisplay = (markdown: string): string => {
       return result;
     }
     if (hasInvalidPlan(result, plan)) {
-      return fallbackToLiteralMarkdown(result);
+      return renderPlainTextAsMarkdown(result);
     }
     const next = applySanitizationPlan(result, plan);
     if (next === result) {
-      return fallbackToLiteralMarkdown(result);
+      return renderPlainTextAsMarkdown(result);
     }
     result = next;
   }
   const finalPlan = getSanitizationPlan(result);
   return finalPlan.htmlRanges.length === 0 && finalPlan.imageOffsets.length === 0
     ? result
-    : fallbackToLiteralMarkdown(result);
+    : renderPlainTextAsMarkdown(result);
 };

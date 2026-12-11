@@ -3,7 +3,7 @@ import type { Term } from "../../glossary/glossary-types";
 export const MAX_ASK_QUESTION_CHARACTERS = 2_000;
 export const MAX_GLOSSARY_CONTEXT_BYTES = 32 * 1_024;
 
-type AskGlossaryPromptFailure = Readonly<{
+export type AskGlossaryPromptFailure = Readonly<{
   reason: "context-too-large" | "empty-glossary" | "empty-question" | "question-too-long";
   status: "rejected";
 }>;
