@@ -2,8 +2,12 @@
 
 Search and update a private local YAML glossary in Raycast (macOS).
 
-**Commands:** Search Term (prefix match on names), Add Term, Quick Add Term, Ask Glossary (Raycast AI),
+**Commands:** Search Term, Add Term, Quick Add Term, Ask Glossary (Raycast AI),
 Select Glossary File, Reveal Glossary File.
+
+**Search Term** checks names locally. Type a name, a prefix, or a few letters in order. Fuzzy matching handles
+typos and skipped letters, so both `kubernwtes` and `kbrnts` find `Kubernetes`. Exact names come first, followed by
+prefixes and then fuzzy matches. Clear the search to see recent terms first.
 
 ```yaml
 terms:

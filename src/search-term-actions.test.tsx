@@ -134,7 +134,7 @@ describe("Search Term action shortcuts", () => {
 
 describe("Add shortcut availability", () => {
   test.each([
-    { hasSelection: true, query: "Al", view: "selected" },
+    { hasSelection: true, query: "Ap", view: "selected" },
     { hasSelection: false, query: "", view: "empty" },
     { hasSelection: false, query: "", view: "missing" },
     { hasSelection: false, query: "New term", view: "no-match" },
@@ -165,7 +165,7 @@ describe("Search Term mutation action wiring", () => {
   test("opens Edit with selected values rather than the partial query", async () => {
     render(<Command />);
     await screen.findByRole("article", { name: "Alpha" });
-    search("Al");
+    search("Ap");
     fireEvent.click(screen.getByRole("button", { name: "Edit Term" }));
     expect(fieldValue("term")).toBe("Alpha");
     expect(fieldValue("definition")).toBe("Alpha definition");
@@ -175,7 +175,7 @@ describe("Search Term mutation action wiring", () => {
   test("keeps Delete confirmation, cancels without a write, and confirms only the captured term", async () => {
     render(<Command />);
     await screen.findByRole("article", { name: "Alpha" });
-    search("Al");
+    search("Ap");
     fireEvent.click(screen.getByRole("button", { name: "Delete Term" }));
     await waitFor(() => expect(confirmAlert).toHaveBeenCalledOnce());
     expect(confirmAlert).toHaveBeenCalledWith(
@@ -188,7 +188,7 @@ describe("Search Term mutation action wiring", () => {
     expect(mocks.save).not.toHaveBeenCalled();
     expect(mocks.load).toHaveBeenCalledOnce();
     const query = screen.getByRole("textbox", { name: "Search terms" });
-    expect(query instanceof globalThis.HTMLInputElement && query.value).toBe("Al");
+    expect(query instanceof globalThis.HTMLInputElement && query.value).toBe("Ap");
     vi.mocked(confirmAlert).mockResolvedValue(true);
     mocks.load.mockResolvedValue(terms.filter(({ term }) => term !== "Alpha"));
     fireEvent.click(screen.getByRole("button", { name: "Delete Term" }));
@@ -198,7 +198,7 @@ describe("Search Term mutation action wiring", () => {
       type: "delete",
     });
     expect(mocks.load).toHaveBeenCalledTimes(2);
-    expect(query instanceof globalThis.HTMLInputElement && query.value).toBe("Al");
+    expect(query instanceof globalThis.HTMLInputElement && query.value).toBe("Ap");
   });
 });
 
