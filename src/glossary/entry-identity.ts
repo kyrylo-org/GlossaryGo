@@ -15,25 +15,33 @@ type EntryIdentity = Readonly<{
 const identities = new WeakMap<Term, EntryIdentity>();
 const collator = new Intl.Collator("und", { sensitivity: "accent", usage: "search" });
 
+type OrderedEntry = Readonly<{ entry: Term; index: number; normalizedTerm: string }>;
+
+const groupEquivalentEntries = (ordered: readonly OrderedEntry[]): OrderedEntry[][] =>
+  ordered.reduce<OrderedEntry[][]>((groups, item) => {
+    const currentGroup = groups.at(-1);
+    if (currentGroup && areNormalizedTermsEquivalent(currentGroup[0].normalizedTerm, item.normalizedTerm)) {
+      currentGroup.push(item);
+    } else {
+      groups.push([item]);
+    }
+    return groups;
+  }, []);
+
+const countDefinitions = (group: readonly OrderedEntry[]): Map<string, number> =>
+  group.reduce(
+    (counts, { entry }) => counts.set(entry.definition, (counts.get(entry.definition) ?? 0) + 1),
+    new Map<string, number>(),
+  );
+
 export const captureEntryIdentities = (source: string, terms: readonly Term[]): void => {
   const fingerprint = createHash("sha256").update(source).digest("hex");
   const ordered = terms
     .map((entry, index) => ({ entry, index, normalizedTerm: normalizeTermName(entry.term) }))
     .sort((left, right) => collator.compare(left.normalizedTerm, right.normalizedTerm));
-  for (let start = 0; start < ordered.length;) {
-    let end = start + 1;
-    while (
-      end < ordered.length &&
-      areNormalizedTermsEquivalent(ordered[start].normalizedTerm, ordered[end].normalizedTerm)
-    ) {
-      end += 1;
-    }
-    const group = ordered.slice(start, end);
-    const definitionCounts = new Map<string, number>();
-    for (const { entry } of group) {
-      definitionCounts.set(entry.definition, (definitionCounts.get(entry.definition) ?? 0) + 1);
-    }
-    for (const { entry, index, normalizedTerm } of group) {
+  groupEquivalentEntries(ordered).forEach((group) => {
+    const definitionCounts = countDefinitions(group);
+    group.forEach(({ entry, index, normalizedTerm }) => {
       identities.set(
         entry,
         Object.freeze({
@@ -45,9 +53,8 @@ export const captureEntryIdentities = (source: string, terms: readonly Term[]): 
           source,
         }),
       );
-    }
-    start = end;
-  }
+    });
+  });
 };
 
 export const getEntryIdentity = (entry: Term): EntryIdentity | undefined => identities.get(entry);
