@@ -43,7 +43,7 @@
     },
     {
       "name": "open-with",
-      "title": "Open With",
+      "title": "Open with",
       "description": "Open your glossary file in TextEdit or Visual Studio Code, or reveal it in Finder",
       "mode": "view"
     },

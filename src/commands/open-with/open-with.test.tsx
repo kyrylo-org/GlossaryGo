@@ -55,7 +55,7 @@ const click = async (name: string): Promise<void> => {
 
 test("registers a standalone Open With view", () => {
   expect(manifest.commands).toContainEqual(
-    expect.objectContaining({ mode: "view", name: "open-with", title: "Open With" }),
+    expect.objectContaining({ mode: "view", name: "open-with", title: "Open with" }),
   );
 });
 
