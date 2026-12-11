@@ -253,13 +253,10 @@ content on the clipboard; Reveal opens the effective target in Finder.
 - **Delete fails:** Resolve external edits; retry refreshed result. No writes to symbolic links, multiply hard-linked
   files, or stale selections.
 
-## Development source-size check
+## Development Git hooks
 
-Install dependencies with `bun install` after cloning. The `prepare` script installs the repository's plain Git
-pre-commit hook, and `bun run prepare` reinstalls it if needed. The installer sets `core.hooksPath` to `.githooks`
-in the repository's shared local Git configuration, so all linked worktrees use the hooks from the checkout being
-committed. This overrides the inherited global hooks path for this repository without changing global Git settings.
-Hooks in the global hooks path or the common Git directory's `hooks` folder are no longer invoked for this repository.
+`bun install` enables the checked-in `.githooks` for this clone and its linked worktrees. Run `bun run prepare` to
+enable them again if needed. See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites and commit rules.
 
 Run `bun run check:files` to audit tracked source files. The hook checks staged source against an **8,000-token
 (32,000-byte)** budget using pinned GitHub Linguist language data. New oversized files fail; existing oversized files
