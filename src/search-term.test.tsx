@@ -2,7 +2,7 @@
 /// <reference lib="dom" />
 
 import { mocks, terms, names, search, copy, reload, fieldValue } from "./search-term-test-session";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
@@ -36,48 +36,50 @@ const ReloadHarness = ({ path }: Readonly<{ path: string }>): ReactElement => {
 };
 
 describe("Search Term reload cancellation", () => {
-  test("cancels an obsolete reload and retains newer terms when it resolves late", async () => {
+  test("reads the glossary only once when Strict Mode replays mount effects", async () => {
+    const view = render(<ReloadHarness path="/tmp/first.yaml" />, { reactStrictMode: true });
+    await waitFor(() => expect(view.getByTestId("load-status").textContent).toBe("ready"));
+    expect(mocks.load).toHaveBeenCalledTimes(1);
+  });
+
+  test.each(["resolves", "rejects"])("keeps newer terms when an obsolete reload %s late", async (outcome) => {
     const obsoleteLoad = createDeferred<readonly Term[]>();
-    let obsoleteSignal: AbortSignal | undefined;
     const view = render(<ReloadHarness path="/tmp/first.yaml" />);
     await waitFor(() => expect(view.getByTestId("load-status").textContent).toBe("ready"));
     mocks.load
-      .mockImplementationOnce((_path, signal) => {
-        obsoleteSignal = signal;
-        return obsoleteLoad.promise;
-      })
+      .mockReturnValueOnce(obsoleteLoad.promise)
       .mockResolvedValueOnce([{ definition: "New source", term: "Fresh" }]);
 
     fireEvent.click(view.getByRole("button", { name: "Reload" }));
-    await waitFor(() => expect(mocks.load).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(view.getByTestId("load-status").textContent).toBe("loading"));
+    const obsoleteSignal = mocks.load.mock.calls[1][1];
     fireEvent.click(view.getByRole("button", { name: "Reload" }));
-    await waitFor(() => expect(obsoleteSignal?.aborted).toBe(true));
-
-    await waitFor(() => expect(view.getByTestId("load-status").textContent).toBe("ready"));
-    expect(view.getByTestId("loaded-terms").textContent).toBe("Fresh");
-    obsoleteLoad.resolve([{ definition: "Stale source", term: "Stale" }]);
     await waitFor(() => expect(view.getByTestId("loaded-terms").textContent).toBe("Fresh"));
+    expect(obsoleteSignal?.aborted).toBe(true);
+
+    await act(async () => {
+      if (outcome === "resolves") {
+        obsoleteLoad.resolve([{ definition: "Stale source", term: "Stale" }]);
+      } else {
+        obsoleteLoad.reject(new Error("Obsolete failure"));
+      }
+      await obsoleteLoad.promise.catch(() => null);
+    });
+    expect(view.getByTestId("loaded-terms").textContent).toBe("Fresh");
   });
 
   test("cancels outstanding loads when the command unmounts or its Glossary File changes", async () => {
-    const signals: AbortSignal[] = [];
-    const pendingLoad = Promise.withResolvers<readonly Term[]>();
-    mocks.load.mockImplementation((_path, signal) => {
-      if (!signal) {
-        throw new TypeError("Expected a cancellation signal");
-      }
-      signals.push(signal);
-      return pendingLoad.promise;
-    });
+    mocks.load.mockReturnValue(createDeferred<readonly Term[]>().promise);
     const view = render(<ReloadHarness path="/tmp/first.yaml" />);
-    await waitFor(() => expect(signals).toHaveLength(1));
+    await waitFor(() => expect(mocks.load).toHaveBeenCalledTimes(1));
 
     view.rerender(<ReloadHarness path="/tmp/second.yaml" />);
-    await waitFor(() => expect(signals[0].aborted).toBe(true));
-    await waitFor(() => expect(signals).toHaveLength(2));
+    await waitFor(() => expect(mocks.load).toHaveBeenCalledTimes(2));
+    expect(mocks.load.mock.calls[0][1]?.aborted).toBe(true);
+    expect(mocks.load.mock.calls[1][1]?.aborted).toBe(false);
 
     view.unmount();
-    expect(signals[1].aborted).toBe(true);
+    expect(mocks.load.mock.calls[1][1]?.aborted).toBe(true);
   });
 });
 

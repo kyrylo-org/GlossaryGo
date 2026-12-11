@@ -2,7 +2,8 @@ import { Action, ActionPanel, Form, Icon, showToast, Toast } from "@raycast/api"
 import { useForm } from "@raycast/utils";
 import { useRef, useState, type ReactElement } from "react";
 
-import { openGlossarySelection } from "../utils/open-glossary-selection";
+import { openSelectionWithFeedback } from "../utils/open-glossary-selection";
+import { runAction } from "../utils/run-action";
 import { saveGlossaryChange } from "../glossary/save-glossary-change";
 import type { Term } from "../utils/types";
 import { OpenGlossaryFileAction } from "./open-glossary-file-action";
@@ -31,14 +32,10 @@ export type TermFormProps = Readonly<{
     | Readonly<{ mode: "edit"; onReload: () => Promise<void>; original: Term }>
   );
 
-const openSelection = (): void => {
-  openGlossarySelection().catch(() => null);
-};
-
 const showSaveFailure = async (message: string): Promise<void> => {
   await showToast({
     message,
-    primaryAction: { onAction: openSelection, title: "Select Glossary File" },
+    primaryAction: { onAction: openSelectionWithFeedback, title: "Select Glossary File" },
     style: Toast.Style.Failure,
     title: "Could Not Save Term",
   });
@@ -56,9 +53,7 @@ const showEditConflict = async (message: string, onReload: () => Promise<void>):
   await showToast({
     message: `${message} Current results must be reloaded before editing again. Your entered values remain in this form.`,
     primaryAction: {
-      onAction: () => {
-        onReload().catch(() => null);
-      },
+      onAction: () => runAction(onReload, "Failed to Reload Glossary"),
       title: "Reload Glossary",
     },
     style: Toast.Style.Failure,

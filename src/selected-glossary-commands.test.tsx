@@ -2,7 +2,7 @@
 /// <reference lib="dom" />
 
 import { readFile, writeFile } from "node:fs/promises";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { LaunchType, LocalStorage, getPreferenceValues, launchCommand } from "@raycast/api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -74,16 +74,53 @@ describe("selection storage recovery", () => {
 });
 
 describe("Search Term selection recovery", () => {
-  test("retries the selected path without opening a fallback after storage failure", async () => {
-    const path = await writeGlossary("terms:\n  - term: Selected\n    definition: Current file\n", "vocabulary.yml");
-    await selectGlossaryFile(path);
-    vi.mocked(LocalStorage.getItem).mockRejectedValueOnce(new Error("Storage unavailable"));
-    render(<SearchTerm />);
-    await screen.findByText(/Could Not Read Glossary Selection/u);
-    expect(screen.queryAllByRole("article")).toHaveLength(0);
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByRole("article", { name: "Selected" })).toBeTruthy();
+  test.each(["Error", "AbortError"])(
+    "retries the selected path without a fallback after a storage %s",
+    async (name) => {
+      const path = await writeGlossary("terms:\n  - term: Selected\n    definition: Current file\n", "vocabulary.yml");
+      await selectGlossaryFile(path);
+      const failure = new Error("Storage unavailable");
+      failure.name = name;
+      vi.mocked(LocalStorage.getItem).mockRejectedValueOnce(failure);
+      render(<SearchTerm />);
+      await screen.findByText(/Could Not Read Glossary Selection/u);
+      expect(screen.queryAllByRole("article")).toHaveLength(0);
+      expect(raycastApiMocks.showToast).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      expect(await screen.findByRole("article", { name: "Selected" })).toBeTruthy();
+    },
+  );
+});
+
+test("Add Term hides the old file while switching and ignores a late selection read", async () => {
+  const first = await writeGlossary("terms: []\n", "first.yaml");
+  const last = await writeGlossary("terms: []\n", "last.yaml");
+  vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: first });
+  const view = render(<AddTerm />);
+  const openWith = { name: "Open Glossary With…" };
+  expect((await screen.findByRole("button", openWith)).dataset.path).toBe(first);
+
+  let finishRead!: (value: string) => void;
+  // Hold the second lookup until the third file has loaded.
+  // eslint-disable-next-line promise/avoid-new
+  const pending = new Promise<string>((resolve) => {
+    finishRead = resolve;
   });
+  vi.mocked(LocalStorage.getItem).mockReturnValueOnce(pending);
+  vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: "/tmp/pending.yaml" });
+  view.rerender(<AddTerm />);
+  expect(screen.getByText("Loading Glossary File")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Save Term" })).toBeNull();
+  expect(screen.queryByRole("button", openWith)).toBeNull();
+
+  vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: last });
+  view.rerender(<AddTerm />);
+  expect((await screen.findByRole("button", openWith)).dataset.path).toBe(last);
+  await act(async () => {
+    finishRead(first);
+    await pending;
+  });
+  expect(screen.getByRole("button", openWith).dataset.path).toBe(last);
 });
 
 describe("invalid active-file recovery", () => {
