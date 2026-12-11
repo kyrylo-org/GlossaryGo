@@ -98,7 +98,7 @@ export const runTermFormSubmission = async (options: SubmitTermFormOptions): Pro
   }
   const validation = validateTermForm(options.values);
   options.onErrors(validation.errors);
-  if (!("term" in validation)) {
+  if (!validation.term) {
     return false;
   }
 

@@ -1,4 +1,4 @@
-import { isMap, isScalar, isSeq, type YAMLSeq } from "yaml";
+import { isMap, isScalar, isSeq, type Node as YamlNode, type YAMLSeq } from "yaml";
 
 import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import type { Term } from "../utils/types";
@@ -20,7 +20,7 @@ const normalizeTerm = (term: Term): Term => {
   return normalizedTerm;
 };
 
-const sortTermsSequence = (sequence: YAMLSeq, terms: readonly Term[]): void => {
+const sortTermsSequence = (sequence: YAMLSeq<YamlNode>, terms: readonly Term[]): void => {
   sequence.items = sequence.items
     .map((node, index) => ({ name: terms[index].term, node }))
     .sort((left, right) => compareTermNames(left.name, right.name))
@@ -37,7 +37,7 @@ const countEmbeddedCommentBlankLines = (commentBefore: string): number =>
 
 const isBlankOnly = (source: string): boolean => source.length > 0 && /^[\t \r\n]*$/.test(source);
 
-type FlowEntry = NonNullable<YAMLSeq["items"][number]>;
+type FlowEntry = YamlNode;
 type FlowMarker = Readonly<{
   owner: FlowEntry;
   suffix: string;
@@ -47,7 +47,7 @@ type FlowSourceMetadata = Readonly<{
   zeroGapStandaloneTail: boolean;
 }>;
 
-const normalizeTerminalInlineFlowComment = (source: string, sequence: YAMLSeq): FlowMarker | undefined => {
+const normalizeTerminalInlineFlowComment = (source: string, sequence: YAMLSeq<YamlNode>): FlowMarker | undefined => {
   const lastEntry = sequence.items.at(-1);
   const lastEntryValueEnd = lastEntry?.range?.[1];
   const lastEntryEnd = lastEntry?.range?.[2];
@@ -87,7 +87,7 @@ const normalizeTerminalInlineFlowComment = (source: string, sequence: YAMLSeq): 
   }
 };
 
-const preserveStandaloneSequenceCommentGap = (source: string, sequence: YAMLSeq): boolean => {
+const preserveStandaloneSequenceCommentGap = (source: string, sequence: YAMLSeq<YamlNode>): boolean => {
   const sequenceValueEnd = sequence.range?.[1];
   const sequenceEnd = sequence.range?.[2];
   if (typeof sequenceEnd === "number" && /^[\t ]*#/.test(source.slice(sequenceEnd))) {
@@ -152,7 +152,7 @@ const normalizeFlowBoundaryMarker = (source: string, previous: FlowEntry, entry:
   return { owner: previous, suffix: marker[1] };
 };
 
-const normalizeBareInlineFlowComments = (source: string, sequence: YAMLSeq): FlowSourceMetadata => {
+const normalizeBareInlineFlowComments = (source: string, sequence: YAMLSeq<YamlNode>): FlowSourceMetadata => {
   if (sequence.flow !== true) {
     return { markers: [], zeroGapStandaloneTail: false };
   }
@@ -197,7 +197,7 @@ const EMPTY_ENTRY_GAP: EntryGap = {
 
 const measureEntryGap = (
   source: string,
-  sequence: YAMLSeq,
+  sequence: YAMLSeq<YamlNode>,
   index: number,
   precedingOwnerMarker = false,
 ): EntryGap | undefined => {
@@ -238,7 +238,7 @@ const insertGapLines = (source: string, insertions: readonly GapInsertion[]): st
 
 const captureEntryGaps = (
   source: string,
-  sequence: YAMLSeq,
+  sequence: YAMLSeq<YamlNode>,
   flowMarkers: readonly FlowMarker[],
 ): Map<object, EntryGap> => {
   const gaps = new Map<object, EntryGap>();
@@ -254,7 +254,10 @@ const captureEntryGaps = (
   return gaps;
 };
 
-const separateTerms = (sequence: YAMLSeq, originalEntryGaps: ReadonlyMap<object, EntryGap>): readonly EntryGap[] => {
+const separateTerms = (
+  sequence: YAMLSeq<YamlNode>,
+  originalEntryGaps: ReadonlyMap<object, EntryGap>,
+): readonly EntryGap[] => {
   const firstEntry = sequence.items[0];
   const firstEntryGap = firstEntry && originalEntryGaps.get(firstEntry);
   const displacedFirstExternalGap = firstEntryGap?.externalBlankLines ?? 0;
@@ -299,7 +302,7 @@ const restoreLargerEntryGaps = (source: string, requiredEntryGaps: readonly Entr
   }
   const { document } = parseValidatedGlossarySource(source);
   const sequence = document.get("terms", true);
-  if (!isSeq(sequence)) {
+  if (!isSeq<YamlNode>(sequence)) {
     throw new GlossaryError("invalid-schema", "The glossary terms field must be a sequence.");
   }
   normalizeBareInlineFlowComments(source, sequence);
@@ -354,7 +357,7 @@ const getNonterminalMarkerEdits = (
   ];
 };
 
-const getFinalMarkerEdit = (source: string, sequence: YAMLSeq, markerLine: string): readonly SourceEdit[] => {
+const getFinalMarkerEdit = (source: string, sequence: YAMLSeq<YamlNode>, markerLine: string): readonly SourceEdit[] => {
   const sequenceValueEnd = sequence.range?.[1];
   const closingOffset = typeof sequenceValueEnd === "number" ? source.lastIndexOf("]", sequenceValueEnd - 1) : -1;
   const closingLineStart = closingOffset === -1 ? -1 : source.lastIndexOf("\n", closingOffset - 1) + 1;
@@ -365,7 +368,7 @@ const getFinalMarkerEdit = (source: string, sequence: YAMLSeq, markerLine: strin
 
 const getFlowMarkerEdits = (
   source: string,
-  sequence: YAMLSeq,
+  sequence: YAMLSeq<YamlNode>,
   placement: FlowMarkerPlacement,
 ): readonly SourceEdit[] => {
   const owner = sequence.items[placement.ownerIndex];
@@ -388,7 +391,7 @@ const getFlowMarkerEdits = (
 
 const collectFlowMarkerEdits = (
   source: string,
-  sequence: YAMLSeq,
+  sequence: YAMLSeq<YamlNode>,
   placements: readonly FlowMarkerPlacement[],
 ): readonly SourceEdit[] => placements.flatMap((placement) => getFlowMarkerEdits(source, sequence, placement));
 
@@ -398,7 +401,7 @@ const restoreFlowMarkers = (source: string, placements: readonly FlowMarkerPlace
   }
   const { document } = parseValidatedGlossarySource(source);
   const sequence = document.get("terms", true);
-  if (!isSeq(sequence) || sequence.flow !== true) {
+  if (!isSeq<YamlNode>(sequence) || sequence.flow !== true) {
     return source;
   }
   return applySourceEdits(source, collectFlowMarkerEdits(source, sequence, placements));
@@ -410,7 +413,7 @@ const restoreZeroGapStandaloneTail = (source: string, shouldRestore: boolean): s
   }
   const { document } = parseValidatedGlossarySource(source);
   const sequence = document.get("terms", true);
-  const sequenceValueEnd = isSeq(sequence) ? sequence.range?.[1] : null;
+  const sequenceValueEnd = isSeq<YamlNode>(sequence) ? sequence.range?.[1] : null;
   const closingOffset = typeof sequenceValueEnd === "number" ? source.lastIndexOf("]", sequenceValueEnd - 1) : -1;
   const trailingLines = closingOffset === -1 ? null : source.slice(closingOffset + 1).match(/^\n\n(?=[\t ]*#)/);
   if (!trailingLines) {
@@ -420,7 +423,7 @@ const restoreZeroGapStandaloneTail = (source: string, shouldRestore: boolean): s
 };
 
 const transferDeletedEntryExternalGap = (
-  sequence: YAMLSeq,
+  sequence: YAMLSeq<YamlNode>,
   index: number,
   originalEntryGaps: Map<object, EntryGap>,
 ): void => {
@@ -440,7 +443,7 @@ const transferDeletedEntryExternalGap = (
 const applyExistingEntryChange = (
   source: string,
   terms: readonly Term[],
-  sequence: YAMLSeq,
+  sequence: YAMLSeq<YamlNode>,
   change: Exclude<GlossaryChange, Readonly<{ term: Term; type: "add" }>>,
   originalEntryGaps: Map<object, EntryGap>,
 ): boolean => {
@@ -482,7 +485,7 @@ const applyExistingEntryChange = (
 export const applyGlossaryChange = (source: string, change: GlossaryChange): string => {
   const { document, terms } = parseValidatedGlossarySource(source);
   const sequence = document.get("terms", true);
-  if (!isSeq(sequence)) {
+  if (!isSeq<YamlNode>(sequence)) {
     throw new GlossaryError("invalid-schema", "The glossary terms field must be a sequence.");
   }
   const flowSourceMetadata = normalizeBareInlineFlowComments(source, sequence);

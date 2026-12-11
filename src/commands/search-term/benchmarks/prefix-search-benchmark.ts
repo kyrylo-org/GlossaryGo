@@ -35,7 +35,7 @@ export type PrefixSearchBenchmarkReport = Readonly<{
     linearEndToEnd: LatencyTails;
   }>;
   rendering: "not measured: Raycast rendering requires an application runtime";
-  runtime: Readonly<{ icu: string; node: string }>;
+  runtime: Readonly<{ icu: string | undefined; node: string }>;
 }>;
 
 export type PrefixSearchBenchmarkOptions = Readonly<{
