@@ -77,29 +77,29 @@
     }
   ],
   "dependencies": {
-    "@raycast/api": "^2.4.1",
-    "@raycast/utils": "^2.3.0",
-    "micromark": "4.0.2",
-    "yaml": "^2.9.0"
+    "@raycast/api": "^2.16.1",
+    "@raycast/utils": "^2.3.3",
+    "micromark": "4.0.3",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@raycast/eslint-config": "^2.0.4",
+    "@raycast/eslint-config": "^2.2.0",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^22.20.1",
-    "@types/react": "19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.67.0",
-    "@typescript-eslint/parser": "^8.67.0",
-    "@vitest/eslint-plugin": "^1.6.27",
-    "eslint": "^9.22.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "19.3.3",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.16.0",
     "eslint-plugin-promise": "^7.3.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.4",
-    "eslint-plugin-unicorn": "^61.0.2",
-    "jsdom": "^30.0.1",
-    "prettier": "^3.5.3",
-    "typescript": "^5.8.2",
-    "vitest": "^4.1.11"
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "jsdom": "^31.2.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "ray build",
