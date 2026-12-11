@@ -212,6 +212,19 @@ module.exports = defineConfig([
     },
   },
   {
+    files: typescriptFiles,
+    ignores: ["src/glossary/glossary-repository.ts", "src/glossary/glossary-test-utils.ts", ...testFiles],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        ...["fs", "fs/promises", "node:fs", "node:fs/promises"].map((name) => ({
+          message: "File I/O goes through src/glossary/glossary-repository.ts.",
+          name,
+        })),
+      ],
+    },
+  },
+  {
     files: ["src/**/*.{ts}"],
     rules: {
       "max-lines": ["error", 350],
