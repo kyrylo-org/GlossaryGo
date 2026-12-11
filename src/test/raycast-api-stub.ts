@@ -176,7 +176,14 @@ export const Form = Object.assign(
     TextField: (props: FieldProps): ReactElement => renderField("input", props),
   },
 );
-export const Icon = { Checkmark: "checkmark", Document: "document", Finder: "finder", Pencil: "pencil", Plus: "plus" };
+export const Icon = {
+  Checkmark: "checkmark",
+  CodeBlock: "code-block",
+  Document: "document",
+  Finder: "finder",
+  Pencil: "pencil",
+  Plus: "plus",
+};
 export const launchCommand = vi.fn<(options: unknown) => Promise<void>>().mockResolvedValue();
 export const LaunchType = { UserInitiated: "userInitiated" };
 export const Toast = { Style: { Failure: "failure", Success: "success" } };
@@ -187,7 +194,9 @@ export const getFrontmostApplication = vi.fn<() => Promise<Application>>().mockR
   path: "/System/Library/CoreServices/Finder.app",
 });
 export const getSelectedFinderItems = vi.fn<() => Promise<FileSystemItem[]>>().mockResolvedValue([]);
+export const getApplications = vi.fn<() => Promise<Application[]>>().mockResolvedValue([]);
 export const getPreferenceValues = vi.fn<() => { glossaryFile?: string }>().mockReturnValue({});
+export const open = vi.fn<(target: string, application?: Application | string) => Promise<void>>().mockResolvedValue();
 export const openExtensionPreferences = vi.fn<() => Promise<void>>().mockResolvedValue();
 export const showInFinder = raycastApiMocks.showInFinder;
 export const showToast = raycastApiMocks.showToast;
