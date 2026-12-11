@@ -21,7 +21,9 @@ terms:
 Root holds only `terms`; each entry only non-empty `term` and `definition`. `terms: []` is valid. Max 5 MiB, one
 document, no anchors/aliases/tags. Editor validation: [glossary.schema.json](glossary.schema.json).
 
-Without a selected file, GlossaryGo uses `glossary.yaml` in Raycast's support directory, created on first Add.
+To start a new glossary, save your first entry with **Add Term** or **Quick Add Term**. With no file configured,
+GlossaryGo creates `glossary.yaml` in Raycast's support directory. Use **Select Glossary File** to activate an
+existing `.yaml` or `.yml` file.
 
 After external edits, use **Reload Glossary**.
 
