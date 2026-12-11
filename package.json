@@ -124,5 +124,10 @@
     "check:format": "prettier --check .",
     "check:files": "node scripts/check-file-size.mjs --all",
     "prepare": "node scripts/install-hooks.mjs"
+  },
+  "knip": {
+    "ignoreDependencies": [
+      "@typescript/typescript6"
+    ]
   }
 }
