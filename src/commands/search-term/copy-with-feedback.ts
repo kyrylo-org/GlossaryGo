@@ -1,6 +1,6 @@
 import { Clipboard, showToast, Toast } from "@raycast/api";
 
-import { runAction } from "./run-action";
+import { runAction } from "../../utils/run-action";
 
 export const copyWithFeedback = (content: string, label: "Definition" | "Term", onCopied: () => void): void => {
   runAction(async () => {

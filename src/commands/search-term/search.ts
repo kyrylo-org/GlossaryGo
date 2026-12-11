@@ -1,6 +1,10 @@
-import { getNormalizedTermName } from "../glossary/entry-identity";
-import { areNormalizedTermsEquivalent, normalizeTermName, normalizedTermStartsWith } from "../glossary/term-matching";
-import type { Term } from "../utils/types";
+import { getNormalizedTermName } from "../../glossary/entry-identity";
+import {
+  areNormalizedTermsEquivalent,
+  normalizeTermName,
+  normalizedTermStartsWith,
+} from "../../glossary/term-matching";
+import type { Term } from "../../utils/types";
 
 import { resolveRecentTerms } from "./recent-terms";
 

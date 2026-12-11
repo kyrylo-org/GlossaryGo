@@ -1,5 +1,5 @@
 import { rememberTerm, resolveRecentTerm, resolveRecentTerms } from "./recent-terms";
-import type { Term } from "../utils/types";
+import type { Term } from "../../utils/types";
 
 export type CommandState =
   | Readonly<{ status: "loading" }>

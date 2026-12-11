@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import type { Term } from "../utils/types";
+import type { Term } from "../../utils/types";
 import { prepareTermsForSearch, searchPreparedTerms, searchTerms } from "./search";
 
 const term = (name: string, definition = `${name} definition`): Term => {

@@ -1,12 +1,12 @@
 import { useMemo, useState, type ReactElement } from "react";
 
 import { isExistingGlossaryFile } from "../../components/is-existing-glossary-file";
-import { StandaloneAddTermConfirmation } from "../../components/standalone-add-term-confirmation";
+import { StandaloneAddTermConfirmation } from "./standalone-add-term-confirmation";
 import {
   createStandaloneAddTermState,
   showStandaloneAddTermConfirmation,
   startAnotherStandaloneTerm,
-} from "../../components/standalone-add-term-state";
+} from "./standalone-add-term-state";
 import { TermForm } from "../../components/term-form";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { GlossaryTarget } from "../../glossary/glossary-target";

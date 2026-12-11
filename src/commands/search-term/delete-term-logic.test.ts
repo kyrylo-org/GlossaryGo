@@ -1,8 +1,8 @@
 import { describe, expect, test, vi, type Mock } from "vitest";
 
-import { applyGlossaryChange, type GlossaryChange } from "../glossary/apply-glossary-change";
-import { GlossaryError, parseGlossarySource } from "../glossary/glossary";
-import type { Term } from "../utils/types";
+import { applyGlossaryChange, type GlossaryChange } from "../../glossary/apply-glossary-change";
+import { GlossaryError, parseGlossarySource } from "../../glossary/glossary";
+import type { Term } from "../../utils/types";
 import { runDeleteTerm } from "./delete-term-logic";
 
 const original = { definition: "Application Programming Interface", term: "API" };

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { searchTerms } from "../hooks/search";
+import { searchTerms } from "../commands/search-term/search";
 import { applyGlossaryChange } from "./apply-glossary-change";
 import { parseGlossarySource } from "./glossary";
 

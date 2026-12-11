@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import type { Term } from "../utils/types";
+import type { Term } from "../../../utils/types";
 
 import { runPrefixSearchBenchmark } from "./prefix-search-benchmark";
 

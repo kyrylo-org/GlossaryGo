@@ -1,8 +1,8 @@
-import { termStartsWith } from "../glossary/term-matching";
-import type { Term } from "../utils/types";
+import { termStartsWith } from "../../../glossary/term-matching";
+import type { Term } from "../../../utils/types";
 
-import { resolveRecentTerms } from "../hooks/recent-terms";
-import type { SearchResult } from "../hooks/search";
+import { resolveRecentTerms } from "../recent-terms";
+import type { SearchResult } from "../search";
 
 type IndexedTerm = Readonly<{
   entry: Term;

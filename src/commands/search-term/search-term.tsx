@@ -15,7 +15,7 @@ import {
 import { createDeeplink } from "@raycast/utils";
 import { memo, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 
-import { runDeleteTerm } from "../../components/delete-term-logic";
+import { runDeleteTerm } from "./delete-term-logic";
 import { isExistingGlossaryFile } from "../../components/is-existing-glossary-file";
 import { OpenGlossaryFileAction } from "../../components/open-glossary-file-action";
 import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-action";
@@ -25,10 +25,10 @@ import { areTermsEquivalent } from "../../glossary/term-matching";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { EffectiveGlossaryTarget } from "../../glossary/get-glossary-target";
 import { saveGlossaryChange } from "../../glossary/save-glossary-change";
-import type { SearchResult } from "../../hooks/search";
-import { useGlossary, type CommandState } from "../../hooks/use-glossary";
-import { copyWithFeedback } from "../../utils/copy-with-feedback";
-import { createDefinitionMarkdownCache } from "../../utils/definition-markdown-cache";
+import type { SearchResult } from "./search";
+import { useGlossary, type CommandState } from "./use-glossary";
+import { copyWithFeedback } from "./copy-with-feedback";
+import { createDefinitionMarkdownCache } from "./definition-markdown-cache";
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { runAction } from "../../utils/run-action";
 import type { Term } from "../../utils/types";

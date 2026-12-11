@@ -1,10 +1,10 @@
 import { usePromise } from "@raycast/utils";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Dispatch } from "react";
 
-import type { Term } from "../utils/types";
-import { GlossaryError } from "../glossary/glossary";
-import type { GlossaryTarget } from "../glossary/glossary-target";
-import { createGlossarySourceCache, type GlossarySourceCache } from "../glossary/glossary-source-cache";
+import type { Term } from "../../utils/types";
+import { GlossaryError } from "../../glossary/glossary";
+import type { GlossaryTarget } from "../../glossary/glossary-target";
+import { createGlossarySourceCache, type GlossarySourceCache } from "./glossary-source-cache";
 import { prepareTermsForSearch, searchPreparedTerms, type PreparedTermsForSearch, type SearchResult } from "./search";
 import { glossaryReducer, type CommandState, type GlossaryAction } from "./glossary-reducer";
 

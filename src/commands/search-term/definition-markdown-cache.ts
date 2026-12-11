@@ -1,4 +1,4 @@
-import { prepareMarkdownForDisplay } from "./prepare-markdown-for-display";
+import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
 
 const MAX_CACHED_DEFINITIONS = 200;
 

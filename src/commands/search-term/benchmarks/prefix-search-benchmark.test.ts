@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import type { Term } from "../utils/types";
-import { searchTerms } from "../hooks/search";
+import type { Term } from "../../../utils/types";
+import { searchTerms } from "../search";
 
 import { preparePrefixIndex, runPrefixSearchBenchmark, searchTermsWithPrefixIndex } from "./prefix-search-benchmark";
 
