@@ -3,7 +3,7 @@ import { chmod, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
 import Command from "./reveal-glossary-file";
 
 const api = vi.hoisted(() => ({

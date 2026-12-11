@@ -8,15 +8,15 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type * as RaycastUtils from "@raycast/utils";
-import type * as IsExistingGlossaryFileModule from "./components/is-existing-glossary-file";
-import type * as SaveGlossaryChangeModule from "./glossary/save-glossary-change";
+import type * as IsExistingGlossaryFileModule from "../../components/is-existing-glossary-file";
+import type * as SaveGlossaryChangeModule from "../../glossary/save-glossary-change";
 import Command from "./add-term";
-import { isExistingGlossaryFile } from "./components/is-existing-glossary-file";
-import { TermForm } from "./components/term-form";
-import { GlossaryError, loadGlossary } from "./glossary/glossary";
-import type { GlossaryChange } from "./glossary/apply-glossary-change";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
-import { raycastApiMocks } from "./test/raycast-api-stub";
+import { isExistingGlossaryFile } from "../../components/is-existing-glossary-file";
+import { TermForm } from "../../components/term-form";
+import { GlossaryError, loadGlossary } from "../../glossary/glossary";
+import type { GlossaryChange } from "../../glossary/apply-glossary-change";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
+import { raycastApiMocks } from "../../test/raycast-api-stub";
 
 const mocks = vi.hoisted(() => ({
   glossaryTarget: { createParent: false, path: "/tmp/glossary.yaml" },
@@ -28,11 +28,11 @@ vi.mock("@raycast/utils", async (importOriginal) => ({
   ...(await importOriginal<typeof RaycastUtils>()),
   showFailureToast: vi.fn<(...args: unknown[]) => void>(),
 }));
-vi.mock("./glossary/get-glossary-target", () => ({
+vi.mock("../../glossary/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> => Promise.resolve(mocks.glossaryTarget),
 }));
-vi.mock("./glossary/save-glossary-change", () => ({ saveGlossaryChange: mocks.saveGlossaryChange }));
-vi.mock("./components/is-existing-glossary-file", async (importOriginal) => {
+vi.mock("../../glossary/save-glossary-change", () => ({ saveGlossaryChange: mocks.saveGlossaryChange }));
+vi.mock("../../components/is-existing-glossary-file", async (importOriginal) => {
   const actual = await importOriginal<typeof IsExistingGlossaryFileModule>();
   return { isExistingGlossaryFile: vi.fn<typeof actual.isExistingGlossaryFile>(actual.isExistingGlossaryFile) };
 });
@@ -71,7 +71,7 @@ describe("standalone Add Term folder creation", () => {
   test("creates glossary.yaml in the selected folder only after a valid submission", async () => {
     const selectedFolder = dirname(await createTemporaryPath("placeholder"));
     const glossaryFile = join(selectedFolder, "glossary.yaml");
-    const actual = await vi.importActual<typeof SaveGlossaryChangeModule>("./glossary/save-glossary-change");
+    const actual = await vi.importActual<typeof SaveGlossaryChangeModule>("../../glossary/save-glossary-change");
     mocks.glossaryTarget = { createParent: false, path: glossaryFile };
     mocks.saveGlossaryChange.mockImplementation(actual.saveGlossaryChange);
 

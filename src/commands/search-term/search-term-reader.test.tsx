@@ -5,7 +5,7 @@ import { mocks, names, search, reload, fieldValue } from "./search-term-test-ses
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test } from "vitest";
 import Command from "./search-term";
-import { raycastApiMocks } from "./test/raycast-api-stub";
+import { raycastApiMocks } from "../../test/raycast-api-stub";
 
 // eslint-disable-next-line max-lines-per-function -- Shares an intentionally long Definition fixture across reader tests.
 describe("definition reading from Search Term", () => {

@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 /// <reference lib="dom" />
 
-import { mocks } from "./search-term-test-session";
+import { mocks } from "../commands/search-term/search-term-test-session";
 import { LaunchType, launchCommand } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
-import AddTerm from "./add-term";
-import QuickAddTerm from "./quick-add-term";
-import SearchTerm from "./search-term";
-import { raycastApiMocks } from "./test/raycast-api-stub";
+import AddTerm from "../commands/add-term/add-term";
+import QuickAddTerm from "../commands/quick-add-term/quick-add-term";
+import SearchTerm from "../commands/search-term/search-term";
+import { raycastApiMocks } from "./raycast-api-stub";
 
 const privateError = new Error("Private definition in /Users/private/glossary.yaml");
 

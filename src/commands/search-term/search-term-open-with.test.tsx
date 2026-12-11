@@ -7,7 +7,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { environment, getPreferenceValues } from "@raycast/api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
+import { removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
 import Command from "./search-term";
 
 const originalSupportPath = environment.supportPath;

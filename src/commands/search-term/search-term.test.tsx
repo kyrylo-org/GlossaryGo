@@ -6,14 +6,14 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import type { ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
-import { getEntryIdentity } from "./glossary/entry-identity";
-import { parseGlossarySource } from "./glossary/glossary";
-import { useGlossary } from "./hooks/use-glossary";
-import * as SearchModule from "./hooks/search";
+import { getEntryIdentity } from "../../glossary/entry-identity";
+import { parseGlossarySource } from "../../glossary/glossary";
+import { useGlossary } from "../../hooks/use-glossary";
+import * as SearchModule from "../../hooks/search";
 import Command from "./search-term";
-import { raycastApiMocks } from "./test/raycast-api-stub";
-import { prepareMarkdownForDisplay } from "./utils/prepare-markdown-for-display";
-import type { Term } from "./utils/types";
+import { raycastApiMocks } from "../../test/raycast-api-stub";
+import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
+import type { Term } from "../../utils/types";
 
 const createDeferred = <Value,>(): Readonly<{
   promise: Promise<Value>;

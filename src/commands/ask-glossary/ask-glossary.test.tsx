@@ -7,17 +7,17 @@ import { readFileSync } from "node:fs";
 import { AI, confirmAlert, environment } from "@raycast/api";
 
 import Command, { AskGlossaryCommand, type AskGlossaryCommandDependencies } from "./ask-glossary";
-import { GlossaryError } from "./glossary/glossary-error";
-import type * as GlossaryModule from "./glossary/glossary";
-import type { Term } from "./utils/types";
+import { GlossaryError } from "../../glossary/glossary-error";
+import type * as GlossaryModule from "../../glossary/glossary";
+import type { Term } from "../../utils/types";
 
 const defaultMocks = vi.hoisted(() => ({
   load: vi.fn<(path: string) => Promise<readonly Term[]>>(),
   path: "/synthetic/custom.yaml",
   target: vi.fn<() => { createParent: boolean; path: string }>(),
 }));
-vi.mock("./glossary/get-glossary-target", () => ({ getGlossaryTarget: defaultMocks.target }));
-vi.mock("./glossary/glossary", async (importOriginal) => ({
+vi.mock("../../glossary/get-glossary-target", () => ({ getGlossaryTarget: defaultMocks.target }));
+vi.mock("../../glossary/glossary", async (importOriginal) => ({
   ...(await importOriginal<typeof GlossaryModule>()),
   loadGlossary: defaultMocks.load,
 }));

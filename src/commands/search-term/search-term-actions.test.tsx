@@ -7,10 +7,10 @@ import { dirname } from "node:path";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { AI, confirmAlert, Keyboard } from "@raycast/api";
-import { createTemporaryPath, writeGlossary } from "./glossary/glossary-test-utils";
-import { GlossaryError } from "./glossary/glossary";
+import { createTemporaryPath, writeGlossary } from "../../glossary/glossary-test-utils";
+import { GlossaryError } from "../../glossary/glossary";
 import Command from "./search-term";
-import { raycastApiMocks } from "./test/raycast-api-stub";
+import { raycastApiMocks } from "../../test/raycast-api-stub";
 
 describe("Open With preserves Glossary state", () => {
   test("does not change the Glossary File, query, selection, or invoke save or AI", async () => {

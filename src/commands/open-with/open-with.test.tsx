@@ -16,11 +16,11 @@ import type * as RaycastUtils from "@raycast/utils";
 import { showFailureToast } from "@raycast/utils";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import manifest from "../package.json";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
-import { selectGlossaryFile } from "./glossary/select-glossary-file";
+import manifest from "../../../package.json";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
+import { selectGlossaryFile } from "../../glossary/select-glossary-file";
 import OpenWith from "./open-with";
-import { environment } from "./test/raycast-api-stub";
+import { environment } from "../../test/raycast-api-stub";
 
 vi.mock("@raycast/utils", async (importOriginal) => ({
   ...(await importOriginal<typeof RaycastUtils>()),

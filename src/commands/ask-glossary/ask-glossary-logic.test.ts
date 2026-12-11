@@ -8,11 +8,11 @@ import {
   MAX_GLOSSARY_CONTEXT_BYTES,
   buildAskGlossaryPrompt,
 } from "./ask-glossary-context";
-import { GlossaryError } from "./glossary/glossary-error";
-import { loadGlossary } from "./glossary/glossary";
-import { removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
+import { GlossaryError } from "../../glossary/glossary-error";
+import { loadGlossary } from "../../glossary/glossary";
+import { removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
 import { runAskGlossary, type AskGlossaryAi, type RunAskGlossaryOptions } from "./ask-glossary-logic";
-import type { Term } from "./utils/types";
+import type { Term } from "../../utils/types";
 
 afterEach(async () => {
   vi.restoreAllMocks();

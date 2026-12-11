@@ -6,11 +6,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getFrontmostApplication, getSelectedFinderItems, LocalStorage } from "@raycast/api";
 
-import { commands } from "../package.json";
-import { glossaryReadFileSystem } from "./glossary/glossary-file";
+import { commands } from "../../../package.json";
+import { glossaryReadFileSystem } from "../../glossary/glossary-file";
 import Command from "./create-glossary-file";
-import { getSelectedGlossaryFile, selectGlossaryFile } from "./glossary/select-glossary-file";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
+import { getSelectedGlossaryFile, selectGlossaryFile } from "../../glossary/select-glossary-file";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
 
 beforeEach(async () => {
   vi.clearAllMocks();

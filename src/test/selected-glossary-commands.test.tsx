@@ -7,14 +7,14 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { LaunchType, LocalStorage, getPreferenceValues, launchCommand } from "@raycast/api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import AddTerm from "./add-term";
-import QuickAddTerm from "./quick-add-term";
-import RevealGlossary from "./reveal-glossary-file";
-import SearchTerm from "./search-term";
-import { loadGlossary } from "./glossary/glossary";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary/glossary-test-utils";
-import { selectGlossaryFile } from "./glossary/select-glossary-file";
-import { environment, raycastApiMocks } from "./test/raycast-api-stub";
+import AddTerm from "../commands/add-term/add-term";
+import QuickAddTerm from "../commands/quick-add-term/quick-add-term";
+import RevealGlossary from "../commands/reveal-glossary-file/reveal-glossary-file";
+import SearchTerm from "../commands/search-term/search-term";
+import { loadGlossary } from "../glossary/glossary";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../glossary/glossary-test-utils";
+import { selectGlossaryFile } from "../glossary/select-glossary-file";
+import { environment, raycastApiMocks } from "./raycast-api-stub";
 
 const originalSupportPath = environment.supportPath;
 
