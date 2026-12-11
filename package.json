@@ -42,6 +42,12 @@
       "mode": "view"
     },
     {
+      "name": "open-with",
+      "title": "Open with",
+      "description": "Open your glossary file in TextEdit or Visual Studio Code, or reveal it in Finder",
+      "mode": "view"
+    },
+    {
       "name": "reveal-glossary-file",
       "title": "Reveal Glossary File",
       "description": "Reveal your glossary file or its nearest existing folder in Finder",
@@ -108,15 +114,20 @@
     "build": "ray build",
     "dev": "ray develop",
     "rebuild": "bun run build && bun run dev",
-    "fix-lint": "ray lint --fix",
-    "lint": "ray lint",
+    "fix-lint": "node scripts/ray-lint.mjs --fix",
+    "lint": "node scripts/ray-lint.mjs",
     "prepublishOnly": "echo \"\\n\\nIt seems like you are trying to publish the Raycast extension to npm.\\n\\nIf you did intend to publish it to npm, remove the \\`prepublishOnly\\` script and rerun \\`npm publish\\` again.\\nIf you wanted to publish it to the Raycast Store instead, use \\`npm run publish\\` instead.\\n\\n\" && exit 1",
     "publish": "bunx @raycast/api@latest publish",
     "test": "vitest run",
-    "benchmark:prefix": "vitest run src/benchmarks/prefix-search-benchmark.report.test.ts --reporter=verbose",
+    "benchmark:prefix": "vitest run src/commands/search-term/benchmarks/prefix-search-benchmark.report.test.ts --reporter=verbose",
     "format": "prettier --write .",
     "check:format": "prettier --check .",
     "check:files": "node scripts/check-file-size.mjs --all",
     "prepare": "node scripts/install-hooks.mjs"
+  },
+  "knip": {
+    "ignoreDependencies": [
+      "@typescript/typescript6"
+    ]
   }
 }

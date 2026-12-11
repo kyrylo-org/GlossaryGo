@@ -1,16 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { realpathSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,35 +17,12 @@ try {
 }
 if (realpathSync(repositoryRoot) !== realpathSync(root)) process.exit(0);
 
-const hooks = join(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "hooks");
-const target = join(hooks, "pre-commit");
-const previous = join(hooks, "pre-commit.before-glossarygo");
-const marker = "# GlossaryGo repository hook dispatcher";
-const wrapper = `#!/bin/sh
-${marker}
-set -eu
-common_dir=$(git rev-parse --path-format=absolute --git-common-dir)
-previous="$common_dir/hooks/pre-commit.before-glossarygo"
-if [ -x "$previous" ]; then
-  "$previous" "$@"
-fi
-root=$(git rev-parse --show-toplevel)
-# Other worktrees may not have installed this version yet.
-if [ -f "$root/.githooks/pre-commit" ]; then
-  cd "$root"
-  exec sh "$root/.githooks/pre-commit" "$@"
-fi
-`;
-mkdirSync(hooks, { recursive: true });
-if (existsSync(target) || lstatSync(target, { throwIfNoEntry: false })) {
-  const managed = !lstatSync(target).isSymbolicLink() && readFileSync(target, "utf8") === wrapper;
-  if (!managed) {
-    if (existsSync(previous) || lstatSync(previous, { throwIfNoEntry: false })) {
-      throw new Error(`Refusing to overwrite an existing hook backup: ${previous}`);
-    }
-    renameSync(target, previous);
-  }
+// pre-commit refuses to install while core.hooksPath is set.
+try {
+  git("config", "--local", "--unset", "core.hooksPath");
+} catch {}
+try {
+  execFileSync("pre-commit", ["install"], { cwd: root, stdio: "inherit" });
+} catch {
+  console.warn("pre-commit is not installed; run `uv tool install pre-commit && pre-commit install`.");
 }
-writeFileSync(target, wrapper, { mode: 0o755 });
-chmodSync(target, 0o755);
-console.log("Installed GlossaryGo pre-commit hook; preserved core.hooksPath and any existing repository hook.");

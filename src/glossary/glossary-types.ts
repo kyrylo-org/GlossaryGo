@@ -6,3 +6,8 @@ export type EntryPairs = Readonly<{
   definitionPair: Pair<unknown, unknown>;
   termPair: Pair<unknown, unknown>;
 }>;
+
+export type Term = Readonly<{
+  term: string;
+  definition: string;
+}>;

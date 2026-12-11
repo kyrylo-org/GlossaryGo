@@ -92,10 +92,6 @@ const hasInvalidPlan = (markdown: string, plan: SanitizationPlan): boolean => {
   );
 };
 
-/**
- * Retains CommonMark presentation while neutralizing tokenized images and raw
- * HTML. Token offsets leave code spans and fenced code byte-for-byte intact.
- */
 export const prepareMarkdownForDisplay = (markdown: string): string => {
   let result = markdown;
   for (let iteration = 0; iteration < maximumSanitizationPasses; iteration += 1) {

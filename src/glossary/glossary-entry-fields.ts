@@ -13,23 +13,18 @@ export const getNodeRange = (node: unknown, fallbackNode: unknown): SourceRange 
   return null;
 };
 
+const isEntryFieldName = (value: unknown): boolean => value === "term" || value === "definition";
+
 const validateEntryFields = (entry: YAMLMap<unknown, unknown>, message: string, lineCounter: LineCounter): void => {
-  const fieldNames = new Set<string>();
-  let invalidFieldRange: SourceRange = null;
-  for (const pair of entry.items) {
-    if (!isScalar(pair.key) || (pair.key.value !== "term" && pair.key.value !== "definition")) {
-      invalidFieldRange = isScalar(pair.key) ? pair.key.range : entry.range;
-      break;
-    }
-    fieldNames.add(pair.key.value);
-  }
-
-  if (invalidFieldRange) {
-    throw createLocatedError("invalid-schema", message, lineCounter, invalidFieldRange);
-  }
-
-  if (entry.items.length !== 2 || !fieldNames.has("term") || !fieldNames.has("definition")) {
+  const invalidPair = entry.items.find((pair) => !isScalar(pair.key) || !isEntryFieldName(pair.key.value));
+  if (invalidPair) {
+    const invalidFieldRange = isScalar(invalidPair.key) ? invalidPair.key.range : null;
     throw createLocatedError("invalid-schema", message, lineCounter, invalidFieldRange ?? entry.range);
+  }
+
+  const fieldNames = new Set(entry.items.flatMap((pair) => (isScalar(pair.key) ? [pair.key.value] : [])));
+  if (entry.items.length !== 2 || !fieldNames.has("term") || !fieldNames.has("definition")) {
+    throw createLocatedError("invalid-schema", message, lineCounter, entry.range);
   }
 };
 

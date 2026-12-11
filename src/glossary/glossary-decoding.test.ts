@@ -1,11 +1,10 @@
 import { readFile, writeFile, type FileHandle } from "node:fs/promises";
 
-import { saveGlossaryChange } from "./save-glossary-change";
+import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { GlossaryError, loadGlossary } from "./glossary";
-import { glossaryReadFileSystem } from "./glossary-file";
-import { removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { GlossaryError } from "./glossary";
+import { loadGlossary, removeTemporaryDirectories, saveGlossaryChange, writeGlossary } from "./glossary-test-utils";
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -41,7 +40,7 @@ describe("loadGlossary cancellation", () => {
         Promise.resolve({ isFile: (): boolean => true, size: source.length }),
       ),
     } as unknown as FileHandle;
-    vi.spyOn(glossaryReadFileSystem, "open").mockResolvedValue(handle);
+    vi.spyOn(glossaryFileSystem, "open").mockResolvedValue(handle);
 
     await expect(loadGlossary("/synthetic.yaml", controller.signal)).rejects.toMatchObject({ name: "AbortError" });
     expect(close).toHaveBeenCalledOnce();

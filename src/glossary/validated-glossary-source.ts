@@ -2,9 +2,8 @@ import { LineCounter } from "yaml";
 
 import { captureEntryIdentities } from "./entry-identity";
 import { parseGlossaryTerms } from "./glossary-schema";
-import type { ParsedGlossaryDocument } from "./glossary-types";
+import type { ParsedGlossaryDocument, Term } from "./glossary-types";
 import { parseGlossaryDocument, rejectUnsupportedYaml } from "./glossary-yaml";
-import type { Term } from "../utils/types";
 
 type ValidatedGlossarySource = Readonly<{
   document: ParsedGlossaryDocument;

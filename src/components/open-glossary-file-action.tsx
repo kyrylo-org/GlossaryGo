@@ -1,11 +1,11 @@
 import { Action } from "@raycast/api";
 import type { ReactElement } from "react";
 
-import { isExistingGlossaryFile } from "./is-existing-glossary-file";
+import { glossaryRepo } from "../glossary-repo/glossary-repo";
 
 export const OpenGlossaryFileAction = ({
   glossaryFile,
-  isAvailable = isExistingGlossaryFile(glossaryFile),
+  isAvailable = glossaryRepo({ path: glossaryFile }).exists(),
 }: Readonly<{ glossaryFile: string; isAvailable?: boolean }>): ReactElement | null => {
   if (!isAvailable) {
     return null;

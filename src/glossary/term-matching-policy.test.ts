@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { searchTerms } from "../hooks/search";
+import { searchTerms } from "../commands/search-term/search";
 import { applyGlossaryChange } from "./apply-glossary-change";
 import { parseGlossarySource } from "./glossary";
 
@@ -29,7 +29,10 @@ describe("Term canonical equivalence across parsing, mutation, and search", () =
 
   test("normalizes each mixed-Unicode name once while retaining independent sibling search results", () => {
     const normalize = String.prototype.normalize;
-    const normalizeSpy = vi.spyOn(String.prototype, "normalize").mockImplementation(function (form?: string): string {
+    const normalizeSpy = vi.spyOn(String.prototype, "normalize").mockImplementation(function (
+      this: string,
+      form?: string,
+    ): string {
       return normalize.call(this, form);
     });
     const source =
