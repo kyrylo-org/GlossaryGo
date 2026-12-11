@@ -1,8 +1,8 @@
+import { usePromise } from "@raycast/utils";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Dispatch } from "react";
 
 import type { Term } from "../utils/types";
 import { GlossaryError } from "../glossary/glossary";
-import { isGlossaryLoadCancelledError } from "../glossary/glossary-load-cancellation";
 import type { GlossaryTarget } from "../glossary/glossary-target";
 import { createGlossarySourceCache, type GlossarySourceCache } from "../glossary/glossary-source-cache";
 import { prepareTermsForSearch, searchPreparedTerms, type PreparedTermsForSearch, type SearchResult } from "./search";
@@ -44,49 +44,27 @@ const useGlossaryReload = (
   dispatch: Dispatch<GlossaryAction>,
   sourceCache: GlossarySourceCache,
 ): (() => Promise<void>) => {
-  const loadController = useRef<AbortController>();
-  const loadSequence = useRef(0);
-  const reload = useCallback(async () => {
-    loadController.current?.abort();
-    const controller = new AbortController();
-    loadController.current = controller;
-    const sequence = ++loadSequence.current;
-    await Promise.resolve();
-    if (sequence !== loadSequence.current) {
-      return;
-    }
-    dispatch({ type: "loadStarted" });
-
-    try {
-      const terms = await sourceCache.load(glossaryFile, controller.signal);
-      if (sequence === loadSequence.current) {
-        dispatch({ terms, type: "loadSucceeded" });
-      }
-    } catch (error: unknown) {
-      if (isGlossaryLoadCancelledError(error)) {
-        return;
-      }
-      if (sequence === loadSequence.current) {
-        dispatchLoadError(error, dispatch);
-      }
-    }
-  }, [dispatch, glossaryFile, sourceCache]);
-  useEffect(() => {
-    let isActive = true;
-    queueMicrotask(() => {
-      if (isActive) {
-        reload().catch(() => null);
-      }
-    });
-    return (): void => {
-      isActive = false;
-      loadController.current?.abort();
-      loadSequence.current += 1;
-      sourceCache.clear();
-    };
-  }, [reload, sourceCache]);
-
-  return reload;
+  const abortable = useRef<AbortController | null>(null);
+  const { revalidate } = usePromise(
+    async (path: string) => {
+      const signal = abortable.current?.signal;
+      // Let Strict Mode cancel its first mount before starting a file read.
+      await Promise.resolve();
+      signal?.throwIfAborted();
+      dispatch({ type: "loadStarted" });
+      return sourceCache.load(path, signal);
+    },
+    [glossaryFile],
+    {
+      abortable,
+      onData: (terms) => dispatch({ terms, type: "loadSucceeded" }),
+      onError: (error) => dispatchLoadError(error, dispatch),
+    },
+  );
+  useEffect(() => (): void => sourceCache.clear(), [glossaryFile, sourceCache]);
+  return useCallback(async (): Promise<void> => {
+    await revalidate();
+  }, [revalidate]);
 };
 
 export const useGlossary = ({ createParent, path: glossaryFile }: GlossaryTarget): GlossaryController => {
