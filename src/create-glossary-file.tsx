@@ -83,9 +83,7 @@ export default function Command(): ReactElement {
       }
     } finally {
       activating.current = false;
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
   };
 
