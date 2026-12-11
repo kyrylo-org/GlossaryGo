@@ -2,13 +2,12 @@ import { Action, ActionPanel, Detail, getPreferenceValues } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
 import type { ReactElement } from "react";
 
-import { getGlossaryTarget } from "../glossary/get-glossary-target";
-import type { GlossaryTarget } from "../glossary/glossary-target";
+import { getGlossaryTarget, type EffectiveGlossaryTarget } from "../glossary/get-glossary-target";
 
-type TargetProps = Readonly<{ children: (target: GlossaryTarget) => ReactElement }>;
+type TargetProps = Readonly<{ children: (target: EffectiveGlossaryTarget) => ReactElement }>;
 
 // Storage reads have no cancellation signal. Even an AbortError needs the inline Retry view.
-const readTarget = (): Promise<GlossaryTarget | null> => getGlossaryTarget().catch(() => null);
+const readTarget = (): Promise<EffectiveGlossaryTarget | null> => getGlossaryTarget().catch(() => null);
 
 const ResolveTarget = ({ children }: TargetProps): ReactElement => {
   const { data: target, isLoading, revalidate } = usePromise(readTarget);
