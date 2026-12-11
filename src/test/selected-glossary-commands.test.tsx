@@ -17,7 +17,7 @@ import {
   removeTemporaryDirectories,
   writeGlossary,
 } from "../glossary/glossary-test-utils";
-import { selectGlossaryFile } from "../glossary/select-glossary-file";
+import { selectGlossaryFile } from "../glossary-repo/select-glossary-file";
 import { environment, raycastApiMocks } from "./raycast-api-stub";
 
 const originalSupportPath = environment.supportPath;

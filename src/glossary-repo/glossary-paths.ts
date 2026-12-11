@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { dirname } from "node:path";
 
-import { hasFileSystemCode } from "../glossary/has-file-system-code";
+import { hasFileSystemCode } from "./has-file-system-code";
 
 export const isExistingGlossaryFile = (path: string): boolean => {
   try {

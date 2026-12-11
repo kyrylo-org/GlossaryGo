@@ -2,7 +2,7 @@ import { Action, ActionPanel, AI, Alert, confirmAlert, Detail, environment, Form
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { runAskGlossary, type AskGlossaryAi } from "./ask-glossary-logic";
-import { getGlossaryTarget } from "../../glossary/get-glossary-target";
+import { getGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
 import type { Term } from "../../glossary/glossary-types";

@@ -2,7 +2,7 @@ import { Action, ActionPanel, Detail, getPreferenceValues } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
 import type { ReactElement } from "react";
 
-import { getGlossaryTarget, type EffectiveGlossaryTarget } from "../glossary/get-glossary-target";
+import { getGlossaryTarget, type EffectiveGlossaryTarget } from "../glossary-repo/get-glossary-target";
 
 type TargetProps = Readonly<{ children: (target: EffectiveGlossaryTarget) => ReactElement }>;
 

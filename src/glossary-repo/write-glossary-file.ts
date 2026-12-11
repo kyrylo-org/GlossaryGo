@@ -11,7 +11,7 @@ import {
   createUnwritableError,
   GlossaryError,
 } from "../glossary/glossary-error";
-import { hasFileSystemCode } from "../glossary/has-file-system-code";
+import { hasFileSystemCode } from "./has-file-system-code";
 import { snapshotMatches, type GlossaryFileSnapshot } from "./glossary-file-snapshot";
 import { glossaryFileSystem } from "./glossary-file-system";
 

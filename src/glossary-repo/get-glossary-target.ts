@@ -1,7 +1,7 @@
 import { environment, getPreferenceValues } from "@raycast/api";
 
-import { resolveGlossaryTarget } from "../glossary-repo/resolve-glossary-target";
-import type { GlossaryTarget } from "./glossary-target";
+import { resolveGlossaryTarget } from "./resolve-glossary-target";
+import type { GlossaryTarget } from "../glossary/glossary-target";
 
 import { getSelectedGlossaryFile } from "./select-glossary-file";
 

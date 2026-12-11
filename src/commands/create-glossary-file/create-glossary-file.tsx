@@ -12,7 +12,7 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { GlossaryError } from "../../glossary/glossary-error";
-import { selectGlossaryFile } from "../../glossary/select-glossary-file";
+import { selectGlossaryFile } from "../../glossary-repo/select-glossary-file";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { runAction } from "../../utils/run-action";
 

@@ -31,7 +31,7 @@ vi.mock("@raycast/utils", async (importOriginal) => ({
   ...(await importOriginal<typeof RaycastUtils>()),
   showFailureToast: vi.fn<(...args: unknown[]) => void>(),
 }));
-vi.mock("../../glossary/get-glossary-target", () => ({
+vi.mock("../../glossary-repo/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> => Promise.resolve(mocks.glossaryTarget),
 }));
 vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {

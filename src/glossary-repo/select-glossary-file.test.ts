@@ -9,7 +9,7 @@ import {
   removeTemporaryDirectories,
   saveGlossaryChange,
   writeGlossary,
-} from "./glossary-test-utils";
+} from "../glossary/glossary-test-utils";
 import { getGlossaryTarget } from "./get-glossary-target";
 import { getSelectedGlossaryFile, selectGlossaryFile } from "./select-glossary-file";
 

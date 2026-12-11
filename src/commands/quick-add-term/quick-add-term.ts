@@ -1,7 +1,7 @@
 import { showToast, Toast, type LaunchProps } from "@raycast/api";
 
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
-import { getGlossaryTarget } from "../../glossary/get-glossary-target";
+import { getGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { runQuickAddTerm, type QuickAddTermArguments, type QuickAddTermFailure } from "./quick-add-term-logic";
 

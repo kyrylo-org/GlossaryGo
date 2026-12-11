@@ -16,7 +16,7 @@ import {
   removeTemporaryDirectories,
   writeGlossary,
 } from "../glossary/glossary-test-utils";
-import { selectGlossaryFile } from "../glossary/select-glossary-file";
+import { selectGlossaryFile } from "../glossary-repo/select-glossary-file";
 import SearchTerm from "../commands/search-term/search-term";
 
 const originalSupportPath = environment.supportPath;

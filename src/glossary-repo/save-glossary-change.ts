@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 
 import type { GlossaryChange } from "../glossary/apply-glossary-change";
 import { createUnreadableError, GlossaryError } from "../glossary/glossary-error";
-import { hasGlossaryExtension } from "../glossary/has-glossary-extension";
+import { hasGlossaryExtension } from "./has-glossary-extension";
 import { invalidExtensionError } from "./glossary-file-errors";
 import { inspectWriteTarget } from "./glossary-file-system";
 import { createInitialGlossary, replaceExisting, type SaveOptions } from "./write-glossary-file";

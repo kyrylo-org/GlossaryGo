@@ -23,7 +23,7 @@ import { TermForm } from "../../components/term-form";
 import { getEntryIdentity } from "../../glossary/entry-identity";
 import { areTermsEquivalent } from "../../glossary/term-matching";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
-import type { EffectiveGlossaryTarget } from "../../glossary/get-glossary-target";
+import type { EffectiveGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import type { SearchResult } from "./search";
 import { useGlossary, type CommandState } from "./use-glossary";
 import { copyWithFeedback } from "./copy-with-feedback";

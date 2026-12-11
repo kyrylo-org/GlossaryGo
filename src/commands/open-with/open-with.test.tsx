@@ -18,7 +18,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import manifest from "../../../package.json";
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
-import { selectGlossaryFile } from "../../glossary/select-glossary-file";
+import { selectGlossaryFile } from "../../glossary-repo/select-glossary-file";
 import OpenWith from "./open-with";
 import { environment } from "../../test/raycast-api-stub";
 

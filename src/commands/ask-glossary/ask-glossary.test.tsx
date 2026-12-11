@@ -16,7 +16,7 @@ const defaultMocks = vi.hoisted(() => ({
   path: "/synthetic/custom.yaml",
   target: vi.fn<() => { createParent: boolean; path: string }>(),
 }));
-vi.mock("../../glossary/get-glossary-target", () => ({ getGlossaryTarget: defaultMocks.target }));
+vi.mock("../../glossary-repo/get-glossary-target", () => ({ getGlossaryTarget: defaultMocks.target }));
 vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
   const actual = await importOriginal<typeof GlossaryRepoModule>();
   return {

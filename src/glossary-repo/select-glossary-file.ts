@@ -1,6 +1,6 @@
 import { LocalStorage } from "@raycast/api";
 
-import { glossaryRepo } from "../glossary-repo/glossary-repo";
+import { glossaryRepo } from "./glossary-repo";
 
 const selectedFileKey = "selected-glossary-file";
 

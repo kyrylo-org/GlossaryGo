@@ -2,7 +2,7 @@ import { LocalStorage, getPreferenceValues } from "@raycast/api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { getGlossaryTarget } from "./get-glossary-target";
-import { removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { removeTemporaryDirectories, writeGlossary } from "../glossary/glossary-test-utils";
 import { selectGlossaryFile } from "./select-glossary-file";
 
 beforeEach(async () => {

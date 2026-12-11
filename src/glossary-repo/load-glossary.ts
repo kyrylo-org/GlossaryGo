@@ -4,7 +4,7 @@ import { parseGlossarySource } from "../glossary/glossary";
 import { createUnreadableError } from "../glossary/glossary-error";
 import { throwIfGlossaryLoadCancelled } from "../glossary/glossary-load-cancellation";
 import type { Term } from "../glossary/glossary-types";
-import { hasGlossaryExtension } from "../glossary/has-glossary-extension";
+import { hasGlossaryExtension } from "./has-glossary-extension";
 import { invalidExtensionError, toGlossaryFileError } from "./glossary-file-errors";
 import { glossaryFileSystem } from "./glossary-file-system";
 import { decodeGlossaryBytes, readGlossaryBytes } from "./read-glossary-bytes";
