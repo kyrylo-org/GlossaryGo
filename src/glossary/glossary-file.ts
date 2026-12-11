@@ -126,7 +126,7 @@ export const inspectGlossaryWriteTarget = async (path: string): Promise<Glossary
   }
 };
 
-export const readGlossarySnapshot = async (path: string): Promise<GlossaryFileSnapshot> => {
+const readGlossarySnapshot = async (path: string): Promise<GlossaryFileSnapshot> => {
   const inspectedMetadata = await inspectGlossaryWriteTarget(path);
   let handle: FileHandle | undefined;
   try {

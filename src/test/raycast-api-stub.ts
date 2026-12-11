@@ -197,7 +197,6 @@ export const getSelectedFinderItems = vi.fn<() => Promise<FileSystemItem[]>>().m
 export const getApplications = vi.fn<() => Promise<Application[]>>().mockResolvedValue([]);
 export const getPreferenceValues = vi.fn<() => { glossaryFile?: string }>().mockReturnValue({});
 export const open = vi.fn<(target: string, application?: Application | string) => Promise<void>>().mockResolvedValue();
-export const openExtensionPreferences = vi.fn<() => Promise<void>>().mockResolvedValue();
 export const showInFinder = raycastApiMocks.showInFinder;
 export const showToast = raycastApiMocks.showToast;
 

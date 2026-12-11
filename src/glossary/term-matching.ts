@@ -27,7 +27,3 @@ export const normalizedTermStartsWith = (normalizedTerm: string, normalizedQuery
 
   return false;
 };
-
-export const termStartsWith = (term: string, query: string): boolean => {
-  return normalizedTermStartsWith(normalizeTermName(term), normalizeTermName(query));
-};
