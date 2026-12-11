@@ -12,6 +12,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && bun run format >/dev/null",
+            "timeout": 120,
+            "statusMessage": "Formatting..."
+          }
+        ]
+      }
     ]
   }
 }
