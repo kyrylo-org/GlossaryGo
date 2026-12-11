@@ -27,73 +27,16 @@ import { getEquivalentCounts, getResultId, getResultSubtitle } from "./result-it
 import { useGlossary, type CommandState } from "./use-glossary";
 import { copyWithFeedback } from "./copy-with-feedback";
 import { createDefinitionMarkdownCache } from "./definition-markdown-cache";
-import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { runAction } from "../../utils/run-action";
+import {
+  AddTermAction,
+  EmptyGlossaryActions,
+  NoMatchActions,
+  RecoveryActions,
+  ReloadAction,
+  type SearchActionsProps,
+} from "./search-actions";
 import type { Term } from "../../glossary/glossary-types";
-
-const ReloadAction = ({ onReload }: Readonly<{ onReload: () => Promise<void> }>): ReactElement => {
-  return (
-    <Action
-      title="Reload Glossary"
-      shortcut={Keyboard.Shortcut.Common.Refresh}
-      icon={Icon.ArrowClockwise}
-      onAction={() => runAction(onReload, "Failed to Reload Glossary")}
-    />
-  );
-};
-
-const SelectGlossaryAction = (): ReactElement => {
-  return <Action title="Select Glossary File" icon={Icon.Gear} onAction={openSelectionWithFeedback} />;
-};
-
-const RecoveryActions = ({
-  glossaryFile,
-  openWithAvailable,
-  onReload,
-}: Readonly<{ glossaryFile: string; openWithAvailable: boolean; onReload: () => Promise<void> }>): ReactElement => {
-  return (
-    <ActionPanel>
-      <ReloadAction onReload={onReload} />
-      <RevealGlossaryFileAction glossaryFile={glossaryFile} />
-      <OpenGlossaryFileAction glossaryFile={glossaryFile} isAvailable={openWithAvailable} />
-      <SelectGlossaryAction />
-    </ActionPanel>
-  );
-};
-
-type AddTermActionProps = Readonly<{
-  createParent: boolean;
-  glossaryFile: string;
-  openWithAvailable: boolean;
-  initialTerm: string;
-  onSaved: (term: Term) => Promise<void>;
-}>;
-
-const AddTermAction = ({
-  createParent,
-  glossaryFile,
-  openWithAvailable,
-  initialTerm,
-  onSaved,
-}: AddTermActionProps): ReactElement => {
-  return (
-    <Action.Push
-      title="Add Term"
-      shortcut={Keyboard.Shortcut.Common.New}
-      icon={Icon.Plus}
-      target={
-        <TermForm
-          createParent={createParent}
-          glossaryFile={glossaryFile}
-          openWithAvailable={openWithAvailable}
-          initialTerm={initialTerm}
-          mode="add"
-          onSaved={onSaved}
-        />
-      }
-    />
-  );
-};
 
 type EditTermActionProps = Readonly<{
   glossaryFile: string;
@@ -178,43 +121,6 @@ const DeleteTermAction = ({ glossaryFile, onReload, term }: DeleteTermActionProp
         )
       }
     />
-  );
-};
-
-type SearchActionsProps = AddTermActionProps &
-  Readonly<{
-    formatDefinition: (definition: string) => string;
-    isRecent: boolean;
-    onTermUsed: (term: Term) => void;
-    onDeleteReload: () => Promise<void>;
-    onEditConflictReload: () => Promise<void>;
-    onReload: () => Promise<void>;
-  }>;
-
-const EmptyGlossaryActions = (props: SearchActionsProps): ReactElement => {
-  return (
-    <ActionPanel>
-      <AddTermAction {...props} />
-      <ActionPanel.Section>
-        <ReloadAction onReload={props.onReload} />
-        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
-        <SelectGlossaryAction />
-      </ActionPanel.Section>
-    </ActionPanel>
-  );
-};
-
-const NoMatchActions = (props: SearchActionsProps): ReactElement => {
-  return (
-    <ActionPanel>
-      <AddTermAction {...props} />
-      <ActionPanel.Section>
-        <ReloadAction onReload={props.onReload} />
-        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
-      </ActionPanel.Section>
-    </ActionPanel>
   );
 };
 
