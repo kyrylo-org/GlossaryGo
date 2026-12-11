@@ -27,8 +27,6 @@ export const loadGlossarySource = async (path: string, signal?: AbortSignal): Pr
 };
 
 export const loadGlossary = async (path: string, signal?: AbortSignal): Promise<readonly Term[]> => {
-  throwIfGlossaryLoadCancelled(signal);
   const source = await loadGlossarySource(path, signal);
-  throwIfGlossaryLoadCancelled(signal);
   return parseGlossarySource(source);
 };
