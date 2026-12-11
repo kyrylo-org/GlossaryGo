@@ -13,8 +13,6 @@ import {
 } from "@raycast/api";
 import { memo, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 
-import { openGlossarySelection } from "./utils/open-glossary-selection";
-import { showFailureToast } from "@raycast/utils";
 import { runDeleteTerm } from "./components/delete-term-logic";
 import { isExistingGlossaryFile } from "./components/is-existing-glossary-file";
 import { OpenGlossaryFileAction } from "./components/open-glossary-file-action";
@@ -29,11 +27,9 @@ import type { SearchResult } from "./hooks/search";
 import { useGlossary, type CommandState } from "./hooks/use-glossary";
 import { copyWithFeedback } from "./utils/copy-with-feedback";
 import { createDefinitionMarkdownCache } from "./utils/definition-markdown-cache";
+import { openSelectionWithFeedback } from "./utils/open-glossary-selection";
+import { runAction } from "./utils/run-action";
 import type { Term } from "./utils/types";
-
-const runAction = (action: () => Promise<unknown>, failureTitle: string): void => {
-  action().catch((error: unknown) => showFailureToast(error, { title: failureTitle }));
-};
 
 const ReloadAction = ({ onReload }: Readonly<{ onReload: () => Promise<void> }>): ReactElement => {
   return (
@@ -46,13 +42,7 @@ const ReloadAction = ({ onReload }: Readonly<{ onReload: () => Promise<void> }>)
 };
 
 const SelectGlossaryAction = (): ReactElement => {
-  return (
-    <Action
-      title="Select Glossary File"
-      icon={Icon.Gear}
-      onAction={() => runAction(openGlossarySelection, "Failed to Select Glossary File")}
-    />
-  );
+  return <Action title="Select Glossary File" icon={Icon.Gear} onAction={openSelectionWithFeedback} />;
 };
 
 const RecoveryActions = ({
@@ -237,19 +227,12 @@ const CopyTermActions = ({ onTermUsed, term }: CopyTermActionsProps): ReactEleme
       <Action
         title="Copy Definition"
         icon={Icon.Clipboard}
-        onAction={() =>
-          runAction(
-            () => copyWithFeedback(term.definition, "Definition", () => onTermUsed(term)),
-            "Failed to Copy Definition",
-          )
-        }
+        onAction={() => copyWithFeedback(term.definition, "Definition", () => onTermUsed(term))}
       />
       <Action
         title="Copy Term"
         icon={Icon.Clipboard}
-        onAction={() =>
-          runAction(() => copyWithFeedback(term.term, "Term", () => onTermUsed(term)), "Failed to Copy Term")
-        }
+        onAction={() => copyWithFeedback(term.term, "Term", () => onTermUsed(term))}
       />
     </>
   );
