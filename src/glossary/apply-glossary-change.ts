@@ -37,6 +37,11 @@ const countEmbeddedCommentBlankLines = (commentBefore: string): number =>
 
 const isBlankOnly = (source: string): boolean => source.length > 0 && /^[\t \r\n]*$/.test(source);
 
+type AdjacentEntry = Readonly<{ entry: YamlNode; index: number; previous: YamlNode }>;
+
+const adjacentEntries = (sequence: YAMLSeq<YamlNode>): readonly AdjacentEntry[] =>
+  sequence.items.slice(1).map((entry, offset) => ({ entry, index: offset + 1, previous: sequence.items[offset] }));
+
 type FlowEntry = YamlNode;
 type FlowMarker = Readonly<{
   owner: FlowEntry;
@@ -156,21 +161,13 @@ const normalizeBareInlineFlowComments = (source: string, sequence: YAMLSeq<YamlN
   if (sequence.flow !== true) {
     return { markers: [], zeroGapStandaloneTail: false };
   }
-  const markers: FlowMarker[] = [];
-  for (let index = 1; index < sequence.items.length; index += 1) {
-    const previous = sequence.items[index - 1];
-    const entry = sequence.items[index];
-    const marker = previous && entry ? normalizeFlowBoundaryMarker(source, previous, entry) : null;
-    if (marker) {
-      markers.push(marker);
-    }
-  }
+  const boundaryMarkers = adjacentEntries(sequence).flatMap(({ entry, previous }) => {
+    const marker = normalizeFlowBoundaryMarker(source, previous, entry);
+    return marker ? [marker] : [];
+  });
   const terminalFlowMarker = normalizeTerminalInlineFlowComment(source, sequence);
-  if (terminalFlowMarker) {
-    markers.push(terminalFlowMarker);
-  }
   return {
-    markers,
+    markers: terminalFlowMarker ? [...boundaryMarkers, terminalFlowMarker] : boundaryMarkers,
     zeroGapStandaloneTail: preserveStandaloneSequenceCommentGap(source, sequence),
   };
 };
@@ -182,12 +179,21 @@ const getGapInsertionOffset = (interstitial: string, previousEnd: number): numbe
     : previousEnd;
 };
 
-type GapInsertion = Readonly<{ count: number; offset: number }>;
+type SourceEdit = Readonly<{ end: number; start: number; text: string }>;
 type EntryGap = Readonly<{
   embeddedCommentBlankLines: number;
   externalBlankLines: number;
   hasAttachedCommentMarker: boolean;
 }>;
+
+const applySourceEdits = (source: string, edits: readonly SourceEdit[]): string => {
+  const sortedEdits = [...edits].sort((left, right) => left.start - right.start);
+  const keptSegmentStarts = [0, ...sortedEdits.map(({ end }) => end)];
+  return [
+    ...sortedEdits.map((edit, index) => `${source.slice(keptSegmentStarts[index], edit.start)}${edit.text}`),
+    source.slice(keptSegmentStarts[sortedEdits.length]),
+  ].join("");
+};
 
 const EMPTY_ENTRY_GAP: EntryGap = {
   embeddedCommentBlankLines: 0,
@@ -225,33 +231,18 @@ const measureEntryGap = (
   };
 };
 
-const insertGapLines = (source: string, insertions: readonly GapInsertion[]): string => {
-  const parts: string[] = [];
-  let sourceOffset = 0;
-  for (const insertion of insertions) {
-    parts.push(source.slice(sourceOffset, insertion.offset), "\n".repeat(insertion.count));
-    sourceOffset = insertion.offset;
-  }
-  parts.push(source.slice(sourceOffset));
-  return parts.join("");
-};
-
 const captureEntryGaps = (
   source: string,
   sequence: YAMLSeq<YamlNode>,
   flowMarkers: readonly FlowMarker[],
 ): Map<object, EntryGap> => {
-  const gaps = new Map<object, EntryGap>();
   const markerOwners = new Set(flowMarkers.map(({ owner }) => owner));
-  for (let index = 1; index < sequence.items.length; index += 1) {
-    const entry = sequence.items[index];
-    const previous = sequence.items[index - 1];
-    const gap = measureEntryGap(source, sequence, index, Boolean(previous && markerOwners.has(previous)));
-    if (entry && gap) {
-      gaps.set(entry, gap);
-    }
-  }
-  return gaps;
+  return new Map(
+    adjacentEntries(sequence).flatMap(({ entry, index, previous }) => {
+      const gap = measureEntryGap(source, sequence, index, markerOwners.has(previous));
+      return gap ? [[entry, gap] as const] : [];
+    }),
+  );
 };
 
 const separateTerms = (
@@ -271,29 +262,22 @@ const separateTerms = (
       firstEntry.commentBefore = "";
     }
   }
-  const requiredEntryGaps: EntryGap[] = [];
-  for (const [index, entry] of sequence.items.slice(1).entries()) {
-    if (entry) {
-      const originalGap = originalEntryGaps.get(entry) ?? {
-        ...EMPTY_ENTRY_GAP,
-        embeddedCommentBlankLines: countEmbeddedCommentBlankLines(entry.commentBefore ?? ""),
-        hasAttachedCommentMarker: typeof entry.commentBefore === "string",
-      };
-      const preservedExternalGap = Math.max(
-        originalGap.externalBlankLines,
-        index === 0 ? displacedFirstExternalGap : 0,
-      );
-      const requiredExternalGap =
-        preservedExternalGap === 0 && originalGap.embeddedCommentBlankLines === 0 ? 1 : preservedExternalGap;
-      entry.spaceBefore = requiredExternalGap > 0;
-      requiredEntryGaps.push({
-        embeddedCommentBlankLines: originalGap.embeddedCommentBlankLines,
-        externalBlankLines: requiredExternalGap,
-        hasAttachedCommentMarker: originalGap.hasAttachedCommentMarker,
-      });
-    }
-  }
-  return requiredEntryGaps;
+  return sequence.items.slice(1).map((entry, index) => {
+    const originalGap = originalEntryGaps.get(entry) ?? {
+      ...EMPTY_ENTRY_GAP,
+      embeddedCommentBlankLines: countEmbeddedCommentBlankLines(entry.commentBefore ?? ""),
+      hasAttachedCommentMarker: typeof entry.commentBefore === "string",
+    };
+    const preservedExternalGap = Math.max(originalGap.externalBlankLines, index === 0 ? displacedFirstExternalGap : 0);
+    const requiredExternalGap =
+      preservedExternalGap === 0 && originalGap.embeddedCommentBlankLines === 0 ? 1 : preservedExternalGap;
+    entry.spaceBefore = requiredExternalGap > 0;
+    return {
+      embeddedCommentBlankLines: originalGap.embeddedCommentBlankLines,
+      externalBlankLines: requiredExternalGap,
+      hasAttachedCommentMarker: originalGap.hasAttachedCommentMarker,
+    };
+  });
 };
 
 const restoreLargerEntryGaps = (source: string, requiredEntryGaps: readonly EntryGap[]): string => {
@@ -307,37 +291,21 @@ const restoreLargerEntryGaps = (source: string, requiredEntryGaps: readonly Entr
   }
   normalizeBareInlineFlowComments(source, sequence);
 
-  const insertions: GapInsertion[] = [];
-  for (let index = 1; index < sequence.items.length; index += 1) {
-    const previous = sequence.items[index - 1];
-    const entry = sequence.items[index];
-    const previousEnd = previous?.range?.[2];
-    const entryStart = entry?.range?.[0];
-    if (typeof previousEnd === "number" && typeof entryStart === "number") {
-      const interstitial = source.slice(previousEnd, entryStart);
-      const actualExternalBlankLines = measureEntryGap(source, sequence, index)?.externalBlankLines ?? 0;
-      const missingGapCount = requiredEntryGaps[index - 1].externalBlankLines - actualExternalBlankLines;
-      if (missingGapCount > 0) {
-        insertions.push({ count: missingGapCount, offset: getGapInsertionOffset(interstitial, previousEnd) });
-      }
+  const gapInsertions = adjacentEntries(sequence).flatMap(({ entry, index, previous }): SourceEdit[] => {
+    const previousEnd = previous.range?.[2];
+    const entryStart = entry.range?.[0];
+    if (typeof previousEnd !== "number" || typeof entryStart !== "number") {
+      return [];
     }
-  }
-  return insertGapLines(source, insertions);
+    const actualExternalBlankLines = measureEntryGap(source, sequence, index)?.externalBlankLines ?? 0;
+    const missingGapCount = requiredEntryGaps[index - 1].externalBlankLines - actualExternalBlankLines;
+    const offset = getGapInsertionOffset(source.slice(previousEnd, entryStart), previousEnd);
+    return missingGapCount > 0 ? [{ end: offset, start: offset, text: "\n".repeat(missingGapCount) }] : [];
+  });
+  return applySourceEdits(source, gapInsertions);
 };
 
 type FlowMarkerPlacement = Readonly<{ ownerIndex: number; suffix: string }>;
-type SourceEdit = Readonly<{ end: number; start: number; text: string }>;
-
-const applySourceEdits = (source: string, edits: readonly SourceEdit[]): string => {
-  const parts: string[] = [];
-  let sourceOffset = 0;
-  for (const edit of [...edits].sort((left, right) => left.start - right.start)) {
-    parts.push(source.slice(sourceOffset, edit.start), edit.text);
-    sourceOffset = edit.end;
-  }
-  parts.push(source.slice(sourceOffset));
-  return parts.join("");
-};
 
 const getNonterminalMarkerEdits = (
   source: string,
@@ -506,12 +474,7 @@ export const applyGlossaryChange = (source: string, change: GlossaryChange): str
   }
 
   const requiredEntryGaps = separateTerms(sequence, originalEntryGaps);
-  const ownerIndexes = new Map<FlowEntry, number>();
-  for (const [index, entry] of sequence.items.entries()) {
-    if (entry) {
-      ownerIndexes.set(entry, index);
-    }
-  }
+  const ownerIndexes = new Map(sequence.items.map((entry, index) => [entry, index] as const));
   const flowMarkerPlacements = flowSourceMetadata.markers
     .map(({ owner, suffix }) => ({ ownerIndex: ownerIndexes.get(owner) ?? -1, suffix }))
     .filter(({ ownerIndex }) => ownerIndex >= 0);
