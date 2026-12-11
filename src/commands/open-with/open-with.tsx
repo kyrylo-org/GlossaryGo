@@ -2,7 +2,7 @@ import { Action, ActionPanel, getApplications, Icon, List, open, showInFinder, s
 import type { ReactElement } from "react";
 
 import { GlossaryTargetView } from "../../components/glossary-target-view";
-import { isExistingGlossaryFile } from "../../components/is-existing-glossary-file";
+import { isExistingGlossaryFile } from "../../glossary/is-existing-glossary-file";
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { runAction } from "../../utils/run-action";
 

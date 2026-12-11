@@ -1,6 +1,8 @@
 import { statSync } from "node:fs";
 import { dirname } from "node:path";
 
+import { hasFileSystemCode } from "./has-file-system-code";
+
 export const resolveRevealGlossaryPath = (glossaryFile: string): string => {
   let revealPath = glossaryFile;
   for (;;) {
@@ -8,7 +10,7 @@ export const resolveRevealGlossaryPath = (glossaryFile: string): string => {
       statSync(revealPath);
       return revealPath;
     } catch (error: unknown) {
-      if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+      if (!hasFileSystemCode(error, "ENOENT")) {
         throw error;
       }
       const parent = dirname(revealPath);

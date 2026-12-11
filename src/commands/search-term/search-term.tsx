@@ -16,7 +16,7 @@ import { createDeeplink } from "@raycast/utils";
 import { memo, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { runDeleteTerm } from "./delete-term-logic";
-import { isExistingGlossaryFile } from "../../components/is-existing-glossary-file";
+import { isExistingGlossaryFile } from "../../glossary/is-existing-glossary-file";
 import { OpenGlossaryFileAction } from "../../components/open-glossary-file-action";
 import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-action";
 import { TermForm } from "../../components/term-form";

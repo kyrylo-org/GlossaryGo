@@ -8,10 +8,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type * as RaycastUtils from "@raycast/utils";
-import type * as IsExistingGlossaryFileModule from "../../components/is-existing-glossary-file";
+import type * as IsExistingGlossaryFileModule from "../../glossary/is-existing-glossary-file";
 import type * as SaveGlossaryChangeModule from "../../glossary/save-glossary-change";
 import Command from "./add-term";
-import { isExistingGlossaryFile } from "../../components/is-existing-glossary-file";
+import { isExistingGlossaryFile } from "../../glossary/is-existing-glossary-file";
 import { TermForm } from "../../components/term-form";
 import { GlossaryError, loadGlossary } from "../../glossary/glossary";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
@@ -32,7 +32,7 @@ vi.mock("../../glossary/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> => Promise.resolve(mocks.glossaryTarget),
 }));
 vi.mock("../../glossary/save-glossary-change", () => ({ saveGlossaryChange: mocks.saveGlossaryChange }));
-vi.mock("../../components/is-existing-glossary-file", async (importOriginal) => {
+vi.mock("../../glossary/is-existing-glossary-file", async (importOriginal) => {
   const actual = await importOriginal<typeof IsExistingGlossaryFileModule>();
   return { isExistingGlossaryFile: vi.fn<typeof actual.isExistingGlossaryFile>(actual.isExistingGlossaryFile) };
 });

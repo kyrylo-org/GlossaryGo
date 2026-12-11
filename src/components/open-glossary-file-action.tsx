@@ -1,7 +1,7 @@
 import { Action } from "@raycast/api";
 import type { ReactElement } from "react";
 
-import { isExistingGlossaryFile } from "./is-existing-glossary-file";
+import { isExistingGlossaryFile } from "../glossary/is-existing-glossary-file";
 
 export const OpenGlossaryFileAction = ({
   glossaryFile,

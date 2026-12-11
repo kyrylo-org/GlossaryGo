@@ -2,7 +2,7 @@ import { Action, Icon, showInFinder } from "@raycast/api";
 import type { ReactElement } from "react";
 
 import { runAction } from "../utils/run-action";
-import { resolveRevealGlossaryPath } from "./reveal-glossary-path";
+import { resolveRevealGlossaryPath } from "../glossary/reveal-glossary-path";
 
 const revealGlossaryFile = async (glossaryFile: string): Promise<void> => {
   await showInFinder(resolveRevealGlossaryPath(glossaryFile));
