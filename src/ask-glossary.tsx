@@ -24,9 +24,9 @@ type View =
   | Readonly<{ message: string; question: string; status: "failure" }>;
 
 // The request lifecycle stays in one component so its refs share one mounted-session boundary.
-// eslint-disable-next-line max-lines-per-function
 export const AskGlossaryCommand = ({
   dependencies,
+  // eslint-disable-next-line max-lines-per-function
 }: Readonly<{ dependencies: AskGlossaryCommandDependencies }>): ReactElement => {
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
