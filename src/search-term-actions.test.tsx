@@ -6,7 +6,7 @@ import { readFile, stat } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
-import { AI, confirmAlert } from "@raycast/api";
+import { AI, confirmAlert, Keyboard } from "@raycast/api";
 import { createTemporaryPath, writeGlossary } from "./glossary/glossary-test-utils";
 import { GlossaryError } from "./glossary/glossary";
 import Command from "./search-term";
@@ -125,10 +125,13 @@ describe("Search Term action shortcuts", () => {
       ["Add Term", { key: "n", modifiers: ["cmd"] }],
       ["Edit Term", { key: "e", modifiers: ["cmd"] }],
       ["Delete Term", { key: "x", modifiers: ["ctrl"] }],
+      ["Reload Glossary", Keyboard.Shortcut.Common.Refresh],
     ] as const;
     for (const [title, shortcut] of shortcuts) {
       expect(JSON.parse(result.getByRole("button", { name: title }).dataset.shortcut ?? "null")).toEqual(shortcut);
     }
+    const assigned = result.getAllByRole("button").flatMap((button) => button.dataset.shortcut ?? []);
+    expect(new Set(assigned).size).toBe(assigned.length);
   });
 });
 
