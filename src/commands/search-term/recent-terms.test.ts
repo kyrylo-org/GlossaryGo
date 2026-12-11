@@ -10,7 +10,6 @@ const twins = [
   { definition: "Same", term: "API" },
 ];
 
-// Independent entry history behaviors share synthetic parse helpers.
 // eslint-disable-next-line max-lines-per-function
 describe("memory-only recent entries", () => {
   test("keeps identical sibling history independent and moves only the reused entry", () => {

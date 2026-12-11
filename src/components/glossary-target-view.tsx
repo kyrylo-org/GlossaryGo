@@ -6,7 +6,6 @@ import { getGlossaryTarget, type EffectiveGlossaryTarget } from "../glossary/get
 
 type TargetProps = Readonly<{ children: (target: EffectiveGlossaryTarget) => ReactElement }>;
 
-// Storage reads have no cancellation signal. Even an AbortError needs the inline Retry view.
 const readTarget = (): Promise<EffectiveGlossaryTarget | null> => getGlossaryTarget().catch(() => null);
 
 const ResolveTarget = ({ children }: TargetProps): ReactElement => {
@@ -34,6 +33,5 @@ const ResolveTarget = ({ children }: TargetProps): ReactElement => {
 
 export const GlossaryTargetView = ({ children }: TargetProps): ReactElement => {
   const { glossaryFile } = getPreferenceValues<{ glossaryFile?: string }>();
-  // Drop the old file's actions immediately, before usePromise starts the next lookup.
   return <ResolveTarget key={glossaryFile}>{children}</ResolveTarget>;
 };

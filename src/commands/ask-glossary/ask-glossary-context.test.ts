@@ -63,7 +63,6 @@ describe("buildAskGlossaryPrompt context and grounding", () => {
 
   test("grounds the literal prompt and preserves duplicate names and instruction-like data", () => {
     const terms: readonly Term[] = [
-      // Preserve the prompt JSON order asserted below.
       // eslint-disable-next-line sort-keys
       { term: "API", definition: "An application programming interface." },
       // eslint-disable-next-line sort-keys

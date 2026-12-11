@@ -26,7 +26,6 @@ const closeCommand = (): void => {
   closeMainWindow().catch(() => null);
 };
 
-// Retain the command ID so existing Raycast aliases continue to open the replacement flow.
 // eslint-disable-next-line max-lines-per-function
 export default function Command(): ReactElement {
   const [path, setPath] = useState("");
@@ -81,7 +80,6 @@ export default function Command(): ReactElement {
     }
     const signal = beginSelection("");
     setIsLoading(true);
-    // Raycast can return Finder's previous selection even when another app is frontmost.
     const app = await getFrontmostApplication().catch(() => null);
     const items =
       app?.bundleId === "com.apple.finder" && !signal.aborted ? await getSelectedFinderItems().catch(() => null) : null;

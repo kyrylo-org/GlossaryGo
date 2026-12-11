@@ -30,7 +30,6 @@ export const buildAskGlossaryPrompt = (question: string, terms: readonly Term[])
     return { reason: "empty-glossary", status: "rejected" };
   }
 
-  // Preserve the established prompt JSON field order.
   // eslint-disable-next-line sort-keys
   const serializedGlossary = JSON.stringify(terms.map(({ term, definition }) => ({ term, definition })));
 

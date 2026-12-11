@@ -19,7 +19,6 @@ export const resolveGlossaryTarget = (supportPath: string, glossaryLocation?: st
       path: statSync(glossaryLocation).isDirectory() ? join(glossaryLocation, "glossary.yaml") : glossaryLocation,
     };
   } catch {
-    // The preference key previously held file-picker values, including files that may now be missing.
     return {
       createParent: false,
       path: hasGlossaryExtension(glossaryLocation) ? glossaryLocation : join(glossaryLocation, "glossary.yaml"),

@@ -14,10 +14,8 @@ import type { Term } from "../../utils/types";
 
 const AddTermCommand = ({ glossaryTarget }: Readonly<{ glossaryTarget: GlossaryTarget }>): ReactElement => {
   const [state, setState] = useState(createStandaloneAddTermState);
-  // A new form can follow a first save that created the file.
   const openWithAvailable = useMemo(
     () => isExistingGlossaryFile(glossaryTarget.path),
-    // A new form can follow a save that created the file at the same path.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [glossaryTarget.path, state.formKey],
   );

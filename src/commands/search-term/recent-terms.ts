@@ -20,7 +20,6 @@ export const resolveRecentTerm = (entry: Term, terms: readonly Term[]): Term | n
     return same;
   }
   const identity = getEntryIdentity(entry);
-  // A changed snapshot cannot prove which identical sibling survived.
   if (identity && identity.identicalCount > 1) {
     return null;
   }

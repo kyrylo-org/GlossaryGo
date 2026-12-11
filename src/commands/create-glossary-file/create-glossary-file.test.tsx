@@ -103,7 +103,6 @@ describe("closing during activation", () => {
     fireEvent.change(screen.getByTestId("glossary-file"), { target: { value: candidate } });
     await screen.findByText("Valid glossary: 0 terms. Choose Use This Glossary to activate it.");
     let release!: (handle: FileHandle) => void;
-    // Delay the filesystem boundary while the user closes the command.
     // eslint-disable-next-line promise/avoid-new
     const pending = new Promise<FileHandle>((resolve) => {
       release = resolve;

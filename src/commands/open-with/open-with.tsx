@@ -26,7 +26,6 @@ const openFile = async (path: string, { bundleId, name }: Destination): Promise<
     return;
   }
 
-  // The file may disappear while the list is open. Never substitute its parent folder.
   if (!isExistingGlossaryFile(path)) {
     await showToast({ message: recovery, style: Toast.Style.Failure, title: unavailable });
     return;

@@ -26,7 +26,6 @@ const oneTerm = [{ definition: "Application Programming Interface", term: "API" 
 
 const deferred = <T,>(): { promise: Promise<T>; resolve: (value: T) => void } => {
   let settle!: (value: T) => void;
-  // A controlled external response lets the component receive chunks before completion.
   // eslint-disable-next-line promise/avoid-new
   const promise = new Promise<T>((resolve) => {
     settle = resolve;

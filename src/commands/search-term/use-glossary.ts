@@ -48,7 +48,6 @@ const useGlossaryReload = (
   const { revalidate } = usePromise(
     async (path: string) => {
       const signal = abortable.current?.signal;
-      // Let Strict Mode cancel its first mount before starting a file read.
       await Promise.resolve();
       signal?.throwIfAborted();
       dispatch({ type: "loadStarted" });

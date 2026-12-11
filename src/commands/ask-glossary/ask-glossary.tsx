@@ -23,7 +23,6 @@ type View =
   | Readonly<{ answer: string; status: "answered" }>
   | Readonly<{ message: string; question: string; status: "failure" }>;
 
-// The request lifecycle stays in one component so its refs share one mounted-session boundary.
 export const AskGlossaryCommand = ({
   dependencies,
   // eslint-disable-next-line max-lines-per-function
@@ -54,7 +53,6 @@ export const AskGlossaryCommand = ({
     setView({ status: "question" });
   };
 
-  // The guard spans confirmation, loading, and AI completion.
   // eslint-disable-next-line max-lines-per-function
   const askQuestion = async (): Promise<void> => {
     if (submitting.current) {

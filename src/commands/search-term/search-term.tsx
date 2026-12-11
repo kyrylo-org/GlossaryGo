@@ -449,7 +449,6 @@ const useResultSelection = (
 }> => {
   const [selection, setSelection] = useState("");
   const onSelectionChange = useCallback((id: string | null): void => {
-    // Loading removes all rows; its null callback must not erase the captured sibling.
     if (id) {
       setSelection(id);
     }
@@ -463,7 +462,6 @@ const useResultSelection = (
 const useOpenWithAvailable = (glossaryFile: string, status: CommandState["status"]): boolean =>
   useMemo(() => status !== "missing" && isExistingGlossaryFile(glossaryFile), [glossaryFile, status]);
 
-// Raycast snapshots preferences for the lifetime of a command. Only a new launch sees edits.
 const reopenSearch = (): Promise<void> => open(createDeeplink({ command: "search-term" }));
 
 const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarget }>): ReactElement => {

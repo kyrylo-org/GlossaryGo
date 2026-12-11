@@ -229,7 +229,6 @@ export const AI = { ask: vi.fn<(_prompt: string, _options: unknown) => Promise<s
 const pop = vi.fn<() => void>();
 export const useNavigation = (): { pop: () => void } => ({ pop });
 
-// Models native host selection from mounted rows, including its loading reset.
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/refs -- Synchronize the synthetic native host with mounted result DOM. */
 const ListContainer = ({
   children,

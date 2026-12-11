@@ -116,7 +116,6 @@ const useTermForm = (props: TermFormProps): TermFormModel => {
       }),
     validation: {
       term: (value) => validateTermField("term", value ?? ""),
-      // Validation order follows the fields so submission focuses Term before Definition.
       // eslint-disable-next-line sort-keys
       definition: (value) => validateTermField("definition", value ?? ""),
     },

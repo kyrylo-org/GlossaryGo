@@ -257,7 +257,6 @@ describe("Search Term history lifecycle", () => {
   });
 });
 
-// Exercises the action graph on one captured sibling.
 // eslint-disable-next-line max-lines-per-function
 describe("same-name result identity and actions", () => {
   const source =
@@ -332,7 +331,6 @@ test("preserves a never-copied selected sibling through rows disappearing during
   let finishLoad: (loaded: readonly Term[]) => void = (): never => {
     throw new Error("Reload has not started");
   };
-  // Hold the loader pending so native rows and selection disappear before recovery.
   // eslint-disable-next-line promise/avoid-new
   const pending = new Promise<readonly Term[]>((resolve) => {
     finishLoad = resolve;

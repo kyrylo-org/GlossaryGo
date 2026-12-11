@@ -120,7 +120,6 @@ test("Add Term hides the old file while switching and ignores a late selection r
   expect((await screen.findByRole("button", openWith)).dataset.path).toBe(first);
 
   let finishRead!: (value: string) => void;
-  // Hold the second lookup until the third file has loaded.
   // eslint-disable-next-line promise/avoid-new
   const pending = new Promise<string>((resolve) => {
     finishRead = resolve;

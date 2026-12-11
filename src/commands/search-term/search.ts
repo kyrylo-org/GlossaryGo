@@ -35,7 +35,6 @@ const searchName = (normalized: string): SearchName => {
 const indexTerm = (term: Term): IndexedTerm => ({ name: searchName(getNormalizedTermName(term)), term });
 
 export const prepareTermsForSearch = (terms: readonly Term[]): PreparedTermsForSearch => {
-  // Fuzzy matches can start anywhere. Cache folded names for large glossaries instead of sorting by prefix.
   const indexed = terms.length > PREPARED_PREFIX_SEARCH_THRESHOLD ? Object.freeze(terms.map(indexTerm)) : null;
   return Object.freeze({ alphabetical: Object.freeze(terms.toSorted(compareNames)), indexed, terms });
 };
@@ -49,7 +48,6 @@ const blankSearch = (terms: readonly Term[], alphabetical: readonly Term[], hist
   return result([...recent, ...alphabetical.filter((entry) => !recentEntries.has(entry))]);
 };
 
-// Missing letters already match in order. Allow one extra, replaced, or transposed letter in a longer ASCII query.
 const isSingleTypo = (name: string, query: string): boolean => {
   if (query.length < 4 || query.length < name.length || query.length > name.length + 1) {
     return false;
@@ -82,7 +80,6 @@ const fuzzyPenalty = (name: string, letters: readonly string[], ascii: boolean):
         return penalty;
       }
     } else {
-      // Prefer adjacent letters over equally early hits with gaps inside the match.
       penalty += matched === 0 ? 1 : 2;
     }
   }
