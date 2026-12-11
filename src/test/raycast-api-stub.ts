@@ -213,7 +213,6 @@ export const useNavigation = (): { pop: () => void } => ({ pop });
 
 // Models native host selection from mounted rows, including its loading reset.
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/refs -- Synchronize the synthetic native host with mounted result DOM. */
-// eslint-disable-next-line max-lines-per-function
 const ListContainer = ({
   children,
   isShowingDetail,
@@ -228,6 +227,7 @@ const ListContainer = ({
     onSelectionChange?: (id: string | null) => void;
     searchText: string;
     selectedItemId?: string;
+    // eslint-disable-next-line max-lines-per-function
   }>): ReactElement => {
   const container = useRef<globalThis.HTMLElement>(null);
   const [nativeSelection, setNativeSelection] = useState<string | null>(null);

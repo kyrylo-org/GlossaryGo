@@ -66,7 +66,7 @@ const readGlossaryBytes = async (handle: FileHandle, size: bigint, signal?: Abor
 
 const decodeGlossaryBytes = (bytes: Buffer): string => {
   try {
-    return new TextDecoder("utf8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch {
     throw new GlossaryError("invalid-encoding", "The glossary file must use valid UTF-8.");
   }

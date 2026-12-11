@@ -4,6 +4,10 @@ Search and update a private local YAML glossary in Raycast. **Search Term** find
 form; **Quick Add Term** saves from root search; **Select Glossary File** activates an existing file;
 **Reveal Glossary File** locates storage in Finder.
 
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and checks.
+
 ## Setup and file selection
 
 Open **Select Glossary File** and use **Glossary File / Select File** to choose one existing `.yaml` or `.yml` file.
