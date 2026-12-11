@@ -12,6 +12,7 @@
     "Productivity"
   ],
   "license": "MIT",
+  "packageManager": "bun@1.3.14",
   "engines": {
     "node": ">=22.22.2"
   },
@@ -105,11 +106,11 @@
   "scripts": {
     "build": "ray build",
     "dev": "ray develop",
-    "rebuild": "npm run build && npm run dev",
+    "rebuild": "bun run build && bun run dev",
     "fix-lint": "ray lint --fix",
     "lint": "ray lint",
     "prepublishOnly": "echo \"\\n\\nIt seems like you are trying to publish the Raycast extension to npm.\\n\\nIf you did intend to publish it to npm, remove the \\`prepublishOnly\\` script and rerun \\`npm publish\\` again.\\nIf you wanted to publish it to the Raycast Store instead, use \\`npm run publish\\` instead.\\n\\n\" && exit 1",
-    "publish": "npx @raycast/api@latest publish",
+    "publish": "bunx @raycast/api@latest publish",
     "test": "vitest run",
     "benchmark:prefix": "vitest run src/benchmarks/prefix-search-benchmark.report.test.ts --reporter=verbose",
     "format": "prettier --write .",

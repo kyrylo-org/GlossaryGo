@@ -4,6 +4,16 @@ Search and update a private local YAML glossary in Raycast. **Search Term** find
 form; **Quick Add Term** saves from root search; **Select Glossary File** activates an existing file;
 **Reveal Glossary File** locates storage in Finder.
 
+## Development
+
+Use Bun 1.3.14 and `bun install --frozen-lockfile`. `bun.lock` is the authoritative dependency lockfile for local work
+and CI; `package-lock.json` is retained only as a legacy file. Run `bun run lint`, `bun run test`, `bun run build`,
+and `bun audit` to verify changes. CI runs these checks against the frozen Bun lockfile.
+
+The latest TypeScript 7 compiler is installed as `@typescript/native`. TypeScript 6.0.3 remains installed as
+`typescript` because typescript-eslint requires its API and does not yet support TypeScript 7. Invoke the native
+compiler with `bun node_modules/@typescript/native/bin/tsc`.
+
 ## Setup and file selection
 
 Open **Select Glossary File** and use **Glossary File / Select File** to choose one existing `.yaml` or `.yml` file.
