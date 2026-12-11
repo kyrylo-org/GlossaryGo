@@ -16,6 +16,11 @@ describe("applyGlossaryChange add", () => {
     expect(next).toContain("# My glossary");
   });
 
+  test("writes the first term to an empty glossary as a block sequence", () => {
+    const next = applyGlossaryChange("terms: []\n", { term: { definition: "Interface", term: "API" }, type: "add" });
+    expect(next).toBe("terms:\n  - definition: Interface\n    term: API\n");
+  });
+
   test.each([
     [
       "a block sequence",

@@ -10,7 +10,7 @@ const expectGlossaryError = (action: () => unknown, code: GlossaryError["code"])
 
 describe("applyGlossaryChange serialized size", () => {
   test("accepts a serialized add exactly at the UTF-8 byte limit", () => {
-    const serializedWithoutComment = "# \nterms:\n  - term: x\n    definition: y\n\n";
+    const serializedWithoutComment = "# \nterms:\n  - definition: y\n    term: x\n";
     const comment = "x".repeat(MAXIMUM_GLOSSARY_BYTES - Buffer.byteLength(serializedWithoutComment, "utf8"));
     const next = applyGlossaryChange(`# ${comment}\nterms: []\n`, {
       term: { definition: "y", term: "x" },
@@ -23,7 +23,7 @@ describe("applyGlossaryChange serialized size", () => {
 
   // eslint-disable-next-line vitest/expect-expect
   test("rejects a multibyte serialized add beyond the UTF-8 byte limit", () => {
-    const serializedWithoutComment = "# \nterms:\n  - term: x\n    definition: y\n\n";
+    const serializedWithoutComment = "# \nterms:\n  - definition: y\n    term: x\n";
     const neededBytes = MAXIMUM_GLOSSARY_BYTES - Buffer.byteLength(serializedWithoutComment, "utf8") + 1;
     const comment = "é".repeat(Math.ceil(neededBytes / Buffer.byteLength("é", "utf8")));
 

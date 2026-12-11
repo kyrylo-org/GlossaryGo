@@ -101,7 +101,7 @@ describe("saveGlossaryChange invalid sources", () => {
   });
 
   test("rejects a candidate beyond the size limit before creating a temporary file", async () => {
-    const fixedCandidate = "# \nterms:\n  - term: API\n    definition: Interface\n\n";
+    const fixedCandidate = "# \nterms:\n  - definition: Interface\n    term: API\n";
     const comment = "x".repeat(5 * 1024 * 1024 - Buffer.byteLength(fixedCandidate, "utf8") + 1);
     const path = await writeGlossary(`# ${comment}\nterms: []\n`);
     const original = await readFile(path);
@@ -461,6 +461,20 @@ describe("saveGlossaryChange edits and deletions", () => {
 describe("saveGlossaryChange same-process serialization", () => {
   test("retains additions submitted concurrently for the same path", async () => {
     const path = await writeGlossary("terms: []\n");
+
+    await Promise.all([
+      saveGlossaryChange(path, { term: { definition: "Decision record", term: "ADR" }, type: "add" }),
+      saveGlossaryChange(path, { term: { definition: "Transfer protocol", term: "HTTP" }, type: "add" }),
+    ]);
+
+    await expect(loadGlossary(path)).resolves.toEqual([
+      { definition: "Decision record", term: "ADR" },
+      { definition: "Transfer protocol", term: "HTTP" },
+    ]);
+  });
+
+  test("retains additions submitted concurrently to a missing glossary", async () => {
+    const path = await createTemporaryPath("missing.yaml");
 
     await Promise.all([
       saveGlossaryChange(path, { term: { definition: "Decision record", term: "ADR" }, type: "add" }),

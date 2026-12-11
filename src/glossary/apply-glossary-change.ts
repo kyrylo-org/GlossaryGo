@@ -493,6 +493,9 @@ export const applyGlossaryChange = (source: string, change: GlossaryChange): str
 
   if (change.type === "add") {
     const term = normalizeTerm(change.term);
+    if (sequence.items.length === 0) {
+      sequence.flow = false;
+    }
     document.addIn(["terms"], document.createNode(term));
     sortTermsSequence(sequence, [...terms, term]);
   } else {

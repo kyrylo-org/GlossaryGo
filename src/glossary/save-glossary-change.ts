@@ -167,13 +167,12 @@ export const saveGlossaryChange = async (
   if (!hasGlossaryExtension(path)) {
     throw new GlossaryError("invalid-extension", "Choose a file with the .yaml or .yml extension.");
   }
-  const inspection = inspectForSave(path);
   const queueKey = resolve(path);
   const previous = pendingSaves.get(queueKey) ?? Promise.resolve();
   const result = previous
     .catch(() => null)
     .then(async () => {
-      const inspectionError = await inspection;
+      const inspectionError = await inspectForSave(path);
       if (inspectionError !== null) {
         if (inspectionError.code === "missing") {
           return createInitialGlossary(path, change, options);
