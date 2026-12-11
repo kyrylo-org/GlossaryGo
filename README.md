@@ -256,16 +256,15 @@ content on the clipboard; Reveal opens the effective target in Finder.
 ## Development source-size check
 
 Install dependencies with `bun install` after cloning. The `prepare` script installs the repository's plain Git
-pre-commit hook, and `bun run prepare` reinstalls it if needed. The installer preserves any existing repository
-pre-commit hook and leaves `core.hooksPath` unchanged. It shares the dispatcher across linked worktrees and selects the
-hook from the checkout being committed. A custom `core.hooksPath` must dispatch to the common Git directory's
-`hooks/pre-commit`; the existing global agent hook does this. Other custom hook managers must invoke
-`sh .githooks/pre-commit` themselves.
+pre-commit hook, and `bun run prepare` reinstalls it if needed. The installer sets `core.hooksPath` to `.githooks`
+in the repository's shared local Git configuration, so all linked worktrees use the hooks from the checkout being
+committed. This overrides the inherited global hooks path for this repository without changing global Git settings.
+Hooks in the global hooks path or the common Git directory's `hooks` folder are no longer invoked for this repository.
 
 Run `bun run check:files` to audit tracked source files. The hook checks staged source against an **8,000-token
 (32,000-byte)** budget using pinned GitHub Linguist language data. New oversized files fail; existing oversized files
 may stay the same size or shrink, but cannot grow. Split files by concept and commit the split separately, preserving
-behavior. Global or personal hooks can impose a stricter limit independently.
+behavior.
 
 Generated or vendored source belongs in `.gitattributes` with `linguist-generated` or `linguist-vendored` attributes.
 When a file genuinely cannot be split coherently, put `@ratchet-files-ignore` in a comment within its first ten lines,
