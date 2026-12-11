@@ -35,9 +35,7 @@ const getTermsSequence = (contents: ParsedNode | null, lineCounter: LineCounter)
 
 export const parseGlossaryTerms = (document: ParsedGlossaryDocument, lineCounter: LineCounter): readonly Term[] => {
   const termsSequence = getTermsSequence(document.contents, lineCounter);
-  const terms: Term[] = [];
-  for (const [index, entry] of termsSequence.items.entries()) {
-    terms.push(parseGlossaryEntry(entry, index, lineCounter, termsSequence.range));
-  }
-  return Object.freeze(terms);
+  return Object.freeze(
+    termsSequence.items.map((entry, index) => parseGlossaryEntry(entry, index, lineCounter, termsSequence.range)),
+  );
 };
