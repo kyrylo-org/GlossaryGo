@@ -113,17 +113,18 @@ describe("Search Term post-save refresh", () => {
 
 describe("Search Term recent history", () => {
   test("keeps typed matches cached when a successful copy updates recent history", async () => {
-    const searchTerms = vi.spyOn(SearchModule, "searchTerms");
+    const searchPreparedTerms = vi.spyOn(SearchModule, "searchPreparedTerms");
     render(<Command />);
     await screen.findByRole("article", { name: "Alpha" });
     search("a");
     expect(names()).toEqual(["Alpha"]);
-    const typedMatchCalls = searchTerms.mock.calls.filter(([, query]) => query === "a").length;
+    const typedMatchCalls = searchPreparedTerms.mock.calls.filter(([, query]) => query === "a").length;
+    expect(typedMatchCalls).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Copy Definition" }));
     await waitFor(() => expect(raycastApiMocks.showToast).toHaveBeenCalled());
 
-    expect(searchTerms.mock.calls.filter(([, query]) => query === "a")).toHaveLength(typedMatchCalls);
+    expect(searchPreparedTerms.mock.calls.filter(([, query]) => query === "a")).toHaveLength(typedMatchCalls);
     search("");
     expect(names()).toEqual(["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Zulu"]);
   });
