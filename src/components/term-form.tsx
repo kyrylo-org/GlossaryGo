@@ -72,10 +72,10 @@ type SubmitTermFormOptions = Readonly<{
 const submitTermForm = async (options: SubmitTermFormOptions): Promise<boolean> => {
   const { props } = options;
   return runTermFormSubmission({
-    ...(props.mode === "add" && props.createParent === true ? { createParent: true } : {}),
-    ...(props.mode === "edit" ? { original: props.original } : {}),
+    ...(props.mode === "add"
+      ? { mode: "add" as const, ...(props.createParent === true ? { createParent: true } : {}) }
+      : { mode: "edit" as const, original: props.original }),
     glossaryFile: props.glossaryFile,
-    mode: props.mode,
     onEditConflict: async (message: string): Promise<void> => {
       if (props.mode === "edit") {
         await showEditConflict(message, props.onReload);
