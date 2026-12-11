@@ -20,5 +20,10 @@ document, no anchors/aliases/tags. Editor validation: [glossary.schema.json](glo
 
 Without a selected file, GlossaryGo uses `glossary.yaml` in Raycast's support directory, created on first Add.
 
-**Privacy:** glossary content stays on device. Only a confirmed Ask Glossary request sends your question and the full
-glossary (max 32 KiB) to Raycast AI. After external edits, use **Reload Glossary**.
+After external edits, use **Reload Glossary**.
+
+## Privacy
+
+GlossaryGo searches locally. **Copy Term** and **Copy Definition** put the selected text on the
+system clipboard, where [Raycast Clipboard History](docs/evidence/kyr-143/verification.md) may save it.
+Only a confirmed Ask Glossary request sends your question and the full glossary (max 32 KiB) to Raycast AI.
