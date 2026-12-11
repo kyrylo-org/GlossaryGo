@@ -1,3 +1,11 @@
+const { registerHooks } = require("node:module");
+
+// Keep ESLint on the supported TypeScript 6 API while the project uses the TypeScript 7 compiler.
+registerHooks({
+  resolve: (specifier, context, nextResolve) =>
+    nextResolve(specifier.replace(/^typescript(?=\/|$)/, "@typescript/typescript6"), context),
+});
+
 const { defineConfig } = require("eslint/config");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
 const tsParser = require("@typescript-eslint/parser");
