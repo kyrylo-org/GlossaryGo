@@ -1,5 +1,0 @@
-#!/bin/sh
-set -eu
-# Read staged paths and blobs, including filenames containing whitespace.
-git diff --cached --name-only -z | xargs -0 node scripts/check-file-size.mjs
-exec python3 .githooks/check-staged-token-limit.py

@@ -17,5 +17,12 @@ try {
 }
 if (realpathSync(repositoryRoot) !== realpathSync(root)) process.exit(0);
 
-git("config", "--local", "core.hooksPath", ".githooks");
-console.log("Enabled .githooks for this repository and its linked worktrees.");
+// pre-commit refuses to install while core.hooksPath is set.
+try {
+  git("config", "--local", "--unset", "core.hooksPath");
+} catch {}
+try {
+  execFileSync("pre-commit", ["install"], { cwd: root, stdio: "inherit" });
+} catch {
+  console.warn("pre-commit is not installed; run `uv tool install pre-commit && pre-commit install`.");
+}
