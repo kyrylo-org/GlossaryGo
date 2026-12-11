@@ -219,6 +219,7 @@ const ListContainer = ({
   isShowingDetail,
   onSearchTextChange,
   onSelectionChange,
+  searchBarPlaceholder,
   searchText,
   selectedItemId,
 }: ContainerProps &
@@ -226,6 +227,7 @@ const ListContainer = ({
     isShowingDetail: boolean;
     onSearchTextChange: (value: string) => void;
     onSelectionChange?: (id: string | null) => void;
+    searchBarPlaceholder?: string;
     searchText: string;
     selectedItemId?: string;
     // eslint-disable-next-line max-lines-per-function
@@ -265,6 +267,7 @@ const ListContainer = ({
     createElement("input", {
       "aria-label": "Search terms",
       onChange: (event: Readonly<{ target: Readonly<{ value: string }> }>) => onSearchTextChange(event.target.value),
+      placeholder: searchBarPlaceholder,
       value: searchText,
     }),
     children,
@@ -300,8 +303,12 @@ const listDetail = Object.assign(
   },
 );
 export const List = Object.assign(ListContainer, {
-  EmptyView: ({ actions, title }: ContainerProps & Readonly<{ title: string }>): ReactElement =>
-    createElement("section", {}, createElement("h2", {}, title), actions),
+  EmptyView: ({
+    actions,
+    description,
+    title,
+  }: ContainerProps & Readonly<{ description?: string; title: string }>): ReactElement =>
+    createElement("section", {}, createElement("h2", {}, title), description, actions),
   Item: Object.assign(listItem, { Detail: listDetail }),
   Section: listSection,
 });

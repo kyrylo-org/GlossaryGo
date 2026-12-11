@@ -428,7 +428,7 @@ const CommandContent = ({
     return (
       <List.EmptyView
         title="No Matching Terms"
-        description={`Try a shorter or different prefix.\n\nGlossary File: ${props.glossaryFile}`}
+        description={`Try fewer letters from the term name, in order.\n\nGlossary File: ${props.glossaryFile}`}
         actions={<NoMatchActions onReload={onReload} {...props} />}
       />
     );
@@ -488,7 +488,7 @@ const SearchTermCommand = ({ target }: Readonly<{ target: GlossaryTarget }>): Re
       onSearchTextChange={setQuery}
       onSelectionChange={onSelectionChange}
       selectedItemId={selectedItemId}
-      searchBarPlaceholder="Search terms by prefix"
+      searchBarPlaceholder="Search by name or a few letters in order"
       searchText={query}
     >
       <CommandContent

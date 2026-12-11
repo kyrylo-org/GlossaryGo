@@ -155,6 +155,20 @@ describe("Search Term recent history", () => {
   });
 });
 
+test("finds a name from its letters and offers a shorter query when nothing matches", async () => {
+  mocks.load.mockResolvedValue([
+    { definition: "Cluster orchestration", term: "Kubernetes" },
+    { definition: "Kubernetes", term: "Cluster" },
+  ]);
+  render(<Command />);
+  await screen.findByRole("article", { name: "Kubernetes" });
+  expect(screen.getByPlaceholderText("Search by name or a few letters in order")).toBeTruthy();
+  search("kbrnts");
+  expect(names()).toEqual(["Kubernetes"]);
+  search("zzqx");
+  expect(screen.getByText(/Try fewer letters from the term name/)).toBeTruthy();
+});
+
 describe("Search Term complete result list", () => {
   test("renders every broad-prefix match without an overflow message and copies the last definition", async () => {
     mocks.load.mockResolvedValue(

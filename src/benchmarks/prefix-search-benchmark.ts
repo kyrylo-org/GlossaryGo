@@ -2,7 +2,7 @@ import { termStartsWith } from "../glossary/term-matching";
 import type { Term } from "../utils/types";
 
 import { resolveRecentTerms } from "../hooks/recent-terms";
-import { searchTerms, type SearchResult } from "../hooks/search";
+import type { SearchResult } from "../hooks/search";
 
 type IndexedTerm = Readonly<{
   entry: Term;
@@ -134,6 +134,13 @@ export const searchTermsWithPrefixIndex = (
   return collectPrefixMatches(index, lookupPrefixIndex(index, query), query, history);
 };
 
+// Keep both benchmark paths prefix-only now that Search Term also returns fuzzy matches.
+const searchLinearPrefixes = (index: PrefixIndex, query: string): SearchResult => {
+  const prefix = query.trim();
+  const matching = index.terms.filter((entry) => termStartsWith(entry.term, prefix));
+  return collectPrefixMatches(index, matching, query);
+};
+
 const percentile = (samples: readonly number[], percentileValue: number): number => {
   return samples[Math.min(samples.length - 1, Math.ceil(samples.length * percentileValue) - 1)];
 };
@@ -157,7 +164,7 @@ const measure = (repetitions: number, operation: () => void): LatencyTails => {
 
 const assertParity = (index: PrefixIndex, queries: readonly string[]): void => {
   for (const query of queries) {
-    const linear = searchTerms(index.terms, query);
+    const linear = searchLinearPrefixes(index, query);
     const indexed = searchTermsWithPrefixIndex(index, query);
     if (
       linear.totalMatchCount !== indexed.totalMatchCount ||
@@ -193,7 +200,7 @@ const measureBenchmarkPhases = (
     binaryWarmMatchCollection: measure(repetitions, () =>
       repeatQueries((query, queryIndex) => collectPrefixMatches(index, matches[queryIndex], query)),
     ),
-    linearEndToEnd: measure(repetitions, () => repeatQueries((query) => searchTerms(index.terms, query))),
+    linearEndToEnd: measure(repetitions, () => repeatQueries((query) => searchLinearPrefixes(index, query))),
   });
 };
 
@@ -206,7 +213,7 @@ export const runPrefixSearchBenchmark = (options: PrefixSearchBenchmarkOptions):
   const index = preparePrefixIndex(options.entries);
   assertParity(index, options.queries);
   for (const query of options.queries) {
-    searchTerms(options.entries, query);
+    searchLinearPrefixes(index, query);
     searchTermsWithPrefixIndex(index, query);
   }
   const phases = measureBenchmarkPhases(index, options.queries, options.repetitions);

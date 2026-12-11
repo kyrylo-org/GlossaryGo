@@ -1,8 +1,8 @@
 # Prefix-search benchmark (KYR-33)
 
-Run `npm run benchmark:prefix`. It uses only an in-memory, deterministic synthetic fixture: 10,000 generated ASCII
-Terms plus duplicate and NFC/NFD accent controls. It verifies indexed-search parity against the current `searchTerms`
-implementation before measuring blank, broad, selective, Unicode, duplicate, and no-match queries. No Glossary File,
+Run `bun run benchmark:prefix`. It uses only an in-memory, deterministic synthetic fixture: 10,000 generated ASCII
+Terms plus duplicate and NFC/NFD accent controls. It compares indexed and linear prefix matching, excluding fuzzy
+results, before measuring blank, broad, selective, Unicode, duplicate, and no-match queries. No Glossary File,
 history, cache, Raycast storage, or network is read or written.
 
 The indexed candidate approach is deliberately benchmark-only. It binary-searches printable-ASCII names for an ASCII
