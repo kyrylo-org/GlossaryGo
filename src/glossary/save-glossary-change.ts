@@ -16,7 +16,7 @@ import { hasFileSystemCode } from "./has-file-system-code";
 import {
   glossarySaveFileSystem,
   inspectGlossaryWriteTarget,
-  type GlossaryFileMetadata,
+  metadataMatches,
   type GlossaryFileSnapshot,
 } from "./glossary-file";
 
@@ -25,18 +25,6 @@ const pendingSaves = new Map<string, Promise<void>>();
 export type SaveGlossaryChangeOptions = Readonly<{
   createParent?: boolean;
 }>;
-
-const metadataMatches = (left: GlossaryFileMetadata, right: GlossaryFileMetadata): boolean => {
-  return (
-    left.changedNanoseconds === right.changedNanoseconds &&
-    left.device === right.device &&
-    left.inode === right.inode &&
-    left.links === right.links &&
-    left.mode === right.mode &&
-    left.modifiedNanoseconds === right.modifiedNanoseconds &&
-    left.size === right.size
-  );
-};
 
 const snapshotMatches = (left: GlossaryFileSnapshot, right: GlossaryFileSnapshot): boolean => {
   return metadataMatches(left.metadata, right.metadata) && left.bytes.equals(right.bytes);

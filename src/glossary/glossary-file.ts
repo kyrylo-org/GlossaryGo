@@ -84,7 +84,7 @@ const toMetadata = (stats: BigIntStats): GlossaryFileMetadata => {
   };
 };
 
-const metadataMatches = (left: GlossaryFileMetadata, right: GlossaryFileMetadata): boolean => {
+export const metadataMatches = (left: GlossaryFileMetadata, right: GlossaryFileMetadata): boolean => {
   return (
     left.changedNanoseconds === right.changedNanoseconds &&
     left.device === right.device &&
