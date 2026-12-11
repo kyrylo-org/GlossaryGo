@@ -23,6 +23,8 @@ jobs:
         include:
           - name: Lint
             command: bun run lint
+          - name: Types
+            command: bunx tsc --noEmit
           - name: Tests
             command: bun run test
           - name: Build

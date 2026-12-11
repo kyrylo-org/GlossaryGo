@@ -52,6 +52,12 @@ repos:
         language: unsupported
         files: ^src/.*\.tsx?$
         require_serial: true
+      - id: tsc
+        name: tsc
+        entry: node_modules/.bin/tsc --noEmit
+        language: unsupported
+        files: \.(ts|tsx)$|^tsconfig\.json$|^package\.json$|^bun\.lock$
+        pass_filenames: false
       - id: vitest
         name: vitest
         entry: node_modules/.bin/vitest run
