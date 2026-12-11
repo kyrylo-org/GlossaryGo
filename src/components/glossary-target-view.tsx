@@ -7,16 +7,11 @@ import type { GlossaryTarget } from "../glossary/glossary-target";
 
 type TargetProps = Readonly<{ children: (target: GlossaryTarget) => ReactElement }>;
 
+// Storage reads have no cancellation signal. Even an AbortError needs the inline Retry view.
+const readTarget = (): Promise<GlossaryTarget | null> => getGlossaryTarget().catch(() => null);
+
 const ResolveTarget = ({ children }: TargetProps): ReactElement => {
-  const {
-    data: target,
-    isLoading,
-    revalidate,
-  } = usePromise(getGlossaryTarget, [], {
-    onError: () => {
-      // The inline retry view replaces the default toast and keeps storage errors private.
-    },
-  });
+  const { data: target, isLoading, revalidate } = usePromise(readTarget);
   if (isLoading) {
     return <Detail isLoading navigationTitle="Loading Glossary File" />;
   }

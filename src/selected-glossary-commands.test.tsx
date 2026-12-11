@@ -74,17 +74,22 @@ describe("selection storage recovery", () => {
 });
 
 describe("Search Term selection recovery", () => {
-  test("retries the selected path without opening a fallback after storage failure", async () => {
-    const path = await writeGlossary("terms:\n  - term: Selected\n    definition: Current file\n", "vocabulary.yml");
-    await selectGlossaryFile(path);
-    vi.mocked(LocalStorage.getItem).mockRejectedValueOnce(new Error("Storage unavailable"));
-    render(<SearchTerm />);
-    await screen.findByText(/Could Not Read Glossary Selection/u);
-    expect(screen.queryAllByRole("article")).toHaveLength(0);
-    expect(raycastApiMocks.showToast).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByRole("article", { name: "Selected" })).toBeTruthy();
-  });
+  test.each(["Error", "AbortError"])(
+    "retries the selected path without a fallback after a storage %s",
+    async (name) => {
+      const path = await writeGlossary("terms:\n  - term: Selected\n    definition: Current file\n", "vocabulary.yml");
+      await selectGlossaryFile(path);
+      const failure = new Error("Storage unavailable");
+      failure.name = name;
+      vi.mocked(LocalStorage.getItem).mockRejectedValueOnce(failure);
+      render(<SearchTerm />);
+      await screen.findByText(/Could Not Read Glossary Selection/u);
+      expect(screen.queryAllByRole("article")).toHaveLength(0);
+      expect(raycastApiMocks.showToast).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      expect(await screen.findByRole("article", { name: "Selected" })).toBeTruthy();
+    },
+  );
 });
 
 test("Add Term hides the old file while switching and ignores a late selection read", async () => {
