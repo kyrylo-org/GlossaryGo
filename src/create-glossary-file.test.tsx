@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getFrontmostApplication, getSelectedFinderItems, LocalStorage } from "@raycast/api";
 
+import { commands } from "../package.json";
 import { glossaryReadFileSystem } from "./glossary/glossary-file";
 import Command from "./create-glossary-file";
 import { getSelectedGlossaryFile, selectGlossaryFile } from "./glossary/select-glossary-file";
@@ -24,6 +25,13 @@ afterEach(async () => {
 });
 
 describe("Select Glossary File command", () => {
+  test("keeps existing aliases pointed at the selector and omits standalone creation from root search", () => {
+    expect(commands).toContainEqual(
+      expect.objectContaining({ mode: "view", name: "create-glossary-file", title: "Select Glossary File" }),
+    );
+    expect(commands.map(({ title }) => title)).not.toContain("Create Glossary File");
+  });
+
   test.each(["team-notes.yaml", "vocabulary.yml"])("validates and explicitly activates %s", async (filename) => {
     const path = await writeGlossary("terms:\n  - term: Alpha\n    definition: First\n", filename);
     render(<Command />);
