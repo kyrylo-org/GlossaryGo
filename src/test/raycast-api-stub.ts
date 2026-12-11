@@ -115,6 +115,7 @@ export const Keyboard = {
     Common: {
       Edit: { key: "e", modifiers: ["cmd"] },
       New: { key: "n", modifiers: ["cmd"] },
+      Refresh: { key: "r", modifiers: ["cmd"] },
     },
   },
 };

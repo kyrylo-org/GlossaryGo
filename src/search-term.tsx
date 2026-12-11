@@ -35,6 +35,7 @@ const ReloadAction = ({ onReload }: Readonly<{ onReload: () => Promise<void> }>)
   return (
     <Action
       title="Reload Glossary"
+      shortcut={Keyboard.Shortcut.Common.Refresh}
       icon={Icon.ArrowClockwise}
       onAction={() => runAction(onReload, "Failed to Reload Glossary")}
     />
