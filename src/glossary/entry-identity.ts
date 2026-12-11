@@ -13,11 +13,11 @@ type EntryIdentity = Readonly<{
 }>;
 
 const identities = new WeakMap<Term, EntryIdentity>();
+const collator = new Intl.Collator("und", { sensitivity: "accent", usage: "search" });
 
 // Metadata never enters YAML or the public two-field Term value.
 export const captureEntryIdentities = (source: string, terms: readonly Term[]): void => {
   const fingerprint = createHash("sha256").update(source).digest("hex");
-  const collator = new Intl.Collator("und", { sensitivity: "accent", usage: "search" });
   const ordered = terms
     .map((entry, index) => ({ entry, index, normalizedTerm: normalizeTermName(entry.term) }))
     .sort((left, right) => collator.compare(left.normalizedTerm, right.normalizedTerm));
