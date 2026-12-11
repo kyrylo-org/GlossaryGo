@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { parseAllDocuments } from "yaml";
 
 import AddTerm from "../commands/add-term/add-term";
-import { glossaryFileSystem } from "../glossary/glossary-repository";
+import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
 import {
   createTemporaryPath,
   loadGlossary,

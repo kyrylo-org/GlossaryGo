@@ -10,7 +10,7 @@ import {
 } from "@raycast/api";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
-import { glossaryRepository } from "../../glossary/glossary-repository";
+import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { GlossaryError } from "../../glossary/glossary-error";
 import { selectGlossaryFile } from "../../glossary/select-glossary-file";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
@@ -57,7 +57,7 @@ export default function Command(): ReactElement {
     if (!candidate) {
       return;
     }
-    glossaryRepository({ path: candidate })
+    glossaryRepo({ path: candidate })
       .load(signal)
       .then((terms) => {
         if (!signal.aborted) {
@@ -90,7 +90,7 @@ export default function Command(): ReactElement {
       setError("Open this command from Finder with one file selected, or choose a file manually.");
     } else if (items.length !== 1) {
       setError("Select exactly one file in Finder and try again.");
-    } else if (glossaryRepository({ path: items[0].path }).exists()) {
+    } else if (glossaryRepo({ path: items[0].path }).exists()) {
       chooseFile([items[0].path]);
       return;
     } else {

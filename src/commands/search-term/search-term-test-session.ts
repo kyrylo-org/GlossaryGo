@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
 import { removeTemporaryDirectories } from "../../glossary/glossary-test-utils";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
-import type * as GlossaryRepositoryModule from "../../glossary/glossary-repository";
+import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 import type { Term } from "../../glossary/glossary-types";
 import type * as RaycastUtils from "@raycast/utils";
@@ -24,15 +24,12 @@ vi.mock("../../glossary/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> =>
     Promise.resolve({ createParent: false, path: mocks.path }),
 }));
-vi.mock("../../glossary/glossary-repository", async (importOriginal) => {
-  const actual = await importOriginal<typeof GlossaryRepositoryModule>();
+vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
+  const actual = await importOriginal<typeof GlossaryRepoModule>();
   return {
     ...actual,
-    glossaryRepository: ({
-      path,
-      ...location
-    }: GlossaryRepositoryModule.GlossaryLocation): GlossaryRepositoryModule.GlossaryRepository => ({
-      ...actual.glossaryRepository({ path, ...location }),
+    glossaryRepo: ({ path, ...location }: GlossaryRepoModule.GlossaryLocation): GlossaryRepoModule.GlossaryRepo => ({
+      ...actual.glossaryRepo({ path, ...location }),
       add: async (term) => mocks.save(path, { term, type: "add" }),
       delete: async (original) => mocks.save(path, { original, type: "delete" }),
       edit: async (original, term) => mocks.save(path, { original, term, type: "edit" }),

@@ -1,5 +1,5 @@
 import { parseGlossarySource } from "../../glossary/glossary";
-import { glossaryRepository } from "../../glossary/glossary-repository";
+import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { throwIfGlossaryLoadCancelled } from "../../glossary/glossary-load-cancellation";
 import type { Term } from "../../glossary/glossary-types";
 
@@ -21,7 +21,7 @@ export type GlossarySourceCache = Readonly<{
 
 const productionDependencies: SourceCacheDependencies = {
   parseSource: parseGlossarySource,
-  readSource: async (path, signal) => glossaryRepository({ path }).loadSource(signal),
+  readSource: async (path, signal) => glossaryRepo({ path }).loadSource(signal),
 };
 
 export const createGlossarySourceCache = (

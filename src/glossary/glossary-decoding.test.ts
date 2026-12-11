@@ -1,6 +1,6 @@
 import { readFile, writeFile, type FileHandle } from "node:fs/promises";
 
-import { glossaryFileSystem } from "./glossary-repository";
+import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { GlossaryError } from "./glossary";

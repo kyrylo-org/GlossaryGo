@@ -2,7 +2,7 @@ import { showToast, Toast, type LaunchProps } from "@raycast/api";
 
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { getGlossaryTarget } from "../../glossary/get-glossary-target";
-import { glossaryRepository } from "../../glossary/glossary-repository";
+import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { runQuickAddTerm, type QuickAddTermArguments, type QuickAddTermFailure } from "./quick-add-term-logic";
 
 const showFailure = async (failure: QuickAddTermFailure): Promise<void> => {
@@ -33,7 +33,7 @@ export default async function Command(props: LaunchProps<{ arguments: QuickAddTe
   }
   await runQuickAddTerm({
     arguments: props.arguments,
-    glossary: glossaryRepository(glossaryTarget),
+    glossary: glossaryRepo(glossaryTarget),
     onFailure: showFailure,
     onSuccess: showSuccess,
   });

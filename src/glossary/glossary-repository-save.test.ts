@@ -10,7 +10,7 @@ import {
   saveGlossaryChange,
   writeGlossary,
 } from "./glossary-test-utils";
-import { glossaryFileSystem } from "./glossary-repository";
+import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
 
 afterEach(async () => {
   vi.restoreAllMocks();

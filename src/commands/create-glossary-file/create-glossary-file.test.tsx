@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getFrontmostApplication, getSelectedFinderItems, LocalStorage } from "@raycast/api";
 
 import { commands } from "../../../package.json";
-import { glossaryFileSystem } from "../../glossary/glossary-repository";
+import { glossaryFileSystem } from "../../glossary-repo/glossary-file-system";
 import Command from "./create-glossary-file";
 import { getSelectedGlossaryFile, selectGlossaryFile } from "../../glossary/select-glossary-file";
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";

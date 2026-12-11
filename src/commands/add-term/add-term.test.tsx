@@ -8,7 +8,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type * as RaycastUtils from "@raycast/utils";
-import type * as GlossaryRepositoryModule from "../../glossary/glossary-repository";
+import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import Command from "./add-term";
 import { TermForm } from "../../components/term-form";
 import { GlossaryError } from "../../glossary/glossary";
@@ -34,14 +34,12 @@ vi.mock("@raycast/utils", async (importOriginal) => ({
 vi.mock("../../glossary/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> => Promise.resolve(mocks.glossaryTarget),
 }));
-vi.mock("../../glossary/glossary-repository", async (importOriginal) => {
-  const actual = await importOriginal<typeof GlossaryRepositoryModule>();
+vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
+  const actual = await importOriginal<typeof GlossaryRepoModule>();
   return {
     ...actual,
-    glossaryRepository: (
-      location: GlossaryRepositoryModule.GlossaryLocation,
-    ): GlossaryRepositoryModule.GlossaryRepository => {
-      const glossary = actual.glossaryRepository(location);
+    glossaryRepo: (location: GlossaryRepoModule.GlossaryLocation): GlossaryRepoModule.GlossaryRepo => {
+      const glossary = actual.glossaryRepo(location);
       return {
         ...glossary,
         add: async (term) => mocks.saveGlossaryChange(location.path, { term, type: "add" }),
@@ -89,12 +87,10 @@ describe("standalone Add Term folder creation", () => {
   test("creates glossary.yaml in the selected folder only after a valid submission", async () => {
     const selectedFolder = dirname(await createTemporaryPath("placeholder"));
     const glossaryFile = join(selectedFolder, "glossary.yaml");
-    const actual = await vi.importActual<typeof GlossaryRepositoryModule>("../../glossary/glossary-repository");
+    const actual = await vi.importActual<typeof GlossaryRepoModule>("../../glossary-repo/glossary-repo");
     mocks.glossaryTarget = { createParent: false, path: glossaryFile };
     mocks.saveGlossaryChange.mockImplementation(async (path, change) =>
-      change.type === "add"
-        ? actual.glossaryRepository({ path }).add(change.term)
-        : Promise.reject(new Error(change.type)),
+      change.type === "add" ? actual.glossaryRepo({ path }).add(change.term) : Promise.reject(new Error(change.type)),
     );
 
     render(<Command />);

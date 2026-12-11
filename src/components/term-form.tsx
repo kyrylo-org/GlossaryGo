@@ -4,7 +4,7 @@ import { useRef, useState, type ReactElement } from "react";
 
 import { openSelectionWithFeedback } from "../utils/open-glossary-selection";
 import { runAction } from "../utils/run-action";
-import { glossaryRepository } from "../glossary/glossary-repository";
+import { glossaryRepo } from "../glossary-repo/glossary-repo";
 import type { Term } from "../glossary/glossary-types";
 import { OpenGlossaryFileAction } from "./open-glossary-file-action";
 import { RevealGlossaryFileAction } from "./reveal-glossary-file-action";
@@ -73,7 +73,7 @@ const submitTermForm = async (options: SubmitTermFormOptions): Promise<boolean> 
   const { props } = options;
   return runTermFormSubmission({
     ...(props.mode === "add" ? { mode: "add" as const } : { mode: "edit" as const, original: props.original }),
-    glossary: glossaryRepository({
+    glossary: glossaryRepo({
       createParent: props.mode === "add" && props.createParent === true,
       path: props.glossaryFile,
     }),

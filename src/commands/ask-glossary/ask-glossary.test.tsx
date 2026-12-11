@@ -8,7 +8,7 @@ import { AI, confirmAlert, environment } from "@raycast/api";
 
 import Command, { AskGlossaryCommand, type AskGlossaryCommandDependencies } from "./ask-glossary";
 import { GlossaryError } from "../../glossary/glossary-error";
-import type * as GlossaryRepositoryModule from "../../glossary/glossary-repository";
+import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 
 const defaultMocks = vi.hoisted(() => ({
@@ -17,14 +17,12 @@ const defaultMocks = vi.hoisted(() => ({
   target: vi.fn<() => { createParent: boolean; path: string }>(),
 }));
 vi.mock("../../glossary/get-glossary-target", () => ({ getGlossaryTarget: defaultMocks.target }));
-vi.mock("../../glossary/glossary-repository", async (importOriginal) => {
-  const actual = await importOriginal<typeof GlossaryRepositoryModule>();
+vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
+  const actual = await importOriginal<typeof GlossaryRepoModule>();
   return {
     ...actual,
-    glossaryRepository: (
-      location: GlossaryRepositoryModule.GlossaryLocation,
-    ): GlossaryRepositoryModule.GlossaryRepository => ({
-      ...actual.glossaryRepository(location),
+    glossaryRepo: (location: GlossaryRepoModule.GlossaryLocation): GlossaryRepoModule.GlossaryRepo => ({
+      ...actual.glossaryRepo(location),
       load: async () => defaultMocks.load(location.path),
     }),
   };

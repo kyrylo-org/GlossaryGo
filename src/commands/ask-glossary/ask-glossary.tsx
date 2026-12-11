@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { runAskGlossary, type AskGlossaryAi } from "./ask-glossary-logic";
 import { getGlossaryTarget } from "../../glossary/get-glossary-target";
-import { glossaryRepository } from "../../glossary/glossary-repository";
+import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
 import type { Term } from "../../glossary/glossary-types";
 
@@ -166,7 +166,7 @@ export default function Command(): ReactElement {
             primaryAction: { title: "Send to Raycast AI" },
             title: "Send to Raycast AI?",
           }),
-        loadTerms: async () => glossaryRepository(await getGlossaryTarget()).load(),
+        loadTerms: async () => glossaryRepo(await getGlossaryTarget()).load(),
       }}
     />
   );

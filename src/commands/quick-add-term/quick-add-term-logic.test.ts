@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { glossaryRepository, resolveGlossaryTarget } from "../../glossary/glossary-repository";
+import { glossaryRepo } from "../../glossary-repo/glossary-repo";
+import { resolveGlossaryTarget } from "../../glossary-repo/resolve-glossary-target";
 import {
   createTemporaryPath,
   loadGlossary,
@@ -25,7 +26,7 @@ describe("runQuickAddTerm validation", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "  First line\nSecond line  ", term: "  API  " },
-      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
+      glossary: glossaryRepo({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess,
     });
@@ -43,7 +44,7 @@ describe("runQuickAddTerm validation", () => {
 
     await runQuickAddTerm({
       arguments: { definition: " \n ", term: "  " },
-      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
+      glossary: glossaryRepo({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
     });
@@ -63,7 +64,7 @@ describe("runQuickAddTerm target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Application Programming Interface", term: "API" },
-      glossary: glossaryRepository(glossaryTarget),
+      glossary: glossaryRepo(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
     });
@@ -80,7 +81,7 @@ describe("runQuickAddTerm target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Architectural Decision Record", term: "ADR" },
-      glossary: glossaryRepository(glossaryTarget),
+      glossary: glossaryRepo(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
     });
@@ -100,7 +101,7 @@ describe("runQuickAddTerm folder target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Architectural Decision Record", term: "ADR" },
-      glossary: glossaryRepository(glossaryTarget),
+      glossary: glossaryRepo(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
     });
@@ -120,7 +121,7 @@ describe("runQuickAddTerm folder target selection", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Architectural Decision Record", term: "ADR" },
-      glossary: glossaryRepository(glossaryTarget),
+      glossary: glossaryRepo(glossaryTarget),
       onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
       onSuccess: vi.fn<() => Promise<void>>().mockResolvedValue(),
     });
@@ -140,7 +141,7 @@ describe("runQuickAddTerm success feedback", () => {
     await expect(
       runQuickAddTerm({
         arguments: { definition: "Application Programming Interface", term: "API" },
-        glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
+        glossary: glossaryRepo({ createParent: false, path: glossaryFile }),
         onFailure: vi.fn<(failure: QuickAddTermFailure) => Promise<void>>().mockResolvedValue(),
         onSuccess: vi.fn<() => Promise<void>>().mockRejectedValue(new Error("Toast unavailable")),
       }),
@@ -159,7 +160,7 @@ describe("runQuickAddTerm save failures", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Duplicate definition", term: "éclair" },
-      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
+      glossary: glossaryRepo({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess,
     });
@@ -176,7 +177,7 @@ describe("runQuickAddTerm save failures", () => {
 
     await runQuickAddTerm({
       arguments: { definition: "Application Programming Interface", term: "API" },
-      glossary: glossaryRepository({ createParent: false, path: glossaryFile }),
+      glossary: glossaryRepo({ createParent: false, path: glossaryFile }),
       onFailure,
       onSuccess,
     });

@@ -1,6 +1,6 @@
 import { captureSelectedTerm } from "../../glossary/entry-identity";
 import { GlossaryError } from "../../glossary/glossary";
-import type { GlossaryRepository } from "../../glossary/glossary-repository";
+import type { GlossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 
 type DeletionLock = { current: boolean };
@@ -8,7 +8,7 @@ type DeletionLock = { current: boolean };
 type DeleteTermOptions = Readonly<{
   confirmDelete: (original: Term) => Promise<boolean>;
   deleting: DeletionLock;
-  glossary: Pick<GlossaryRepository, "delete">;
+  glossary: Pick<GlossaryRepo, "delete">;
   onDeleteFailure: (message: string) => Promise<void>;
   onDeleteSuccess: () => Promise<void>;
   original: Term;

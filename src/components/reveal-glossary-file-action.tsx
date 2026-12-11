@@ -2,10 +2,10 @@ import { Action, Icon, showInFinder } from "@raycast/api";
 import type { ReactElement } from "react";
 
 import { runAction } from "../utils/run-action";
-import { glossaryRepository } from "../glossary/glossary-repository";
+import { glossaryRepo } from "../glossary-repo/glossary-repo";
 
 const revealGlossaryFile = async (glossaryFile: string): Promise<void> => {
-  await showInFinder(glossaryRepository({ path: glossaryFile }).revealPath());
+  await showInFinder(glossaryRepo({ path: glossaryFile }).revealPath());
 };
 
 export const RevealGlossaryFileAction = ({ glossaryFile }: Readonly<{ glossaryFile: string }>): ReactElement => {

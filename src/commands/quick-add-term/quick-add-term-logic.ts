@@ -1,5 +1,5 @@
 import { GlossaryError } from "../../glossary/glossary-error";
-import type { GlossaryRepository } from "../../glossary/glossary-repository";
+import type { GlossaryRepo } from "../../glossary-repo/glossary-repo";
 import { validateTermForm, type TermFormValues } from "../../components/term-form-logic";
 
 export type QuickAddTermArguments = TermFormValues;
@@ -11,7 +11,7 @@ export type QuickAddTermFailure = Readonly<{
 
 type QuickAddTermOptions = Readonly<{
   arguments: QuickAddTermArguments;
-  glossary: Pick<GlossaryRepository, "add">;
+  glossary: Pick<GlossaryRepo, "add">;
   onFailure: (failure: QuickAddTermFailure) => Promise<void>;
   onSuccess: () => Promise<void>;
 }>;

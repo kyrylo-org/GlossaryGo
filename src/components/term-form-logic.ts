@@ -1,5 +1,5 @@
 import { GlossaryError } from "../glossary/glossary";
-import type { GlossaryRepository } from "../glossary/glossary-repository";
+import type { GlossaryRepo } from "../glossary-repo/glossary-repo";
 import type { Term } from "../glossary/glossary-types";
 
 export type TermFormField = "definition" | "term";
@@ -33,7 +33,7 @@ type SubmissionCallbacks = Readonly<{
 }>;
 
 type SubmissionDependencies = Readonly<{
-  glossary: Pick<GlossaryRepository, "add" | "edit">;
+  glossary: Pick<GlossaryRepo, "add" | "edit">;
   submitting: SubmissionLock;
   values: TermFormValues;
 }>;

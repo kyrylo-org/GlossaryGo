@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { GlossaryChange } from "./apply-glossary-change";
-import { glossaryRepository } from "./glossary-repository";
+import { glossaryRepo } from "../glossary-repo/glossary-repo";
 import type { Term } from "./glossary-types";
 
 const temporaryDirectories: string[] = [];
@@ -25,14 +25,14 @@ export const removeTemporaryDirectories = async (): Promise<void> => {
 };
 
 export const loadGlossary = async (path: string, signal?: AbortSignal): Promise<readonly Term[]> =>
-  glossaryRepository({ path }).load(signal);
+  glossaryRepo({ path }).load(signal);
 
 export const saveGlossaryChange = async (
   path: string,
   change: GlossaryChange,
   options: Readonly<{ createParent?: boolean }> = {},
 ): Promise<void> => {
-  const glossary = glossaryRepository({ path, ...options });
+  const glossary = glossaryRepo({ path, ...options });
   switch (change.type) {
     case "add": {
       return glossary.add(change.term);
