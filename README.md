@@ -30,5 +30,5 @@ After external edits, use **Reload Glossary**.
 ## Privacy
 
 GlossaryGo searches locally. **Copy Term** and **Copy Definition** put the selected text on the
-system clipboard, where [Raycast Clipboard History](docs/evidence/kyr-143/verification.md) may save it.
+system clipboard, where [Raycast Clipboard History](https://manual.raycast.com/clipboard-history) may save it.
 Only a confirmed Ask Glossary request sends your question and the full glossary (max 32 KiB) to Raycast AI.
