@@ -42,6 +42,12 @@
       "mode": "view"
     },
     {
+      "name": "open-with",
+      "title": "Open With",
+      "description": "Open your glossary file in TextEdit or Visual Studio Code, or reveal it in Finder",
+      "mode": "view"
+    },
+    {
       "name": "reveal-glossary-file",
       "title": "Reveal Glossary File",
       "description": "Reveal your glossary file or its nearest existing folder in Finder",
