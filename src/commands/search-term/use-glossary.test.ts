@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { parseGlossarySource } from "../../glossary/glossary";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 import { glossaryReducer, type GlossaryReducerState } from "./glossary-reducer";
 
 const terms: readonly Term[] = [{ definition: "Application Programming Interface", term: "API" }];

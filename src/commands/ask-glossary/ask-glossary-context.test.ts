@@ -4,7 +4,7 @@ import {
   MAX_ASK_QUESTION_CHARACTERS,
   MAX_GLOSSARY_CONTEXT_BYTES,
 } from "./ask-glossary-context";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const makeTermAtSerializedByteLength = (byteLength: number, includeMultibyteOverflow = false): Term => {
   const term = "API";

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { areNormalizedTermsEquivalent, normalizeTermName } from "./term-matching";
-import type { Term } from "../utils/types";
+import type { Term } from "./glossary-types";
 
 type EntryIdentity = Readonly<{
   id: string;

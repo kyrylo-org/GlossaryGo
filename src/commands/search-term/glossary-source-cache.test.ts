@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { createGlossarySourceCache } from "./glossary-source-cache";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const apiTerms: readonly Term[] = [{ definition: "Application Programming Interface", term: "API" }];
 

@@ -1,7 +1,7 @@
 import { usePromise } from "@raycast/utils";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Dispatch } from "react";
 
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 import { GlossaryError } from "../../glossary/glossary";
 import type { GlossaryTarget } from "../../glossary/glossary-target";
 import { createGlossarySourceCache, type GlossarySourceCache } from "./glossary-source-cache";

@@ -5,7 +5,7 @@ import { runAskGlossary, type AskGlossaryAi } from "./ask-glossary-logic";
 import { getGlossaryTarget } from "../../glossary/get-glossary-target";
 import { loadGlossary } from "../../glossary/glossary";
 import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const disclosureMessage =
   "If processing proceeds, your question and every term and definition in the Glossary are sent to Raycast AI. Glossaries over the 32 KiB context limit are refused and not sent.";

@@ -1,7 +1,7 @@
 import { Action, ActionPanel, closeMainWindow, Detail, Icon } from "@raycast/api";
 import type { ReactElement } from "react";
 
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 
 type StandaloneAddTermConfirmationProps = Readonly<{

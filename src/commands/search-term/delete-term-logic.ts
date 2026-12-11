@@ -1,7 +1,7 @@
 import { captureSelectedTerm } from "../../glossary/entry-identity";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
 import { GlossaryError } from "../../glossary/glossary";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 type DeletionLock = { current: boolean };
 

@@ -4,7 +4,7 @@ import {
   normalizeTermName,
   normalizedTermStartsWith,
 } from "../../glossary/term-matching";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 import { resolveRecentTerms } from "./recent-terms";
 

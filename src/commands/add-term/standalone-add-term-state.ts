@@ -1,4 +1,4 @@
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 export type StandaloneAddTermState =
   | Readonly<{ focusTermOnMount: true; formKey: number; view: "form" }>

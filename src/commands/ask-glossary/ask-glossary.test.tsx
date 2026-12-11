@@ -9,7 +9,7 @@ import { AI, confirmAlert, environment } from "@raycast/api";
 import Command, { AskGlossaryCommand, type AskGlossaryCommandDependencies } from "./ask-glossary";
 import { GlossaryError } from "../../glossary/glossary-error";
 import type * as GlossaryModule from "../../glossary/glossary";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const defaultMocks = vi.hoisted(() => ({
   load: vi.fn<(path: string) => Promise<readonly Term[]>>(),

@@ -1,6 +1,6 @@
 import { getEntryIdentity } from "../../glossary/entry-identity";
 import { areTermsEquivalent } from "../../glossary/term-matching";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const RECENT_TERM_CAPACITY = 20;
 

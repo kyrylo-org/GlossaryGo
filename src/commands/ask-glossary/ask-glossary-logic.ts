@@ -1,6 +1,6 @@
 import { buildAskGlossaryPrompt, MAX_ASK_QUESTION_CHARACTERS } from "./ask-glossary-context";
 import { GlossaryError } from "../../glossary/glossary-error";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 export type AskGlossaryAi = (
   prompt: string,

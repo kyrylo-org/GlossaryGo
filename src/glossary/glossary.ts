@@ -3,7 +3,7 @@ import { GlossaryError } from "./glossary-error";
 import { readGlossarySource } from "./glossary-file";
 import { throwIfGlossaryLoadCancelled } from "./glossary-load-cancellation";
 import { parseValidatedGlossarySource } from "./validated-glossary-source";
-import type { Term } from "../utils/types";
+import type { Term } from "./glossary-types";
 
 export const parseGlossarySource = (source: string): readonly Term[] => {
   if (source.length === 0) {

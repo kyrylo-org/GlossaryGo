@@ -12,7 +12,7 @@ import { GlossaryError } from "../../glossary/glossary-error";
 import { loadGlossary } from "../../glossary/glossary";
 import { removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
 import { runAskGlossary, type AskGlossaryAi, type RunAskGlossaryOptions } from "./ask-glossary-logic";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 afterEach(async () => {
   vi.restoreAllMocks();

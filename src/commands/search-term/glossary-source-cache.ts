@@ -1,6 +1,6 @@
 import { loadGlossarySource, parseGlossarySource } from "../../glossary/glossary";
 import { throwIfGlossaryLoadCancelled } from "../../glossary/glossary-load-cancellation";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 type SourceCacheDependencies = Readonly<{
   parseSource: (source: string) => readonly Term[];

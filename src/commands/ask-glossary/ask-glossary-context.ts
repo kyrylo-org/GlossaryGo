@@ -1,4 +1,4 @@
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 export const MAX_ASK_QUESTION_CHARACTERS = 2_000;
 export const MAX_GLOSSARY_CONTEXT_BYTES = 32 * 1_024;

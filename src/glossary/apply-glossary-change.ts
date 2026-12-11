@@ -1,7 +1,7 @@
 import { isMap, isScalar, isSeq, type Node as YamlNode, type YAMLSeq } from "yaml";
 
 import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
-import type { Term } from "../utils/types";
+import type { Term } from "./glossary-types";
 import { GlossaryError } from "./glossary-error";
 import { resolveSelectedIndex } from "./entry-identity";
 import { compareTermNames } from "./term-name-order";

@@ -7,7 +7,7 @@ import { removeTemporaryDirectories } from "../../glossary/glossary-test-utils";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
 import type * as GlossaryModule from "../../glossary/glossary";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 import type * as RaycastUtils from "@raycast/utils";
 import type * as MarkdownRenderer from "../../utils/prepare-markdown-for-display";
 

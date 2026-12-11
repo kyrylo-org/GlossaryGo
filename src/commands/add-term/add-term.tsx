@@ -10,7 +10,7 @@ import {
 import { TermForm } from "../../components/term-form";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { GlossaryTarget } from "../../glossary/glossary-target";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const AddTermCommand = ({ glossaryTarget }: Readonly<{ glossaryTarget: GlossaryTarget }>): ReactElement => {
   const [state, setState] = useState(createStandaloneAddTermState);

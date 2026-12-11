@@ -13,7 +13,7 @@ import * as SearchModule from "./search";
 import Command from "./search-term";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const createDeferred = <Value,>(): Readonly<{
   promise: Promise<Value>;

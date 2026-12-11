@@ -31,7 +31,7 @@ import { copyWithFeedback } from "./copy-with-feedback";
 import { createDefinitionMarkdownCache } from "./definition-markdown-cache";
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { runAction } from "../../utils/run-action";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 
 const ReloadAction = ({ onReload }: Readonly<{ onReload: () => Promise<void> }>): ReactElement => {
   return (

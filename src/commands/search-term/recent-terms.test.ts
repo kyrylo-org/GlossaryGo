@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { parseGlossarySource } from "../../glossary/glossary";
-import type { Term } from "../../utils/types";
+import type { Term } from "../../glossary/glossary-types";
 import { rememberTerm, resolveRecentTerms } from "./recent-terms";
 
 const source = (entries: readonly Term[]): string => `terms: ${JSON.stringify(entries)}\n`;
