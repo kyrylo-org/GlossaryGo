@@ -1,7 +1,6 @@
-import type { GlossaryChange } from "../glossary/apply-glossary-change";
 import { GlossaryError } from "../glossary/glossary";
-import type { SaveGlossaryChangeOptions } from "../glossary/save-glossary-change";
-import type { Term } from "../utils/types";
+import type { GlossaryRepo } from "../glossary-repo/glossary-repo";
+import type { Term } from "../glossary/glossary-types";
 
 export type TermFormField = "definition" | "term";
 
@@ -34,9 +33,7 @@ type SubmissionCallbacks = Readonly<{
 }>;
 
 type SubmissionDependencies = Readonly<{
-  createParent?: boolean;
-  glossaryFile: string;
-  saveChange: (path: string, change: GlossaryChange, options?: SaveGlossaryChangeOptions) => Promise<void>;
+  glossary: Pick<GlossaryRepo, "add" | "edit">;
   submitting: SubmissionLock;
   values: TermFormValues;
 }>;
@@ -76,9 +73,8 @@ export const validateTermForm = (values: TermFormValues): TermFormValidation => 
   return { errors, term: { definition: values.definition, term: values.term.trim() } };
 };
 
-const createChange = (options: SubmitTermFormOptions, term: Term): GlossaryChange => {
-  return options.mode === "add" ? { term, type: "add" } : { original: options.original, term, type: "edit" };
-};
+const saveTerm = async (options: SubmitTermFormOptions, term: Term): Promise<void> =>
+  options.mode === "add" ? options.glossary.add(term) : options.glossary.edit(options.original, term);
 
 const handleSaveFailure = async (options: SubmitTermFormOptions, error: unknown): Promise<void> => {
   if (
@@ -98,19 +94,14 @@ export const runTermFormSubmission = async (options: SubmitTermFormOptions): Pro
   }
   const validation = validateTermForm(options.values);
   options.onErrors(validation.errors);
-  if (!("term" in validation)) {
+  if (!validation.term) {
     return false;
   }
 
   options.submitting.current = true;
   options.onSubmittingChange(true);
   try {
-    const change = createChange(options, validation.term);
-    if (options.mode === "add" && options.createParent === true) {
-      await options.saveChange(options.glossaryFile, change, { createParent: true });
-    } else {
-      await options.saveChange(options.glossaryFile, change);
-    }
+    await saveTerm(options, validation.term);
   } catch (error: unknown) {
     try {
       await handleSaveFailure(options, error);

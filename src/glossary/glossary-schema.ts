@@ -2,8 +2,7 @@ import { isMap, isNode, isScalar, isSeq, type LineCounter, type ParsedNode, type
 
 import { parseGlossaryEntry } from "./glossary-entry";
 import { createInvalidRootError } from "./glossary-error";
-import type { ParsedGlossaryDocument } from "./glossary-types";
-import type { Term } from "../utils/types";
+import type { ParsedGlossaryDocument, Term } from "./glossary-types";
 
 const getTermsSequence = (contents: ParsedNode | null, lineCounter: LineCounter): YAMLSeq<unknown> => {
   if (!isMap(contents)) {
@@ -36,9 +35,7 @@ const getTermsSequence = (contents: ParsedNode | null, lineCounter: LineCounter)
 
 export const parseGlossaryTerms = (document: ParsedGlossaryDocument, lineCounter: LineCounter): readonly Term[] => {
   const termsSequence = getTermsSequence(document.contents, lineCounter);
-  const terms: Term[] = [];
-  for (const [index, entry] of termsSequence.items.entries()) {
-    terms.push(parseGlossaryEntry(entry, index, lineCounter, termsSequence.range));
-  }
-  return Object.freeze(terms);
+  return Object.freeze(
+    termsSequence.items.map((entry, index) => parseGlossaryEntry(entry, index, lineCounter, termsSequence.range)),
+  );
 };

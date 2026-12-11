@@ -2,9 +2,10 @@ import { Action, ActionPanel, Form, Icon, showToast, Toast } from "@raycast/api"
 import { useForm } from "@raycast/utils";
 import { useRef, useState, type ReactElement } from "react";
 
-import { openGlossarySelection } from "../utils/open-glossary-selection";
-import { saveGlossaryChange } from "../glossary/save-glossary-change";
-import type { Term } from "../utils/types";
+import { openSelectionWithFeedback } from "../utils/open-glossary-selection";
+import { runAction } from "../utils/run-action";
+import { glossaryRepo } from "../glossary-repo/glossary-repo";
+import type { Term } from "../glossary/glossary-types";
 import { OpenGlossaryFileAction } from "./open-glossary-file-action";
 import { RevealGlossaryFileAction } from "./reveal-glossary-file-action";
 import {
@@ -31,14 +32,10 @@ export type TermFormProps = Readonly<{
     | Readonly<{ mode: "edit"; onReload: () => Promise<void>; original: Term }>
   );
 
-const openSelection = (): void => {
-  openGlossarySelection().catch(() => null);
-};
-
 const showSaveFailure = async (message: string): Promise<void> => {
   await showToast({
     message,
-    primaryAction: { onAction: openSelection, title: "Select Glossary File" },
+    primaryAction: { onAction: openSelectionWithFeedback, title: "Select Glossary File" },
     style: Toast.Style.Failure,
     title: "Could Not Save Term",
   });
@@ -56,9 +53,7 @@ const showEditConflict = async (message: string, onReload: () => Promise<void>):
   await showToast({
     message: `${message} Current results must be reloaded before editing again. Your entered values remain in this form.`,
     primaryAction: {
-      onAction: () => {
-        onReload().catch(() => null);
-      },
+      onAction: () => runAction(onReload, "Failed to Reload Glossary"),
       title: "Reload Glossary",
     },
     style: Toast.Style.Failure,
@@ -77,10 +72,11 @@ type SubmitTermFormOptions = Readonly<{
 const submitTermForm = async (options: SubmitTermFormOptions): Promise<boolean> => {
   const { props } = options;
   return runTermFormSubmission({
-    ...(props.mode === "add" && props.createParent === true ? { createParent: true } : {}),
-    ...(props.mode === "edit" ? { original: props.original } : {}),
-    glossaryFile: props.glossaryFile,
-    mode: props.mode,
+    ...(props.mode === "add" ? { mode: "add" as const } : { mode: "edit" as const, original: props.original }),
+    glossary: glossaryRepo({
+      createParent: props.mode === "add" && props.createParent === true,
+      path: props.glossaryFile,
+    }),
     onEditConflict: async (message: string): Promise<void> => {
       if (props.mode === "edit") {
         await showEditConflict(message, props.onReload);
@@ -94,7 +90,6 @@ const submitTermForm = async (options: SubmitTermFormOptions): Promise<boolean> 
     },
     onSaved: props.onSaved,
     onSubmittingChange: options.onSubmittingChange,
-    saveChange: saveGlossaryChange,
     submitting: options.submitting,
     values: options.values,
   });
@@ -121,7 +116,6 @@ const useTermForm = (props: TermFormProps): TermFormModel => {
       }),
     validation: {
       term: (value) => validateTermField("term", value ?? ""),
-      // Validation order follows the fields so submission focuses Term before Definition.
       // eslint-disable-next-line sort-keys
       definition: (value) => validateTermField("definition", value ?? ""),
     },

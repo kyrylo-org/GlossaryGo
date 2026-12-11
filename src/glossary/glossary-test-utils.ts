@@ -2,6 +2,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import type { GlossaryChange } from "./apply-glossary-change";
+import { glossaryRepo } from "../glossary-repo/glossary-repo";
+import type { Term } from "./glossary-types";
+
 const temporaryDirectories: string[] = [];
 
 export const createTemporaryPath = async (filename: string): Promise<string> => {
@@ -18,4 +22,26 @@ export const writeGlossary = async (contents: string | Uint8Array, filename = "g
 
 export const removeTemporaryDirectories = async (): Promise<void> => {
   await Promise.all(temporaryDirectories.splice(0).map((directory) => rm(directory, { force: true, recursive: true })));
+};
+
+export const loadGlossary = async (path: string, signal?: AbortSignal): Promise<readonly Term[]> =>
+  glossaryRepo({ path }).load(signal);
+
+export const saveGlossaryChange = async (
+  path: string,
+  change: GlossaryChange,
+  options: Readonly<{ createParent?: boolean }> = {},
+): Promise<void> => {
+  const glossary = glossaryRepo({ path, ...options });
+  switch (change.type) {
+    case "add": {
+      return glossary.add(change.term);
+    }
+    case "edit": {
+      return glossary.edit(change.original, change.term);
+    }
+    case "delete": {
+      return glossary.delete(change.original);
+    }
+  }
 };

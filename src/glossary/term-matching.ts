@@ -13,21 +13,11 @@ export const areTermsEquivalent = (left: string, right: string): boolean => {
 };
 
 export const normalizedTermStartsWith = (normalizedTerm: string, normalizedQuery: string): boolean => {
-  if (normalizedQuery.length === 0) {
-    return true;
-  }
-
-  for (let end = 0; end < normalizedTerm.length;) {
-    const codePoint = normalizedTerm.codePointAt(end);
-    end += typeof codePoint === "number" && codePoint > 0xffff ? 2 : 1;
-    if (searchCollator.compare(normalizedTerm.slice(0, end), normalizedQuery) === 0) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
-export const termStartsWith = (term: string, query: string): boolean => {
-  return normalizedTermStartsWith(normalizeTermName(term), normalizeTermName(query));
+  const characters = [...normalizedTerm];
+  return (
+    normalizedQuery.length === 0 ||
+    characters.some(
+      (_, index) => searchCollator.compare(characters.slice(0, index + 1).join(""), normalizedQuery) === 0,
+    )
+  );
 };
