@@ -8,12 +8,16 @@ type GlossaryPreferences = Readonly<{
   glossaryFile?: string;
 }>;
 
-export const getGlossaryTarget = async (): Promise<GlossaryTarget> => {
+export type EffectiveGlossaryTarget = GlossaryTarget & Readonly<{ source: "selected" | "preference" | "default" }>;
+
+export const getGlossaryTarget = async (): Promise<EffectiveGlossaryTarget> => {
   const selectedPath = await getSelectedGlossaryFile();
   if (selectedPath) {
-    return { createParent: false, path: selectedPath };
+    return { createParent: false, path: selectedPath, source: "selected" };
   }
   const { glossaryFile } = getPreferenceValues<GlossaryPreferences>();
-  const glossaryLocation = glossaryFile;
-  return resolveGlossaryTarget(environment.supportPath, glossaryLocation);
+  return {
+    ...resolveGlossaryTarget(environment.supportPath, glossaryFile),
+    source: glossaryFile ? "preference" : "default",
+  };
 };

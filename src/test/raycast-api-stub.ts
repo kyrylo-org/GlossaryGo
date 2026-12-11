@@ -220,7 +220,9 @@ export const Clipboard = { copy: raycastApiMocks.copy };
 export const Alert = { ActionStyle: { Cancel: "cancel", Destructive: "destructive" } };
 export const confirmAlert = vi.fn<(options: unknown) => Promise<boolean>>().mockResolvedValue(false);
 export const environment = {
+  assetsPath: "assets",
   canAccess: vi.fn<(_value: unknown) => boolean>().mockReturnValue(true),
+  extensionName: "glossarygo",
   supportPath: "/tmp/glossarygo-support",
 };
 export const AI = { ask: vi.fn<(_prompt: string, _options: unknown) => Promise<string>>() };

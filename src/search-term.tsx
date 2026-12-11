@@ -7,10 +7,12 @@ import {
   Icon,
   Keyboard,
   List,
+  open,
   showToast,
   Toast,
   useNavigation,
 } from "@raycast/api";
+import { createDeeplink } from "@raycast/utils";
 import { memo, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { runDeleteTerm } from "./components/delete-term-logic";
@@ -21,7 +23,7 @@ import { TermForm } from "./components/term-form";
 import { getEntryIdentity } from "./glossary/entry-identity";
 import { areTermsEquivalent } from "./glossary/term-matching";
 import { GlossaryTargetView } from "./components/glossary-target-view";
-import type { GlossaryTarget } from "./glossary/glossary-target";
+import type { EffectiveGlossaryTarget } from "./glossary/get-glossary-target";
 import { saveGlossaryChange } from "./glossary/save-glossary-change";
 import type { SearchResult } from "./hooks/search";
 import { useGlossary, type CommandState } from "./hooks/use-glossary";
@@ -187,6 +189,7 @@ type SearchActionsProps = AddTermActionProps &
     formatDefinition: (definition: string) => string;
     isRecent: boolean;
     onTermUsed: (term: Term) => void;
+    onDeleteReload: () => Promise<void>;
     onEditConflictReload: () => Promise<void>;
     onReload: () => Promise<void>;
   }>;
@@ -293,7 +296,7 @@ const TermActions = ({ term, ...props }: TermActionsProps): ReactElement => {
           onSaved={props.onSaved}
           original={term}
         />
-        <DeleteTermAction glossaryFile={props.glossaryFile} onReload={props.onReload} term={term} />
+        <DeleteTermAction glossaryFile={props.glossaryFile} onReload={props.onDeleteReload} term={term} />
         <ReloadAction onReload={props.onReload} />
         <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
         <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
@@ -460,7 +463,10 @@ const useResultSelection = (
 const useOpenWithAvailable = (glossaryFile: string, status: CommandState["status"]): boolean =>
   useMemo(() => status !== "missing" && isExistingGlossaryFile(glossaryFile), [glossaryFile, status]);
 
-const SearchTermCommand = ({ target }: Readonly<{ target: GlossaryTarget }>): ReactElement => {
+// Raycast snapshots preferences for the lifetime of a command. Only a new launch sees edits.
+const reopenSearch = (): Promise<void> => open(createDeeplink({ command: "search-term" }));
+
+const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarget }>): ReactElement => {
   const { createParent, glossaryFile, isRecent, query, recordTerm, reload, result, setQuery, state } =
     useGlossary(target);
   const { pop } = useNavigation();
@@ -500,7 +506,8 @@ const SearchTermCommand = ({ target }: Readonly<{ target: GlossaryTarget }>): Re
         isRecent={isRecent}
         onTermUsed={recordTerm}
         onEditConflictReload={onEditConflictReload}
-        onReload={reload}
+        onDeleteReload={reload}
+        onReload={target.source === "preference" ? reopenSearch : reload}
         onSaved={onSaved}
         result={result}
         state={state}
