@@ -57,18 +57,8 @@ export const rejectUnsupportedYaml = (
   document: ParsedGlossaryDocument,
   lineCounter: LineCounter,
 ): void => {
-  const directiveOffset = /^%/m.exec(source)?.index;
-  const warning = document.warnings[0];
-  if (typeof directiveOffset === "number" || warning) {
-    const line = lineCounter.linePos(directiveOffset ?? warning?.pos[0] ?? 0).line;
-    throw new GlossaryError(
-      "unsupported-yaml",
-      `The glossary uses an unsupported YAML construct near line ${line}. ${YAML_VERSION_HINT}`,
-      line,
-    );
-  }
-
-  const unsupportedOffset = findUnsupportedYamlOffset(document);
+  const unsupportedOffset =
+    /^%/m.exec(source)?.index ?? document.warnings[0]?.pos[0] ?? findUnsupportedYamlOffset(document);
   if (unsupportedOffset !== null) {
     const line = lineCounter.linePos(unsupportedOffset).line;
     throw new GlossaryError(
