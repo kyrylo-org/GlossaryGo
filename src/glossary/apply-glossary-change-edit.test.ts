@@ -1,11 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { applyGlossaryChange } from "./apply-glossary-change";
-import { parseGlossarySource, type GlossaryError } from "./glossary";
-
-const expectGlossaryError = (action: () => unknown, code: GlossaryError["code"]): void => {
-  expect(action).toThrowError(expect.objectContaining({ code }));
-};
+import { parseGlossarySource } from "./glossary";
 
 // eslint-disable-next-line max-lines-per-function -- Groups related mutation fixtures.
 describe("applyGlossaryChange edit", () => {
@@ -134,41 +130,33 @@ describe("applyGlossaryChange edit", () => {
     ]);
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test.each([
     ["a changed definition", { definition: "Changed elsewhere", term: "API" }],
     ["a changed exact name", { definition: "Interface", term: "api" }],
   ])("rejects an edit from a stale snapshot with %s", (_label, original) => {
     const source = "terms:\n  - term: API\n    definition: Interface\n";
-    expectGlossaryError(
-      () => applyGlossaryChange(source, { original, term: { definition: "Updated", term: "API" }, type: "edit" }),
-      "stale-term",
-    );
+    expect(() =>
+      applyGlossaryChange(source, { original, term: { definition: "Updated", term: "API" }, type: "edit" }),
+    ).toThrowError(expect.objectContaining({ code: "stale-term" }));
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test("rejects an edit when the selected entry was already removed", () => {
-    expectGlossaryError(
-      () =>
-        applyGlossaryChange("terms: []\n", {
-          original: { definition: "Interface", term: "API" },
-          term: { definition: "Updated", term: "API" },
-          type: "edit",
-        }),
-      "stale-term",
-    );
+    expect(() =>
+      applyGlossaryChange("terms: []\n", {
+        original: { definition: "Interface", term: "API" },
+        term: { definition: "Updated", term: "API" },
+        type: "edit",
+      }),
+    ).toThrowError(expect.objectContaining({ code: "stale-term" }));
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test("validates a stale selection before recognizing an unchanged submitted edit", () => {
-    expectGlossaryError(
-      () =>
-        applyGlossaryChange("terms:\n  - term: API\n    definition: Current\n", {
-          original: { definition: "Stale", term: "API" },
-          term: { definition: "Stale", term: "API" },
-          type: "edit",
-        }),
-      "stale-term",
-    );
+    expect(() =>
+      applyGlossaryChange("terms:\n  - term: API\n    definition: Current\n", {
+        original: { definition: "Stale", term: "API" },
+        term: { definition: "Stale", term: "API" },
+        type: "edit",
+      }),
+    ).toThrowError(expect.objectContaining({ code: "stale-term" }));
   });
 });

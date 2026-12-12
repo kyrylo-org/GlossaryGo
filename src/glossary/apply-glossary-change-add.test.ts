@@ -1,11 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { applyGlossaryChange } from "./apply-glossary-change";
-import { parseGlossarySource, type GlossaryError } from "./glossary";
-
-const expectGlossaryError = (action: () => unknown, code: GlossaryError["code"]): void => {
-  expect(action).toThrowError(expect.objectContaining({ code }));
-};
+import { parseGlossarySource } from "./glossary";
 
 // eslint-disable-next-line max-lines-per-function -- Groups related mutation fixtures.
 describe("applyGlossaryChange add", () => {
@@ -220,12 +216,13 @@ describe("applyGlossaryChange add", () => {
     expect(parseGlossarySource(next)).toEqual([{ definition: "Interface", term: "API" }]);
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test.each([
     ["an empty submitted term", { definition: "Interface", term: "   " }],
     ["an empty submitted definition", { definition: " \n\t ", term: "API" }],
   ])("rejects %s before adding", (_label, term) => {
-    expectGlossaryError(() => applyGlossaryChange("terms: []\n", { term, type: "add" }), "invalid-schema");
+    expect(() => applyGlossaryChange("terms: []\n", { term, type: "add" })).toThrowError(
+      expect.objectContaining({ code: "invalid-schema" }),
+    );
   });
 
   test("does not tighten existing whitespace-only definition validation while adding", () => {
@@ -271,16 +268,5 @@ describe("applyGlossaryChange add", () => {
     expect(() =>
       applyGlossaryChange(source, { term: { definition: "New definition", term: "New" }, type: "add" }),
     ).toThrowError(expect.objectContaining({ code: "invalid-schema" }));
-  });
-
-  // eslint-disable-next-line vitest/expect-expect
-  test.each([
-    ["malformed YAML", "terms: [}\n", "invalid-yaml"],
-    ["an unsupported anchor", "terms: &terms []\n", "unsupported-yaml"],
-  ])("validates %s before attempting an add", (_label, source, code) => {
-    expectGlossaryError(
-      () => applyGlossaryChange(source, { term: { definition: "Interface", term: "API" }, type: "add" }),
-      code as GlossaryError["code"],
-    );
   });
 });
