@@ -155,7 +155,6 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
   return (
     <List
       filtering={false}
-      isLoading={state.status === "loading"}
       isShowingDetail={state.status === "ready" && result.terms.length > 0}
       onSearchTextChange={setQuery}
       onSelectionChange={onSelectionChange}
