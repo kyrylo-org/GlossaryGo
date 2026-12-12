@@ -6,6 +6,7 @@ import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-
 import { TermForm } from "../../components/term-form";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
+import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { runAction } from "../../utils/run-action";
 import { copyWithFeedback } from "./copy-with-feedback";
 import { runDeleteTerm } from "./delete-term-logic";
@@ -119,21 +120,19 @@ const CopyTermActions = ({ onTermUsed, term }: CopyTermActionsProps): ReactEleme
 };
 
 const FullDefinition = ({
-  formatDefinition,
   glossaryFile,
   openWithAvailable,
   onTermUsed,
   term,
 }: CopyTermActionsProps &
   Readonly<{
-    formatDefinition: (definition: string) => string;
     glossaryFile: string;
     openWithAvailable: boolean;
   }>): ReactElement => {
   return (
     <Detail
       navigationTitle={term.term}
-      markdown={formatDefinition(term.definition)}
+      markdown={renderPlainTextAsMarkdown(term.definition)}
       actions={
         <ActionPanel>
           <CopyTermActions onTermUsed={onTermUsed} term={term} />
@@ -155,7 +154,6 @@ export const TermActions = ({ term, ...props }: TermActionsProps): ReactElement 
         icon={Icon.Document}
         target={
           <FullDefinition
-            formatDefinition={props.formatDefinition}
             glossaryFile={props.glossaryFile}
             openWithAvailable={props.openWithAvailable}
             onTermUsed={props.onTermUsed}

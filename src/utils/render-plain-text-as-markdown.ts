@@ -1,6 +1,6 @@
 export const renderPlainTextAsMarkdown = (value: string): string => {
   return value
-    .split(/\r?\n/)
+    .split(/\r\n?|\n/)
     .map((line) => {
       if (line.length === 0) {
         return "&#160;";

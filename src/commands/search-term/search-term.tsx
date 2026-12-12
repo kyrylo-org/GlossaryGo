@@ -6,7 +6,7 @@ import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { EffectiveGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
-import { createDefinitionMarkdownCache } from "./definition-markdown-cache";
+import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { getEquivalentCounts, getResultId, getResultSubtitle } from "./result-items";
 import type { SearchResult } from "./search";
 import { EmptyGlossaryActions, NoMatchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
@@ -21,12 +21,13 @@ type ResultItemProps = SearchActionsProps &
   }>;
 
 const ResultItem = memo(({ id, subtitle, term, ...props }: ResultItemProps): ReactElement => {
+  const definition = useMemo(() => renderPlainTextAsMarkdown(term.definition), [term.definition]);
   return (
     <List.Item
       id={id}
       title={term.term}
       subtitle={subtitle}
-      detail={<List.Item.Detail markdown={props.formatDefinition(term.definition)} />}
+      detail={<List.Item.Detail markdown={definition} />}
       actions={<TermActions term={term} {...props} />}
     />
   );
@@ -136,7 +137,6 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
   const { createParent, glossaryFile, isRecent, query, recordTerm, reload, result, setQuery, state } =
     useGlossary(target);
   const { pop } = useNavigation();
-  const [definitionMarkdownCache] = useState(createDefinitionMarkdownCache);
   const { onSelectionChange, selectedItemId } = useResultSelection(state.status, result.terms);
   const openWithAvailable = useOpenWithAvailable(glossaryFile, state.status);
   const onSaved = useCallback(
@@ -164,7 +164,6 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
     >
       <CommandContent
         createParent={createParent}
-        formatDefinition={definitionMarkdownCache.getMarkdown}
         glossaryFile={glossaryFile}
         openWithAvailable={openWithAvailable}
         initialTerm={query}
