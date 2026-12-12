@@ -28,11 +28,6 @@ describe("applyGlossaryChange add", () => {
       [{ definition: "Interface", term: "API" }],
     ],
     [
-      "a flow sequence",
-      'terms: [{ definition: "Interface", term: "API" }]\n',
-      [{ definition: "Interface", term: "API" }],
-    ],
-    [
       "quoted punctuation resembling YAML",
       'terms:\n  - term: "A: # []"\n    definition: "value: # []"\n',
       [{ definition: "value: # []", term: "A: # []" }],
@@ -151,54 +146,6 @@ describe("applyGlossaryChange add", () => {
       type: "edit",
     });
     expect(repeated).toBe(expected.replace("definition: Fourth", "definition: Updated fourth"));
-  });
-
-  test("preserves a standalone comment after a whitespace-bearing inline owner during addition sorting", () => {
-    const source =
-      "terms: [\n  { term: Zulu, definition: Last }, # \n\n  # Alpha entry\n\n  { term: 'Alpha', definition: \"First\" }\n]\n";
-    const next = applyGlossaryChange(source, {
-      term: { definition: "Middle", term: "Beta" },
-      type: "add",
-    });
-    const expected =
-      "terms:\n  [\n    # Alpha entry\n\n    { term: 'Alpha', definition: \"First\" },\n\n    { definition: Middle, term: Beta },\n\n    { term: Zulu, definition: Last } #\n  ]\n";
-
-    expect(next).toBe(expected);
-    expect(parseGlossarySource(next)).toEqual([
-      { definition: "First", term: "Alpha" },
-      { definition: "Middle", term: "Beta" },
-      { definition: "Last", term: "Zulu" },
-    ]);
-  });
-
-  test("preserves distinct item and terminal comments when addition moves the owner from the end", () => {
-    const source = "terms: [\n  { term: Alpha, definition: First } # item text\n  , #\t\n\n  # tail text\n]\n";
-    const next = applyGlossaryChange(source, {
-      term: { definition: "Last", term: "Zulu" },
-      type: "add",
-    });
-    const expected =
-      "terms:\n  [\n    { term: Alpha, definition: First } # item text\n    , #\t\n\n    { definition: Last, term: Zulu }\n  ]\n\n  # tail text\n";
-
-    expect(next).toBe(expected);
-    expect(parseGlossarySource(next)).toEqual([
-      { definition: "First", term: "Alpha" },
-      { definition: "Last", term: "Zulu" },
-    ]);
-    expect(
-      applyGlossaryChange(next, {
-        original: { definition: "Last", term: "Zulu" },
-        term: { definition: "Updated last", term: "Zulu" },
-        type: "edit",
-      }),
-    ).toBe(expected.replace("definition: Last", "definition: Updated last"));
-    expect(
-      applyGlossaryChange(next, {
-        original: { definition: "Last", term: "Zulu" },
-        term: { definition: "Last", term: "Zulu" },
-        type: "edit",
-      }),
-    ).toBe(next);
   });
 
   test("does not accumulate entry gaps across successive mutations", () => {

@@ -1,7 +1,7 @@
 import { isMap, isNode, isScalar, isSeq, type LineCounter, type ParsedNode, type YAMLSeq } from "yaml";
 
 import { parseGlossaryEntry } from "./glossary-entry";
-import { createInvalidRootError } from "./glossary-error";
+import { createInvalidRootError, createLocatedError } from "./glossary-error";
 import type { ParsedGlossaryDocument, Term } from "./glossary-types";
 
 const getTermsSequence = (contents: ParsedNode | null, lineCounter: LineCounter): YAMLSeq<unknown> => {
@@ -28,6 +28,15 @@ const getTermsSequence = (contents: ParsedNode | null, lineCounter: LineCounter)
 
   if (!isSeq(termsPair.value)) {
     throw createInvalidRootError(lineCounter, isNode(termsPair.value) ? termsPair.value.range : termsPair.key.range);
+  }
+
+  if (termsPair.value.flow === true && termsPair.value.items.length > 0) {
+    throw createLocatedError(
+      "unsupported-yaml",
+      "The glossary terms must be a block list with one `- term:` entry per item, not [ ... ]",
+      lineCounter,
+      termsPair.value.range,
+    );
   }
 
   return termsPair.value;

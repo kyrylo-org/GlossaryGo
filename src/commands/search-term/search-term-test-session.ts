@@ -2,6 +2,7 @@
 
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, vi } from "vitest";
+import { stringify } from "yaml";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
 import { removeTemporaryDirectories } from "../../glossary/glossary-test-utils";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
@@ -33,7 +34,7 @@ vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
       add: async (term) => mocks.save(path, { term, type: "add" }),
       delete: async (original) => mocks.save(path, { original, type: "delete" }),
       edit: async (original, term) => mocks.save(path, { original, term, type: "edit" }),
-      loadSource: async (signal) => `terms: ${JSON.stringify(await mocks.load(path, signal))}\n`,
+      loadSource: async (signal) => stringify({ terms: await mocks.load(path, signal) }),
     }),
   };
 });

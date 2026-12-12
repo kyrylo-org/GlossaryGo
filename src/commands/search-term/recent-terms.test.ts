@@ -1,10 +1,11 @@
 import { describe, expect, test } from "vitest";
+import { stringify } from "yaml";
 
 import { parseGlossarySource } from "../../glossary/glossary";
 import type { Term } from "../../glossary/glossary-types";
 import { rememberTerm, resolveRecentTerms } from "./recent-terms";
 
-const source = (entries: readonly Term[]): string => `terms: ${JSON.stringify(entries)}\n`;
+const source = (entries: readonly Term[]): string => stringify({ terms: entries });
 const twins = [
   { definition: "Same", term: "API" },
   { definition: "Same", term: "API" },
