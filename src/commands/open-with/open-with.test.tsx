@@ -67,8 +67,8 @@ test.each([
 ])("opens and reveals the exact malformed $source file without editing it", async ({ filename, source }) => {
   const path = await writeGlossary("terms: []\n", filename);
   if (source === "active") {
-    await selectGlossaryFile(path);
     vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: await writeGlossary("terms: []\n") });
+    await selectGlossaryFile(path);
   } else if (source === "support") {
     environment.supportPath = dirname(path);
   } else {

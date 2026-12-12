@@ -22,4 +22,14 @@ describe("effective Glossary File selection", () => {
     await selectGlossaryFile(path);
     expect(await getGlossaryTarget()).toEqual({ createParent: false, path, source: "selected" });
   });
+
+  test("uses the configured glossary again once the preference changes after a selection", async () => {
+    await selectGlossaryFile(await writeGlossary("terms: []\n", "vocabulary.yml"));
+    vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: "/changed/glossary.yaml" });
+    expect(await getGlossaryTarget()).toEqual({
+      createParent: false,
+      path: "/changed/glossary.yaml",
+      source: "preference",
+    });
+  });
 });

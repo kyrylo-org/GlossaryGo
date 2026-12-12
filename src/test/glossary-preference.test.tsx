@@ -81,8 +81,8 @@ test.each(["activated", "default"])("reloads the %s file in place", async (sourc
   const path = await writeGlossary("terms: []\n");
   vi.mocked(getPreferenceValues).mockReturnValue({});
   if (source === "activated") {
-    await selectGlossaryFile(path);
     vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: "legacy.yaml" });
+    await selectGlossaryFile(path);
   } else {
     environment.supportPath = dirname(path);
   }

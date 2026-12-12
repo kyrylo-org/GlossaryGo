@@ -78,7 +78,7 @@
     {
       "name": "glossaryFile",
       "title": "Glossary File",
-      "description": "Select a .yaml or .yml glossary file. Used until you activate a file with Select Glossary File.",
+      "description": "Select a .yaml or .yml glossary file.",
       "type": "file",
       "required": false
     }
