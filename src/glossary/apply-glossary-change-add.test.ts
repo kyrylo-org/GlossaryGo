@@ -85,7 +85,7 @@ describe("applyGlossaryChange add", () => {
     ]);
   });
 
-  test("preserves a larger entry gap when addition sorting moves it to the first entry", () => {
+  test("collapses a larger entry gap to one blank line when addition sorting reorders entries", () => {
     const source = "terms:\n  - term: Zulu\n    definition: Last\n\n\n  - term: Alpha\n    definition: First\n";
     const next = applyGlossaryChange(source, {
       term: { definition: "Middle", term: "Beta" },
@@ -93,11 +93,11 @@ describe("applyGlossaryChange add", () => {
     });
 
     expect(next).toBe(
-      "terms:\n  - term: Alpha\n    definition: First\n\n\n  - definition: Middle\n    term: Beta\n\n  - term: Zulu\n    definition: Last\n",
+      "terms:\n  - term: Alpha\n    definition: First\n\n  - definition: Middle\n    term: Beta\n\n  - term: Zulu\n    definition: Last\n",
     );
   });
 
-  test("preserves external and multi-paragraph comment gaps when addition sorting moves an entry first", () => {
+  test("keeps multi-paragraph comments but collapses entry gaps when addition sorting moves an entry first", () => {
     const source =
       "terms:\n  - term: Zulu\n    definition: Last\n\n\n  # alpha part one\n\n\n  # alpha part two\n\n\n  - term: 'Alpha'\n    definition: \"First\"\n";
     const next = applyGlossaryChange(source, {
@@ -105,7 +105,7 @@ describe("applyGlossaryChange add", () => {
       type: "add",
     });
     const expected =
-      "terms:\n  # alpha part one\n\n\n  # alpha part two\n\n\n  - term: 'Alpha'\n    definition: \"First\"\n\n\n  - definition: Middle\n    term: Beta\n\n  - term: Zulu\n    definition: Last\n";
+      "terms:\n  # alpha part one\n\n\n  # alpha part two\n\n\n  - term: 'Alpha'\n    definition: \"First\"\n\n  - definition: Middle\n    term: Beta\n\n  - term: Zulu\n    definition: Last\n";
 
     expect(next).toBe(expected);
     expect(parseGlossarySource(next)).toEqual([
@@ -122,7 +122,7 @@ describe("applyGlossaryChange add", () => {
     expect(repeated).toBe(expected.replace("definition: Middle", "definition: Updated middle"));
   });
 
-  test("transfers a promoted entry's external gap across the next entry's attached comment", () => {
+  test("keeps one blank line before the next entry's attached comment after addition sorting", () => {
     const source =
       "terms:\n  - term: Zulu\n    definition: Last\n\n\n  - term: 'Alpha'\n    definition: \"First\"\n\n  # Beta entry\n\n\n  - term: 'Beta'\n    definition: \"Second\"\n";
     const next = applyGlossaryChange(source, {
@@ -130,7 +130,7 @@ describe("applyGlossaryChange add", () => {
       type: "add",
     });
     const expected =
-      "terms:\n  - term: 'Alpha'\n    definition: \"First\"\n\n\n  # Beta entry\n\n\n  - term: 'Beta'\n    definition: \"Second\"\n\n  - definition: Fourth\n    term: Delta\n\n  - term: Zulu\n    definition: Last\n";
+      "terms:\n  - term: 'Alpha'\n    definition: \"First\"\n\n  # Beta entry\n\n\n  - term: 'Beta'\n    definition: \"Second\"\n\n  - definition: Fourth\n    term: Delta\n\n  - term: Zulu\n    definition: Last\n";
 
     expect(next).toBe(expected);
     expect(parseGlossarySource(next)).toEqual([

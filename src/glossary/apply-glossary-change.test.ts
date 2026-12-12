@@ -51,7 +51,7 @@ describe("applyGlossaryChange serialized size", () => {
   });
 });
 
-test("preserves every larger gap in a many-entry glossary", () => {
+test("collapses every larger gap in a many-entry glossary", () => {
   const source = `terms:\n${Array.from(
     { length: 400 },
     (_, index) => `  - term: Term ${String(index).padStart(3, "0")}\n    definition: Definition ${index}\n\n\n`,
@@ -62,7 +62,8 @@ test("preserves every larger gap in a many-entry glossary", () => {
     type: "edit",
   });
 
-  expect(next.match(/\n\n\n {2}- term:/g)).toHaveLength(399);
+  expect(next.match(/\n\n {2}- term:/g)).toHaveLength(399);
+  expect(next).not.toContain("\n\n\n");
   expect(parseGlossarySource(next)).toHaveLength(400);
 });
 
