@@ -71,12 +71,3 @@ export const createUnsupportedWriteTargetError = (): GlossaryError => {
     "The selected glossary cannot be safely replaced. Choose a regular file with one link.",
   );
 };
-
-export const createInvalidRootError = (lineCounter: LineCounter, range: SourceRange): GlossaryError => {
-  return createLocatedError(
-    "invalid-schema",
-    "The glossary root must contain exactly one terms sequence",
-    lineCounter,
-    range,
-  );
-};

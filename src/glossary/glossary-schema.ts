@@ -1,50 +1,87 @@
-import { isMap, isNode, isScalar, isSeq, type LineCounter, type ParsedNode, type YAMLSeq } from "yaml";
+import { isMap, isNode, isScalar, isSeq, type LineCounter } from "yaml";
 
-import { parseGlossaryEntry } from "./glossary-entry";
-import { createInvalidRootError, createLocatedError } from "./glossary-error";
+import { createLocatedError, type GlossaryError, type GlossaryErrorCode } from "./glossary-error";
 import type { ParsedGlossaryDocument, Term } from "./glossary-types";
 
-const getTermsSequence = (contents: ParsedNode | null, lineCounter: LineCounter): YAMLSeq<unknown> => {
-  if (!isMap(contents)) {
-    throw createInvalidRootError(lineCounter, contents?.range);
-  }
+type Path = ReadonlyArray<string | number>;
+type Fail = (code: GlossaryErrorCode, message: string, path: Path, key?: string) => GlossaryError;
 
-  const invalidRootPair = contents.items.find((pair) => !isScalar(pair.key) || pair.key.value !== "terms");
-  if (invalidRootPair) {
-    throw createInvalidRootError(
-      lineCounter,
-      isScalar(invalidRootPair.key) ? invalidRootPair.key.range : contents.range,
-    );
-  }
+const ROOT_MESSAGE = "The glossary root must contain exactly one terms sequence";
 
-  if (contents.items.length !== 1) {
-    throw createInvalidRootError(lineCounter, contents.range);
-  }
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
-  const termsPair = contents.items[0];
-  if (!isScalar(termsPair.key) || termsPair.key.value !== "terms") {
-    throw createInvalidRootError(lineCounter, isScalar(termsPair.key) ? termsPair.key.range : contents.range);
-  }
+const isNonEmptyString = (value: unknown): value is string => typeof value === "string" && value.length > 0;
 
-  if (!isSeq(termsPair.value)) {
-    throw createInvalidRootError(lineCounter, isNode(termsPair.value) ? termsPair.value.range : termsPair.key.range);
-  }
+// Validation runs on plain JS; the YAML nodes are only used to point the error at a line.
+const createFail =
+  (document: ParsedGlossaryDocument, lineCounter: LineCounter): Fail =>
+  (code, message, path, key) => {
+    const node = document.getIn(path, true);
+    const keyNode =
+      typeof key === "string" && isMap(node)
+        ? node.items.find((pair) => isScalar(pair.key) && pair.key.value === key)?.key
+        : null;
+    const target = keyNode ?? node;
+    return createLocatedError(code, message, lineCounter, isNode(target) ? target.range : null);
+  };
 
-  if (termsPair.value.flow === true && termsPair.value.items.length > 0) {
-    throw createLocatedError(
-      "unsupported-yaml",
-      "The glossary terms must be a block list with one `- term:` entry per item, not [ ... ]",
-      lineCounter,
-      termsPair.value.range,
-    );
+const getExactFields = (
+  value: unknown,
+  fields: readonly string[],
+  path: Path,
+  message: string,
+  fail: Fail,
+): Record<string, unknown> => {
+  if (!isRecord(value)) {
+    throw fail("invalid-schema", message, path);
   }
+  const unknownKey = Object.keys(value).find((key) => !fields.includes(key));
+  if (typeof unknownKey === "string") {
+    throw fail("invalid-schema", message, path, unknownKey);
+  }
+  if (!fields.every((field) => Object.hasOwn(value, field))) {
+    throw fail("invalid-schema", message, path);
+  }
+  return value;
+};
 
-  return termsPair.value;
+const parseEntry = (value: unknown, index: number, fail: Fail): Term => {
+  const path = ["terms", index];
+  const entryName = `Entry ${index + 1}`;
+  const { definition, term } = getExactFields(
+    value,
+    ["term", "definition"],
+    path,
+    `${entryName} must contain exactly the term and definition fields`,
+    fail,
+  );
+  if (!isNonEmptyString(term) || term.trim() !== term) {
+    throw fail("invalid-schema", `${entryName} term must be a non-empty string without surrounding whitespace`, [
+      ...path,
+      "term",
+    ]);
+  }
+  if (!isNonEmptyString(definition)) {
+    throw fail("invalid-schema", `${entryName} definition must be a non-empty string`, [...path, "definition"]);
+  }
+  return Object.freeze({ definition, term });
 };
 
 export const parseGlossaryTerms = (document: ParsedGlossaryDocument, lineCounter: LineCounter): readonly Term[] => {
-  const termsSequence = getTermsSequence(document.contents, lineCounter);
-  return Object.freeze(
-    termsSequence.items.map((entry, index) => parseGlossaryEntry(entry, index, lineCounter, termsSequence.range)),
-  );
+  const fail = createFail(document, lineCounter);
+  const root: unknown = document.toJS();
+  const { terms } = getExactFields(root, ["terms"], [], ROOT_MESSAGE, fail);
+  if (!Array.isArray(terms)) {
+    throw fail("invalid-schema", ROOT_MESSAGE, ["terms"]);
+  }
+  const termsNode = document.get("terms", true);
+  if (isSeq(termsNode) && termsNode.flow === true && terms.length > 0) {
+    throw fail(
+      "unsupported-yaml",
+      "The glossary terms must be a block list with one `- term:` entry per item, not [ ... ]",
+      ["terms"],
+    );
+  }
+  return Object.freeze(terms.map((entry: unknown, index) => parseEntry(entry, index, fail)));
 };
