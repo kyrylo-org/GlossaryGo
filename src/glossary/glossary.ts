@@ -1,3 +1,4 @@
+import { captureEntryIdentities } from "./entry-identity";
 import { parseValidatedGlossarySource } from "./validated-glossary-source";
 import type { Term } from "./glossary-types";
 
@@ -5,7 +6,9 @@ export const parseGlossarySource = (source: string): readonly Term[] => {
   if (source.length === 0) {
     return Object.freeze([]);
   }
-  return parseValidatedGlossarySource(source).terms;
+  const { terms } = parseValidatedGlossarySource(source);
+  captureEntryIdentities(source, terms);
+  return terms;
 };
 
 export { GlossaryError } from "./glossary-error";
