@@ -38,7 +38,7 @@ const applyExistingEntryChange = (
   source: string,
   terms: readonly Term[],
   sequence: YAMLSeq<YamlNode>,
-  change: Exclude<GlossaryChange, Readonly<{ term: Term; type: "add" }>>,
+  change: Exclude<GlossaryChange, { type: "add" }>,
 ): boolean => {
   const index = resolveSelectedIndex(source, terms, change.original);
   if (
@@ -61,17 +61,16 @@ const applyExistingEntryChange = (
   if (normalizedTerm.term === terms[index].term && normalizedTerm.definition === terms[index].definition) {
     return false;
   }
-  if (!isMap(entry)) {
-    throw new GlossaryError("invalid-schema", "The selected term must have string fields.");
+  if (isMap(entry)) {
+    const termScalar = entry.get("term", true);
+    const definitionScalar = entry.get("definition", true);
+    if (isScalar(termScalar) && isScalar(definitionScalar)) {
+      termScalar.value = normalizedTerm.term;
+      definitionScalar.value = normalizedTerm.definition;
+      return true;
+    }
   }
-  const termScalar = entry.get("term", true);
-  const definitionScalar = entry.get("definition", true);
-  if (!isScalar(termScalar) || !isScalar(definitionScalar)) {
-    throw new GlossaryError("invalid-schema", "The selected term must have string fields.");
-  }
-  termScalar.value = normalizedTerm.term;
-  definitionScalar.value = normalizedTerm.definition;
-  return true;
+  throw new GlossaryError("invalid-schema", "The selected term must have string fields.");
 };
 
 export const applyGlossaryChange = (source: string, change: GlossaryChange): string => {
@@ -83,9 +82,7 @@ export const applyGlossaryChange = (source: string, change: GlossaryChange): str
 
   if (change.type === "add") {
     const term = normalizeTerm(change.term);
-    if (sequence.items.length === 0) {
-      sequence.flow = false;
-    }
+    sequence.flow = false;
     document.addIn(["terms"], document.createNode(term));
     sortTermsSequence(sequence, [...terms, term]);
   } else {
