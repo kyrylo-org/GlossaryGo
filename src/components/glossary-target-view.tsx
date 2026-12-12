@@ -8,10 +8,10 @@ type TargetProps = Readonly<{ children: (target: EffectiveGlossaryTarget) => Rea
 
 const readTarget = (): Promise<EffectiveGlossaryTarget | null> => getGlossaryTarget().catch(() => null);
 
-const ResolveTarget = ({ children }: TargetProps): ReactElement => {
+const ResolveTarget = ({ children }: TargetProps): ReactElement | null => {
   const { data: target, isLoading, revalidate } = usePromise(readTarget);
   if (isLoading) {
-    return <Detail isLoading navigationTitle="Loading Glossary File" />;
+    return null;
   }
   if (!target) {
     const retry = (): void => {
