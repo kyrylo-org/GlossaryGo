@@ -10,7 +10,7 @@ import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-mark
 import { runAction } from "../../utils/run-action";
 import { copyWithFeedback } from "./copy-with-feedback";
 import { runDeleteTerm } from "./delete-term-logic";
-import { AddTermAction, ReloadAction, type SearchActionsProps } from "./search-actions";
+import { AddTermAction, GlossaryFileActions, type SearchActionsProps } from "./search-actions";
 
 type EditTermActionProps = Readonly<{
   glossaryFile: string;
@@ -46,8 +46,6 @@ const EditTermAction = ({
   );
 };
 
-type DeletionLock = { current: boolean };
-
 type DeleteTermActionProps = Readonly<{
   glossaryFile: string;
   onReload: () => Promise<void>;
@@ -72,7 +70,7 @@ const showDeleteSuccess = async (): Promise<void> => {
 };
 
 const DeleteTermAction = ({ glossaryFile, onReload, term }: DeleteTermActionProps): ReactElement => {
-  const deleting: DeletionLock = useRef(false);
+  const deleting = useRef(false);
   return (
     <Action
       title="Delete Term"
@@ -171,9 +169,7 @@ export const TermActions = ({ term, ...props }: TermActionsProps): ReactElement 
           original={term}
         />
         <DeleteTermAction glossaryFile={props.glossaryFile} onReload={props.onDeleteReload} term={term} />
-        <ReloadAction onReload={props.onReload} />
-        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
+        <GlossaryFileActions {...props} />
       </ActionPanel.Section>
     </ActionPanel>
   );

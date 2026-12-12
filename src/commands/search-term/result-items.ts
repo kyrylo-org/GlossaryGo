@@ -1,8 +1,6 @@
 import { getEntryIdentity } from "../../glossary/entry-identity";
-import { areTermsEquivalent } from "../../glossary/term-matching";
+import { areTermsEquivalent, compareNormalizedTerms, normalizeTermName } from "../../glossary/term-matching";
 import type { Term } from "../../glossary/glossary-types";
-
-const fallbackTermCollator = new Intl.Collator("und", { sensitivity: "accent", usage: "search" });
 
 export const getEquivalentCounts = (terms: readonly Term[]): readonly number[] => {
   if (terms.every((term) => getEntryIdentity(term))) {
@@ -13,7 +11,7 @@ export const getEquivalentCounts = (terms: readonly Term[]): readonly number[] =
   const sortedIndexes = terms
     .map((_, index) => index)
     .sort((left, right) =>
-      fallbackTermCollator.compare(terms[left].term.normalize("NFC"), terms[right].term.normalize("NFC")),
+      compareNormalizedTerms(normalizeTermName(terms[left].term), normalizeTermName(terms[right].term)),
     );
   for (let start = 0; start < sortedIndexes.length;) {
     let end = start + 1;

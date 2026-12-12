@@ -2,7 +2,7 @@ import { isMap, isScalar, isSeq, type Node as YamlNode, type YAMLSeq } from "yam
 
 import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import type { Term } from "./glossary-types";
-import { GlossaryError } from "./glossary-error";
+import { createTooLargeError, GlossaryError } from "./glossary-error";
 import { resolveSelectedIndex } from "./entry-identity";
 import { compareTermNames } from "./term-name-order";
 import { parseValidatedGlossarySource } from "./validated-glossary-source";
@@ -94,7 +94,7 @@ export const applyGlossaryChange = (source: string, change: GlossaryChange): str
   separateTerms(sequence);
   const nextSource = `${source.startsWith("\uFEFF") ? "\uFEFF" : ""}${document.toString()}`;
   if (Buffer.byteLength(nextSource, "utf8") > MAXIMUM_GLOSSARY_BYTES) {
-    throw new GlossaryError("too-large", "The glossary file is larger than 5 MiB.");
+    throw createTooLargeError();
   }
   parseValidatedGlossarySource(nextSource);
   return nextSource;

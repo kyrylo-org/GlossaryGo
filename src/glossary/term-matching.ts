@@ -4,8 +4,10 @@ export const normalizeTermName = (value: string): string => {
   return value.normalize("NFC");
 };
 
+export const compareNormalizedTerms = (left: string, right: string): number => searchCollator.compare(left, right);
+
 export const areNormalizedTermsEquivalent = (left: string, right: string): boolean => {
-  return searchCollator.compare(left, right) === 0;
+  return compareNormalizedTerms(left, right) === 0;
 };
 
 export const areTermsEquivalent = (left: string, right: string): boolean => {

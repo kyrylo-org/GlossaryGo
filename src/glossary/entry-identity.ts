@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { areNormalizedTermsEquivalent, normalizeTermName } from "./term-matching";
+import { areNormalizedTermsEquivalent, compareNormalizedTerms, normalizeTermName } from "./term-matching";
 import type { Term } from "./glossary-types";
 
 type EntryIdentity = Readonly<{
@@ -13,7 +13,6 @@ type EntryIdentity = Readonly<{
 }>;
 
 const identities = new WeakMap<Term, EntryIdentity>();
-const collator = new Intl.Collator("und", { sensitivity: "accent", usage: "search" });
 
 type OrderedEntry = Readonly<{ entry: Term; index: number; normalizedTerm: string }>;
 
@@ -38,7 +37,7 @@ export const captureEntryIdentities = (source: string, terms: readonly Term[]): 
   const fingerprint = createHash("sha256").update(source).digest("hex");
   const ordered = terms
     .map((entry, index) => ({ entry, index, normalizedTerm: normalizeTermName(entry.term) }))
-    .sort((left, right) => collator.compare(left.normalizedTerm, right.normalizedTerm));
+    .sort((left, right) => compareNormalizedTerms(left.normalizedTerm, right.normalizedTerm));
   groupEquivalentEntries(ordered).forEach((group) => {
     const definitionCounts = countDefinitions(group);
     group.forEach(({ entry, index, normalizedTerm }) => {
