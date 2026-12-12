@@ -2,11 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import { applyGlossaryChange } from "./apply-glossary-change";
-import { parseGlossarySource, type GlossaryError } from "./glossary";
-
-const expectGlossaryError = (action: () => unknown, code: GlossaryError["code"]): void => {
-  expect(action).toThrowError(expect.objectContaining({ code }));
-};
+import { parseGlossarySource } from "./glossary";
 
 describe("applyGlossaryChange serialized size", () => {
   test("accepts a serialized add exactly at the UTF-8 byte limit", () => {
@@ -21,33 +17,28 @@ describe("applyGlossaryChange serialized size", () => {
     expect(parseGlossarySource(next)).toEqual([{ definition: "y", term: "x" }]);
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test("rejects a multibyte serialized add beyond the UTF-8 byte limit", () => {
     const serializedWithoutComment = "# \nterms:\n  - definition: y\n    term: x\n";
     const neededBytes = MAXIMUM_GLOSSARY_BYTES - Buffer.byteLength(serializedWithoutComment, "utf8") + 1;
     const comment = "é".repeat(Math.ceil(neededBytes / Buffer.byteLength("é", "utf8")));
 
-    expectGlossaryError(
-      () => applyGlossaryChange(`# ${comment}\nterms: []\n`, { term: { definition: "y", term: "x" }, type: "add" }),
-      "too-large",
-    );
+    expect(() =>
+      applyGlossaryChange(`# ${comment}\nterms: []\n`, { term: { definition: "y", term: "x" }, type: "add" }),
+    ).toThrowError(expect.objectContaining({ code: "too-large" }));
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test("rejects an edit when inserted entry separators alone exceed the UTF-8 byte limit", () => {
     const fixedSource = "# \nterms:\n  - term: Alpha\n    definition: First\n  - term: Zulu\n    definition: Last\n";
     const comment = "x".repeat(MAXIMUM_GLOSSARY_BYTES - Buffer.byteLength(fixedSource, "utf8"));
     const source = `# ${comment}\nterms:\n  - term: Alpha\n    definition: First\n  - term: Zulu\n    definition: Last\n`;
 
-    expectGlossaryError(
-      () =>
-        applyGlossaryChange(source, {
-          original: { definition: "First", term: "Alpha" },
-          term: { definition: "Other", term: "Alpha" },
-          type: "edit",
-        }),
-      "too-large",
-    );
+    expect(() =>
+      applyGlossaryChange(source, {
+        original: { definition: "First", term: "Alpha" },
+        term: { definition: "Other", term: "Alpha" },
+        type: "edit",
+      }),
+    ).toThrowError(expect.objectContaining({ code: "too-large" }));
   });
 });
 

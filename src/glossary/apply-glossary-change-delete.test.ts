@@ -1,11 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { applyGlossaryChange } from "./apply-glossary-change";
-import { parseGlossarySource, type GlossaryError } from "./glossary";
-
-const expectGlossaryError = (action: () => unknown, code: GlossaryError["code"]): void => {
-  expect(action).toThrowError(expect.objectContaining({ code }));
-};
+import { parseGlossarySource } from "./glossary";
 
 // eslint-disable-next-line max-lines-per-function -- Groups related mutation fixtures.
 describe("applyGlossaryChange delete", () => {
@@ -165,20 +161,19 @@ describe("applyGlossaryChange delete", () => {
     expect(next).not.toContain("# Remove definition");
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test.each([
     ["a changed definition", { definition: "Changed elsewhere", term: "API" }],
     ["a changed exact name", { definition: "Interface", term: "api" }],
   ])("rejects a delete from a stale snapshot with %s", (_label, original) => {
     const source = "terms:\n  - term: API\n    definition: Interface\n";
-    expectGlossaryError(() => applyGlossaryChange(source, { original, type: "delete" }), "stale-term");
+    expect(() => applyGlossaryChange(source, { original, type: "delete" })).toThrowError(
+      expect.objectContaining({ code: "stale-term" }),
+    );
   });
 
-  // eslint-disable-next-line vitest/expect-expect
   test("rejects a delete when the selected entry was already removed", () => {
-    expectGlossaryError(
-      () => applyGlossaryChange("terms: []\n", { original: { definition: "Interface", term: "API" }, type: "delete" }),
-      "stale-term",
-    );
+    expect(() =>
+      applyGlossaryChange("terms: []\n", { original: { definition: "Interface", term: "API" }, type: "delete" }),
+    ).toThrowError(expect.objectContaining({ code: "stale-term" }));
   });
 });

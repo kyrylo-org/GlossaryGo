@@ -82,7 +82,6 @@ export const AddTermAction = ({
 
 export type SearchActionsProps = AddTermActionProps &
   Readonly<{
-    formatDefinition: (definition: string) => string;
     isRecent: boolean;
     onTermUsed: (term: Term) => void;
     onDeleteReload: () => Promise<void>;

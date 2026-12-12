@@ -12,7 +12,7 @@ import { useGlossary } from "./use-glossary";
 import * as SearchModule from "./search";
 import Command from "./search-term";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
-import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
+import * as PlainText from "../../utils/render-plain-text-as-markdown";
 import type { Term } from "../../glossary/glossary-types";
 
 const createDeferred = <Value,>(): Readonly<{
@@ -190,7 +190,8 @@ describe("Search Term complete result list", () => {
     await waitFor(() => expect(raycastApiMocks.copy).toHaveBeenLastCalledWith("A07 original definition"));
   });
 
-  test("formats a large result list once when its parent rerenders", async () => {
+  test("escapes each definition once when the result list rerenders", async () => {
+    const renderDefinition = vi.spyOn(PlainText, "renderPlainTextAsMarkdown");
     mocks.load.mockResolvedValue(
       Array.from({ length: 200 }, (_, index) => ({
         definition: `Synthetic definition ${index + 1}`,
@@ -200,14 +201,14 @@ describe("Search Term complete result list", () => {
     const view = render(<Command />);
     await screen.findByRole("article", { name: "Term 001" });
     expect(screen.getAllByTestId("result")).toHaveLength(200);
-    expect(prepareMarkdownForDisplay).toHaveBeenCalledTimes(200);
+    expect(renderDefinition).toHaveBeenCalledTimes(200);
 
     const selected = screen.getByRole("article", { name: "Term 200" });
     fireEvent.click(selected);
     await waitFor(() => expect(screen.getByRole("main").dataset.selectedItemId).toBe(selected.dataset.entryId));
     view.rerender(<Command />);
 
-    expect(prepareMarkdownForDisplay).toHaveBeenCalledTimes(200);
+    expect(renderDefinition).toHaveBeenCalledTimes(200);
     expect(screen.getAllByTestId("result")).toHaveLength(200);
     expect(screen.getByRole("main").dataset.selectedItemId).toBe(selected.dataset.entryId);
   });

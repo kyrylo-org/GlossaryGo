@@ -7,6 +7,8 @@ const { status, stdout, stderr } = spawnSync(
   ["lint", "--non-interactive", ...process.argv.slice(2)],
   {
     encoding: "utf8",
+    // Raycast's CI mode requires package-lock.json. The frozen Bun install checks bun.lock.
+    env: { ...process.env, CI: "false" },
   },
 );
 process.stdout.write(stdout);

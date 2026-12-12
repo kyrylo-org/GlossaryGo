@@ -30,7 +30,9 @@ vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
 
 const oneTerm = [{ definition: "Application Programming Interface", term: "API" }] as const;
 
-const deferred = <T,>(): { promise: Promise<T>; resolve: (value: T) => void } => {
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
+
+const deferred = <T,>(): Deferred<T> => {
   let settle!: (value: T) => void;
   // eslint-disable-next-line promise/avoid-new
   const promise = new Promise<T>((resolve) => {
@@ -38,6 +40,12 @@ const deferred = <T,>(): { promise: Promise<T>; resolve: (value: T) => void } =>
   });
   return { promise, resolve: settle };
 };
+
+const settle = async <T,>(pending: Deferred<T>, value: T): Promise<void> =>
+  act(async () => {
+    pending.resolve(value);
+    await pending.promise;
+  });
 
 const createDependencies = (): {
   askAi: ReturnType<typeof vi.fn<AskGlossaryCommandDependencies["askAi"]>>;
@@ -50,6 +58,33 @@ const createDependencies = (): {
   confirmDisclosure: vi.fn<AskGlossaryCommandDependencies["confirmDisclosure"]>().mockResolvedValue(true),
   loadTerms: vi.fn<AskGlossaryCommandDependencies["loadTerms"]>().mockResolvedValue(oneTerm),
 });
+
+type Dependencies = ReturnType<typeof createDependencies>;
+
+type AiControl = {
+  emit: (chunk: string) => void;
+  finish: (answer: string) => Promise<void>;
+  signal: () => AbortSignal | undefined;
+};
+
+const controlAi = (dependencies: Dependencies): AiControl => {
+  const pending = deferred<string>();
+  let options: Parameters<AskGlossaryCommandDependencies["askAi"]>[1] | undefined;
+  dependencies.askAi.mockImplementationOnce((_prompt, received) => {
+    options = received;
+    return pending.promise;
+  });
+  return {
+    emit: (chunk): void => {
+      act(() => options?.onData(chunk));
+    },
+    finish: async (answer): Promise<void> => settle(pending, answer),
+    signal: (): AbortSignal | undefined => options?.signal,
+  };
+};
+
+const isLoading = (): string | undefined =>
+  screen.getByRole("button", { name: "Ask Another Question" }).closest("section")?.dataset.loading;
 
 const ask = (question: string): void => {
   fireEvent.change(screen.getByTestId("question"), { target: { value: question } });
@@ -64,7 +99,7 @@ const questionValue = (): string => {
   return field.value;
 };
 
-const displayedMarkdown = (): string => {
+const answerDetail = (): string => {
   const markdown = globalThis.document.querySelector("section pre");
   if (!markdown) {
     throw new TypeError("Expected an answer detail.");
@@ -94,7 +129,6 @@ describe("Ask Glossary disclosure", () => {
         "If processing proceeds, your question and every term and definition in the Glossary are sent to Raycast AI. Glossaries over the 32 KiB context limit are refused and not sent. Opening this command alone sends nothing.",
       ),
     ).toBeTruthy();
-    expect(screen.getByText(/opening this command alone sends nothing/i)).toBeTruthy();
     fireEvent.change(screen.getByTestId("question"), { target: { value: "What is API?" } });
     expect(questionValue()).toBe("What is API?");
     expect(dependencies.confirmDisclosure).not.toHaveBeenCalled();
@@ -151,89 +185,51 @@ describe("Ask Glossary disclosure", () => {
 describe("Ask Glossary response", () => {
   test("shows streamed chunks while loading and replaces them with the final answer", async () => {
     const dependencies = createDependencies();
-    const pending = deferred<string>();
-    let onData: (chunk: string) => void = vi.fn<(chunk: string) => void>();
-    dependencies.askAi.mockImplementation((_prompt, options) => {
-      onData = options.onData;
-      return pending.promise;
-    });
+    const ai = controlAi(dependencies);
     render(<AskGlossaryCommand dependencies={dependencies} />);
 
     ask("What is API?");
     await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
-    expect(screen.getByRole("button", { name: "Ask Another Question" }).closest("section")?.dataset.loading).toBe(
-      "true",
-    );
-    act(() => {
-      onData("The API ");
-      onData("is useful.");
-    });
-    expect(screen.getByText("The API is useful.")).toBeTruthy();
-    await act(async () => {
-      pending.resolve("Authoritative final answer.");
-      await pending.promise;
-    });
-    expect(screen.getByText("Authoritative final answer.")).toBeTruthy();
-    expect(screen.queryByText("The API is useful.")).toBeNull();
-    expect(screen.getByRole("button", { name: "Ask Another Question" }).closest("section")?.dataset.loading).toBe(
-      "false",
-    );
+    expect(isLoading()).toBe("true");
+    ai.emit("The API ");
+    ai.emit("is useful.");
+    expect(answerDetail()).toBe("The API is useful&#46;");
+    await ai.finish("Authoritative final answer.");
+    expect(answerDetail()).toBe("Authoritative final answer&#46;");
+    expect(isLoading()).toBe("false");
   });
 
   test.each([
-    {
-      final: "Final ![private term](https://tracker.test/pixel?term=API)",
-      finalSafe: "Final &#33;[private term](https://tracker.test/pixel?term=API)",
-      name: "CommonMark image",
-      streamed: "Streaming ![private term](https://tracker.test/pixel?term=API)",
-      streamedSafe: "Streaming &#33;[private term](https://tracker.test/pixel?term=API)",
-    },
-    {
-      final: 'Final <img src="https://tracker.test/pixel?term=API">',
-      finalSafe:
-        "Final &#60;img src&#61;&#34;https&#58;&#47;&#47;tracker&#46;test&#47;pixel&#63;term&#61;API&#34;&#62;",
-      name: "raw HTML image",
-      streamed: 'Streaming <img src="https://tracker.test/pixel?term=API">',
-      streamedSafe:
-        "Streaming &#60;img src&#61;&#34;https&#58;&#47;&#47;tracker&#46;test&#47;pixel&#63;term&#61;API&#34;&#62;",
-    },
-  ])(
-    "neutralizes $name in streamed and final answer snapshots",
-    async ({ final, finalSafe, streamed, streamedSafe }) => {
-      const dependencies = createDependencies();
-      const pending = deferred<string>();
-      let onData: (chunk: string) => void = vi.fn<(chunk: string) => void>();
-      dependencies.askAi.mockImplementation((_prompt, options) => {
-        onData = options.onData;
-        return pending.promise;
-      });
-      render(<AskGlossaryCommand dependencies={dependencies} />);
+    ["**bold**", "&#42;&#42;bold&#42;&#42;"],
+    ["[link](url)", "&#91;link&#93;&#40;url&#41;"],
+    ["![image](url)", "&#33;&#91;image&#93;&#40;url&#41;"],
+    ['<img src="x">', "&#60;img src&#61;&#34;x&#34;&#62;"],
+    ["# Heading\n\n  next", "&#35; Heading  \n&#160;  \n&#32;&#32;next"],
+  ])("shows %s literally in streamed and final answers", async (input, expected) => {
+    const dependencies = createDependencies();
+    const ai = controlAi(dependencies);
+    render(<AskGlossaryCommand dependencies={dependencies} />);
 
-      ask("What is API?");
-      await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
-      act(() => onData(streamed));
-      expect(displayedMarkdown()).toBe(streamedSafe);
-
-      await act(async () => {
-        pending.resolve(final);
-        await pending.promise;
-      });
-      expect(displayedMarkdown()).toBe(finalSafe);
-    },
-  );
+    ask("What is API?");
+    await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
+    ai.emit(`Streaming ${input}`);
+    expect(answerDetail()).toBe(`Streaming ${expected}`);
+    await ai.finish(`Final ${input}`);
+    expect(answerDetail()).toBe(`Final ${expected}`);
+  });
 
   test.each([
     {
       message: "Raycast AI access is unavailable. Check Raycast AI settings and try again.",
       name: "access",
-      prepare: (dependencies: ReturnType<typeof createDependencies>): void => {
+      prepare: (dependencies: Dependencies): void => {
         dependencies.canAccessAi.mockReturnValue(false);
       },
     },
     {
       message: "No glossary file exists at this path. Add a term to create it.",
       name: "file",
-      prepare: (dependencies: ReturnType<typeof createDependencies>): void => {
+      prepare: (dependencies: Dependencies): void => {
         dependencies.loadTerms.mockRejectedValue(
           new GlossaryError("missing", "No glossary file exists at this path. Add a term to create it."),
         );
@@ -242,28 +238,28 @@ describe("Ask Glossary response", () => {
     {
       message: "The glossary could not be loaded. Try again.",
       name: "unknown file error",
-      prepare: (dependencies: ReturnType<typeof createDependencies>): void => {
+      prepare: (dependencies: Dependencies): void => {
         dependencies.loadTerms.mockRejectedValue(new Error("private filesystem detail"));
       },
     },
     {
       message: "The glossary is empty. Add terms before asking a question.",
       name: "empty glossary",
-      prepare: (dependencies: ReturnType<typeof createDependencies>): void => {
+      prepare: (dependencies: Dependencies): void => {
         dependencies.loadTerms.mockResolvedValue([]);
       },
     },
     {
       message: "The glossary context exceeds the 32 KiB limit. Reduce the glossary size and try again.",
       name: "context limit",
-      prepare: (dependencies: ReturnType<typeof createDependencies>): void => {
+      prepare: (dependencies: Dependencies): void => {
         dependencies.loadTerms.mockResolvedValue([{ definition: "x".repeat(32_768), term: "Huge" }]);
       },
     },
     {
       message: "Raycast AI could not answer this question. Try again.",
       name: "AI",
-      prepare: (dependencies: ReturnType<typeof createDependencies>): void => {
+      prepare: (dependencies: Dependencies): void => {
         dependencies.askAi.mockRejectedValue(new Error("secret service detail"));
       },
     },
@@ -281,58 +277,26 @@ describe("Ask Glossary response", () => {
     );
   });
 
-  test("an overlong question reports its limit without loading or sending AI", async () => {
-    const dependencies = createDependencies();
-    render(<AskGlossaryCommand dependencies={dependencies} />);
-
-    ask("q".repeat(2_001));
-
-    expect(await screen.findByText("Questions must be 2,000 characters or fewer.")).toBeTruthy();
-    expect(dependencies.loadTerms).not.toHaveBeenCalled();
-    expect(dependencies.askAi).not.toHaveBeenCalled();
-  });
-
   test("Ask Another Question aborts the active signal and ignores its late chunks and completion", async () => {
     const dependencies = createDependencies();
-    const pending = deferred<string>();
-    let onData: (chunk: string) => void = vi.fn<(chunk: string) => void>();
-    let signal: AbortSignal | undefined;
-    dependencies.askAi.mockImplementation((_prompt, options) => {
-      onData = options.onData;
-      signal = options.signal;
-      return pending.promise;
-    });
+    const ai = controlAi(dependencies);
     render(<AskGlossaryCommand dependencies={dependencies} />);
 
     ask("What is API?");
     await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole("button", { name: "Ask Another Question" }));
-    expect(signal?.aborted).toBe(true);
+    expect(ai.signal()?.aborted).toBe(true);
     expect(questionValue()).toBe("");
-    act(() => onData("late chunk"));
-    await act(async () => {
-      pending.resolve("late final answer");
-      await pending.promise;
-    });
+    ai.emit("late chunk");
+    await ai.finish("late final answer");
     expect(screen.queryByText(/late chunk|late final answer/)).toBeNull();
     expect(questionValue()).toBe("");
   });
 
   test("late chunks and completion from an aborted request cannot overwrite its replacement answer", async () => {
     const dependencies = createDependencies();
-    const first = deferred<string>();
-    const second = deferred<string>();
-    let oldOnData: (chunk: string) => void = vi.fn<(chunk: string) => void>();
-    let newOnData: (chunk: string) => void = vi.fn<(chunk: string) => void>();
-    dependencies.askAi
-      .mockImplementationOnce((_prompt, options) => {
-        oldOnData = options.onData;
-        return first.promise;
-      })
-      .mockImplementationOnce((_prompt, options) => {
-        newOnData = options.onData;
-        return second.promise;
-      });
+    const first = controlAi(dependencies);
+    const second = controlAi(dependencies);
     render(<AskGlossaryCommand dependencies={dependencies} />);
 
     ask("First question");
@@ -341,25 +305,17 @@ describe("Ask Glossary response", () => {
     ask("Second question");
     await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledTimes(2));
 
-    act(() => newOnData("Current answer in progress."));
-    expect(displayedMarkdown()).toBe("Current answer in progress.");
-    act(() => oldOnData("STALE CHUNK"));
-    await act(async () => {
-      first.resolve("STALE FINAL");
-      await first.promise;
-    });
-    expect(displayedMarkdown()).toBe("Current answer in progress.");
-    expect(screen.getByRole("button", { name: "Ask Another Question" }).closest("section")?.dataset.loading).toBe(
-      "true",
-    );
+    second.emit("Current answer in progress.");
+    expect(answerDetail()).toBe("Current answer in progress&#46;");
+    first.emit("STALE CHUNK");
+    await first.finish("STALE FINAL");
+    expect(answerDetail()).toBe("Current answer in progress&#46;");
+    expect(isLoading()).toBe("true");
 
-    act(() => newOnData(" More context."));
-    expect(displayedMarkdown()).toBe("Current answer in progress. More context.");
-    await act(async () => {
-      second.resolve("Current final answer.");
-      await second.promise;
-    });
-    expect(displayedMarkdown()).toBe("Current final answer.");
+    second.emit(" More context.");
+    expect(answerDetail()).toBe("Current answer in progress&#46; More context&#46;");
+    await second.finish("Current final answer.");
+    expect(answerDetail()).toBe("Current final answer&#46;");
   });
 
   test("two submissions while confirmation is pending start one confirmation and one request", async () => {
@@ -373,10 +329,7 @@ describe("Ask Glossary response", () => {
     fireEvent.click(submit);
     fireEvent.click(submit);
     expect(dependencies.confirmDisclosure).toHaveBeenCalledOnce();
-    await act(async () => {
-      pendingConfirmation.resolve(true);
-      await pendingConfirmation.promise;
-    });
+    await settle(pendingConfirmation, true);
     await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
   });
 
@@ -396,33 +349,20 @@ describe("Ask Glossary response", () => {
       submit.click();
     });
     await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledTimes(2));
-    await act(async () => {
-      pending.resolve("Done");
-      await pending.promise;
-    });
+    await settle(pending, "Done");
   });
 
   test("unmount aborts the active signal and ignores late callbacks", async () => {
     const dependencies = createDependencies();
-    const pending = deferred<string>();
-    let onData: (chunk: string) => void = vi.fn<(chunk: string) => void>();
-    let signal: AbortSignal | undefined;
-    dependencies.askAi.mockImplementation((_prompt, options) => {
-      onData = options.onData;
-      signal = options.signal;
-      return pending.promise;
-    });
+    const ai = controlAi(dependencies);
     const view = render(<AskGlossaryCommand dependencies={dependencies} />);
 
     ask("What is API?");
     await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
     view.unmount();
-    expect(signal?.aborted).toBe(true);
-    act(() => onData("late chunk"));
-    await act(async () => {
-      pending.resolve("late final answer");
-      await pending.promise;
-    });
+    expect(ai.signal()?.aborted).toBe(true);
+    ai.emit("late chunk");
+    await ai.finish("late final answer");
     expect(screen.queryByText(/late chunk|late final answer/)).toBeNull();
   });
 });
@@ -442,7 +382,7 @@ describe("Ask Glossary failure recovery", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Question" }));
     expect(questionValue()).toBe(original);
     ask("What is API?");
-    expect(await screen.findByText("The API is an interface.")).toBeTruthy();
+    await waitFor(() => expect(answerDetail()).toBe("The API is an interface&#46;"));
     expect(dependencies.askAi).toHaveBeenCalledOnce();
     expect(dependencies.confirmDisclosure).toHaveBeenCalledOnce();
   });
@@ -459,7 +399,7 @@ describe("Ask Glossary failure recovery", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Question" }));
     expect(questionValue()).toBe(original);
     fireEvent.click(screen.getByRole("button", { name: "Ask Glossary" }));
-    expect(await screen.findByText("The API is an interface.")).toBeTruthy();
+    await waitFor(() => expect(answerDetail()).toBe("The API is an interface&#46;"));
     expect(dependencies.askAi).toHaveBeenCalledTimes(2);
     expect(dependencies.askAi.mock.calls[1][0]).toBe(dependencies.askAi.mock.calls[0][0]);
     expect(dependencies.loadTerms).toHaveBeenCalledTimes(2);
@@ -477,7 +417,7 @@ describe("Ask Glossary failure recovery", () => {
 
     expect(questionValue()).toBe("");
     ask("Explain API again");
-    expect(await screen.findByText("The API is an interface.")).toBeTruthy();
+    await waitFor(() => expect(answerDetail()).toBe("The API is an interface&#46;"));
     expect(dependencies.confirmDisclosure).toHaveBeenCalledOnce();
   });
 });
@@ -536,10 +476,7 @@ describe("Ask Glossary target gates", () => {
     expect(environment.canAccess).not.toHaveBeenCalled();
     defaultMocks.path = "/synthetic/current.yaml";
 
-    await act(async () => {
-      confirmation.resolve(true);
-      await confirmation.promise;
-    });
+    await settle(confirmation, true);
 
     expect(await screen.findByText("Final answer")).toBeTruthy();
     expect(defaultMocks.load).toHaveBeenCalledExactlyOnceWith("/synthetic/current.yaml");

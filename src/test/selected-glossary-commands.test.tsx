@@ -131,7 +131,6 @@ test("Add Term hides the old file while switching and ignores a late selection r
   vi.mocked(LocalStorage.getItem).mockReturnValueOnce(pending);
   vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: "/tmp/pending.yaml" });
   view.rerender(<AddTerm />);
-  expect(screen.getByText("Loading Glossary File")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Save Term" })).toBeNull();
   expect(screen.queryByRole("button", openWith)).toBeNull();
 

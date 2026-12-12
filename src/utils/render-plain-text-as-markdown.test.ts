@@ -26,4 +26,10 @@ describe("renderPlainTextAsMarkdown", () => {
   test("preserves Unicode prose", () => {
     expect(renderPlainTextAsMarkdown("Résumé 👩‍💻")).toBe("Résumé 👩‍💻");
   });
+
+  test("keeps line breaks and image syntax literal across line endings", () => {
+    expect(renderPlainTextAsMarkdown("Intro\r\n![alt](url)\r    next")).toBe(
+      "Intro  \n&#33;&#91;alt&#93;&#40;url&#41;  \n&#32;&#32;&#32;&#32;next",
+    );
+  });
 });
