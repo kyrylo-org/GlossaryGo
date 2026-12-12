@@ -9,6 +9,9 @@ Select Glossary File, Open With, Reveal Glossary File.
 typos and skipped letters, so both `kubernwtes` and `kbrnts` find `Kubernetes`. Exact names come first, followed by
 prefixes and then fuzzy matches. Clear the search to see recent terms first.
 
+Definitions and **Ask Glossary** answers appear as plain text. Markdown punctuation stays visible.
+Links and images stay as text. Copying or editing a definition uses the original text.
+
 **Open With** opens the current file in TextEdit or Visual Studio Code, or reveals it in Finder. It works even if
 the YAML is malformed. If the file is missing, use **Select Glossary File** to choose an existing one.
 
