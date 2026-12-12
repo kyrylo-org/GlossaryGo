@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import { runAskGlossary, type AskGlossaryAi } from "./ask-glossary-logic";
 import { getGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
-import { prepareMarkdownForDisplay } from "../../utils/prepare-markdown-for-display";
+import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import type { Term } from "../../glossary/glossary-types";
 
 const disclosureMessage =
@@ -110,7 +110,7 @@ export const AskGlossaryCommand = ({
     return (
       <Detail
         isLoading={view.status === "loading"}
-        markdown={view.status === "failure" ? view.message : prepareMarkdownForDisplay(view.answer)}
+        markdown={view.status === "failure" ? view.message : renderPlainTextAsMarkdown(view.answer)}
         navigationTitle="Ask Glossary"
         actions={
           <ActionPanel>

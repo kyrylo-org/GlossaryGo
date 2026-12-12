@@ -10,7 +10,6 @@ import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 import type { Term } from "../../glossary/glossary-types";
 import type * as RaycastUtils from "@raycast/utils";
-import type * as MarkdownRenderer from "../../utils/prepare-markdown-for-display";
 
 const mocks = vi.hoisted(() => ({
   load: vi.fn<(path: string, signal?: AbortSignal) => Promise<readonly Term[]>>(),
@@ -36,13 +35,6 @@ vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
       edit: async (original, term) => mocks.save(path, { original, term, type: "edit" }),
       loadSource: async (signal) => stringify({ terms: await mocks.load(path, signal) }),
     }),
-  };
-});
-vi.mock("../../utils/prepare-markdown-for-display", async (importOriginal) => {
-  const original = await importOriginal<typeof MarkdownRenderer>();
-  return {
-    ...original,
-    prepareMarkdownForDisplay: vi.fn<typeof original.prepareMarkdownForDisplay>(original.prepareMarkdownForDisplay),
   };
 });
 export const terms = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Zulu"].map((term) => ({

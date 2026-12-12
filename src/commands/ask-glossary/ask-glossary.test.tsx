@@ -99,7 +99,7 @@ const questionValue = (): string => {
   return field.value;
 };
 
-const displayedMarkdown = (): string => {
+const answerDetail = (): string => {
   const markdown = globalThis.document.querySelector("section pre");
   if (!markdown) {
     throw new TypeError("Expected an answer detail.");
@@ -193,45 +193,30 @@ describe("Ask Glossary response", () => {
     expect(isLoading()).toBe("true");
     ai.emit("The API ");
     ai.emit("is useful.");
-    expect(screen.getByText("The API is useful.")).toBeTruthy();
+    expect(answerDetail()).toBe("The API is useful&#46;");
     await ai.finish("Authoritative final answer.");
-    expect(screen.getByText("Authoritative final answer.")).toBeTruthy();
-    expect(screen.queryByText("The API is useful.")).toBeNull();
+    expect(answerDetail()).toBe("Authoritative final answer&#46;");
     expect(isLoading()).toBe("false");
   });
 
   test.each([
-    {
-      final: "Final ![private term](https://tracker.test/pixel?term=API)",
-      finalSafe: "Final &#33;[private term](https://tracker.test/pixel?term=API)",
-      name: "CommonMark image",
-      streamed: "Streaming ![private term](https://tracker.test/pixel?term=API)",
-      streamedSafe: "Streaming &#33;[private term](https://tracker.test/pixel?term=API)",
-    },
-    {
-      final: 'Final <img src="https://tracker.test/pixel?term=API">',
-      finalSafe:
-        "Final &#60;img src&#61;&#34;https&#58;&#47;&#47;tracker&#46;test&#47;pixel&#63;term&#61;API&#34;&#62;",
-      name: "raw HTML image",
-      streamed: 'Streaming <img src="https://tracker.test/pixel?term=API">',
-      streamedSafe:
-        "Streaming &#60;img src&#61;&#34;https&#58;&#47;&#47;tracker&#46;test&#47;pixel&#63;term&#61;API&#34;&#62;",
-    },
-  ])(
-    "neutralizes $name in streamed and final answer snapshots",
-    async ({ final, finalSafe, streamed, streamedSafe }) => {
-      const dependencies = createDependencies();
-      const ai = controlAi(dependencies);
-      render(<AskGlossaryCommand dependencies={dependencies} />);
+    ["**bold**", "&#42;&#42;bold&#42;&#42;"],
+    ["[link](url)", "&#91;link&#93;&#40;url&#41;"],
+    ["![image](url)", "&#33;&#91;image&#93;&#40;url&#41;"],
+    ['<img src="x">', "&#60;img src&#61;&#34;x&#34;&#62;"],
+    ["# Heading\n\n  next", "&#35; Heading  \n&#160;  \n&#32;&#32;next"],
+  ])("shows %s literally in streamed and final answers", async (input, expected) => {
+    const dependencies = createDependencies();
+    const ai = controlAi(dependencies);
+    render(<AskGlossaryCommand dependencies={dependencies} />);
 
-      ask("What is API?");
-      await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
-      ai.emit(streamed);
-      expect(displayedMarkdown()).toBe(streamedSafe);
-      await ai.finish(final);
-      expect(displayedMarkdown()).toBe(finalSafe);
-    },
-  );
+    ask("What is API?");
+    await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
+    ai.emit(`Streaming ${input}`);
+    expect(answerDetail()).toBe(`Streaming ${expected}`);
+    await ai.finish(`Final ${input}`);
+    expect(answerDetail()).toBe(`Final ${expected}`);
+  });
 
   test.each([
     {
@@ -321,16 +306,16 @@ describe("Ask Glossary response", () => {
     await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledTimes(2));
 
     second.emit("Current answer in progress.");
-    expect(displayedMarkdown()).toBe("Current answer in progress.");
+    expect(answerDetail()).toBe("Current answer in progress&#46;");
     first.emit("STALE CHUNK");
     await first.finish("STALE FINAL");
-    expect(displayedMarkdown()).toBe("Current answer in progress.");
+    expect(answerDetail()).toBe("Current answer in progress&#46;");
     expect(isLoading()).toBe("true");
 
     second.emit(" More context.");
-    expect(displayedMarkdown()).toBe("Current answer in progress. More context.");
+    expect(answerDetail()).toBe("Current answer in progress&#46; More context&#46;");
     await second.finish("Current final answer.");
-    expect(displayedMarkdown()).toBe("Current final answer.");
+    expect(answerDetail()).toBe("Current final answer&#46;");
   });
 
   test("two submissions while confirmation is pending start one confirmation and one request", async () => {
@@ -397,7 +382,7 @@ describe("Ask Glossary failure recovery", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Question" }));
     expect(questionValue()).toBe(original);
     ask("What is API?");
-    expect(await screen.findByText("The API is an interface.")).toBeTruthy();
+    await waitFor(() => expect(answerDetail()).toBe("The API is an interface&#46;"));
     expect(dependencies.askAi).toHaveBeenCalledOnce();
     expect(dependencies.confirmDisclosure).toHaveBeenCalledOnce();
   });
@@ -414,7 +399,7 @@ describe("Ask Glossary failure recovery", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Question" }));
     expect(questionValue()).toBe(original);
     fireEvent.click(screen.getByRole("button", { name: "Ask Glossary" }));
-    expect(await screen.findByText("The API is an interface.")).toBeTruthy();
+    await waitFor(() => expect(answerDetail()).toBe("The API is an interface&#46;"));
     expect(dependencies.askAi).toHaveBeenCalledTimes(2);
     expect(dependencies.askAi.mock.calls[1][0]).toBe(dependencies.askAi.mock.calls[0][0]);
     expect(dependencies.loadTerms).toHaveBeenCalledTimes(2);
@@ -432,7 +417,7 @@ describe("Ask Glossary failure recovery", () => {
 
     expect(questionValue()).toBe("");
     ask("Explain API again");
-    expect(await screen.findByText("The API is an interface.")).toBeTruthy();
+    await waitFor(() => expect(answerDetail()).toBe("The API is an interface&#46;"));
     expect(dependencies.confirmDisclosure).toHaveBeenCalledOnce();
   });
 });
