@@ -319,7 +319,7 @@ describe("same-name result identity and actions", () => {
 
 test("preserves a never-copied selected sibling through rows disappearing during unchanged reload", async () => {
   const source =
-    "terms: [{ term: API, definition: First }, { term: API, definition: Second }, { term: api, definition: Lowercase }]\n";
+    "terms:\n  - { term: API, definition: First }\n  - { term: API, definition: Second }\n  - { term: api, definition: Lowercase }\n";
   const entries = parseGlossarySource(source);
   mocks.load.mockResolvedValue(entries);
   render(<Command />);
@@ -347,14 +347,14 @@ test("preserves a never-copied selected sibling through rows disappearing during
 });
 
 test("chooses a current entry after changed-source reload instead of reusing a stale sibling ID", async () => {
-  const source = "terms: [{ term: API, definition: First }, { term: api, definition: Second }]\n";
+  const source = "terms:\n  - { term: API, definition: First }\n  - { term: api, definition: Second }\n";
   mocks.load.mockResolvedValue(parseGlossarySource(source));
   render(<Command />);
   const selected = await screen.findByRole("article", { name: "api" });
   fireEvent.click(selected);
   const oldId = selected.dataset.entryId;
   await waitFor(() => expect(screen.getByRole("main").dataset.selectedItemId).toBe(oldId));
-  mocks.load.mockResolvedValue(parseGlossarySource("terms: [{ term: API, definition: Current }]\n"));
+  mocks.load.mockResolvedValue(parseGlossarySource("terms:\n  - { term: API, definition: Current }\n"));
   fireEvent.click(within(selected).getByRole("button", { name: "Reload Glossary" }));
   await waitFor(() => expect(screen.queryAllByTestId("result")).toHaveLength(1));
   const current = screen.getByRole("article", { name: "API" });

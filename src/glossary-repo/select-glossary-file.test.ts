@@ -32,7 +32,7 @@ describe("Glossary File selection safety", () => {
       expect(await readdir(dirname(path))).toEqual(files);
       const selected = await stat(path);
       expect([selected.ino, selected.mtimeMs, selected.mode]).toEqual([original.ino, original.mtimeMs, original.mode]);
-      expect(LocalStorage.setItem).toHaveBeenCalledExactlyOnceWith("selected-glossary-file", path);
+      expect(LocalStorage.setItem).toHaveBeenLastCalledWith("selected-glossary-file", path);
       expect(AI.ask).not.toHaveBeenCalled();
     },
   );

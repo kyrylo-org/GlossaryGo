@@ -32,6 +32,18 @@ describe("loadGlossary root schema", () => {
   });
 });
 
+test("rejects a non-empty flow-style terms list", async () => {
+  const path = await writeGlossary("terms: [{ term: API, definition: Interface }]\n");
+
+  await expect(loadGlossary(path)).rejects.toEqual(
+    new GlossaryError(
+      "unsupported-yaml",
+      "The glossary terms must be a block list with one `- term:` entry per item, not [ ... ] near line 1.",
+      1,
+    ),
+  );
+});
+
 describe("loadGlossary entry fields", () => {
   test("reports an unknown entry field even when it precedes required fields", async () => {
     const path = await writeGlossary("terms:\n  - category: Technical\n    term: API\n    definition: Interface\n");

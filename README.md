@@ -18,8 +18,8 @@ terms:
     definition: Application Programming Interface
 ```
 
-Root holds only `terms`; each entry only non-empty `term` and `definition`. `terms: []` is valid. Max 5 MiB, one
-document, no anchors/aliases/tags. Editor validation: [glossary.schema.json](glossary.schema.json).
+Root holds only `terms`; each entry only non-empty `term` and `definition`. `terms: []` is valid; otherwise `terms` must be a
+block list (`- term: ...`), not `terms: [...]`. Max 5 MiB, one document, no anchors/aliases/tags. Editor validation: [glossary.schema.json](glossary.schema.json).
 
 To start a new glossary, save your first entry with **Add Term** or **Quick Add Term**. With no file configured,
 GlossaryGo creates `glossary.yaml` in Raycast's support directory. Use **Select Glossary File** to activate an

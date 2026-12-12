@@ -10,7 +10,11 @@ describe("loadGlossary YAML documents", () => {
     const path = await writeGlossary("terms: [}\n");
 
     await expect(loadGlossary(path)).rejects.toEqual(
-      new GlossaryError("invalid-yaml", "The glossary contains invalid YAML near line 1.", 1),
+      new GlossaryError(
+        "invalid-yaml",
+        "The glossary contains invalid YAML near line 1. Please use a YAML 1.2 file.",
+        1,
+      ),
     );
   });
 
@@ -32,7 +36,11 @@ describe("loadGlossary unsupported YAML", () => {
     const path = await writeGlossary(source);
 
     await expect(loadGlossary(path)).rejects.toEqual(
-      new GlossaryError("unsupported-yaml", "The glossary uses an unsupported YAML construct near line 1.", 1),
+      new GlossaryError(
+        "unsupported-yaml",
+        "The glossary uses an unsupported YAML construct near line 1. Please use a YAML 1.2 file.",
+        1,
+      ),
     );
   });
 
@@ -47,7 +55,11 @@ describe("loadGlossary unsupported YAML", () => {
     const path = await writeGlossary(source);
 
     await expect(loadGlossary(path)).rejects.toEqual(
-      new GlossaryError("unsupported-yaml", `The glossary uses an unsupported YAML construct near line ${line}.`, line),
+      new GlossaryError(
+        "unsupported-yaml",
+        `The glossary uses an unsupported YAML construct near line ${line}. Please use a YAML 1.2 file.`,
+        line,
+      ),
     );
   });
 });

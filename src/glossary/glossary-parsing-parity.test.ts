@@ -13,7 +13,11 @@ const validationCases: ReadonlyArray<readonly [string, string, ExpectedGlossaryE
   [
     "malformed YAML before an unsupported directive",
     "%YAML 1.2\n---\nterms: [}\n",
-    { code: "invalid-yaml", line: 3, message: "The glossary contains invalid YAML near line 3." },
+    {
+      code: "invalid-yaml",
+      line: 3,
+      message: "The glossary contains invalid YAML near line 3. Please use a YAML 1.2 file.",
+    },
   ],
   [
     "multiple documents before an unsupported anchor",
@@ -30,7 +34,7 @@ const validationCases: ReadonlyArray<readonly [string, string, ExpectedGlossaryE
     {
       code: "unsupported-yaml",
       line: 1,
-      message: "The glossary uses an unsupported YAML construct near line 1.",
+      message: "The glossary uses an unsupported YAML construct near line 1. Please use a YAML 1.2 file.",
     },
   ],
   [

@@ -78,7 +78,7 @@ describe("applyGlossaryChange edit", () => {
     expect(next).toContain("# Definition comment");
   });
 
-  test("preserves larger entry spacing, comments, and blank lines inside multiline definitions", () => {
+  test("preserves comments and blank lines inside multiline definitions while collapsing entry gaps", () => {
     const source =
       "# Root note\nterms:\n  - term: API\n    definition: |-\n      first line\n\n      third line\n\n\n  # HTTP entry\n  - term: HTTP\n    definition: Protocol\n";
     const next = applyGlossaryChange(source, {
@@ -87,14 +87,18 @@ describe("applyGlossaryChange edit", () => {
       type: "edit",
     });
 
-    expect(next).toBe(source.replace("term: API", "term: Application API"));
+    expect(next).toBe(
+      source
+        .replace("term: API", "term: Application API")
+        .replace("third line\n\n\n  # HTTP", "third line\n\n  # HTTP"),
+    );
     expect(parseGlossarySource(next)).toEqual([
       { definition: "first line\n\nthird line", term: "Application API" },
       { definition: "Protocol", term: "HTTP" },
     ]);
   });
 
-  test("preserves blank lines after a comment attached before an entry", () => {
+  test("preserves blank lines after a comment and separates it from the previous entry", () => {
     const source =
       "terms:\n  - term: API\n    definition: Interface\n  # HTTP entry\n\n\n  - term: 'HTTP'\n    definition: \"Protocol\"\n";
     const next = applyGlossaryChange(source, {
@@ -103,7 +107,7 @@ describe("applyGlossaryChange edit", () => {
       type: "edit",
     });
 
-    expect(next).toBe(source.replace("definition: Interface", "definition: Updated"));
+    expect(next).toBe(source.replace("definition: Interface\n  # HTTP", "definition: Updated\n\n  # HTTP"));
     expect(parseGlossarySource(next)).toEqual([
       { definition: "Updated", term: "API" },
       { definition: "Protocol", term: "HTTP" },

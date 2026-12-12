@@ -55,7 +55,7 @@ describe("applyGlossaryChange delete", () => {
     ]);
   });
 
-  test("preserves a larger entry gap when deleting the entry after it", () => {
+  test("collapses a larger entry gap to one blank line when deleting the entry after it", () => {
     const source =
       "terms:\n  - term: Alpha\n    definition: First\n\n\n  - term: Remove\n    definition: Removed\n  - term: Zulu\n    definition: Last\n";
     const next = applyGlossaryChange(source, {
@@ -63,7 +63,7 @@ describe("applyGlossaryChange delete", () => {
       type: "delete",
     });
 
-    expect(next).toBe("terms:\n  - term: Alpha\n    definition: First\n\n\n  - term: Zulu\n    definition: Last\n");
+    expect(next).toBe("terms:\n  - term: Alpha\n    definition: First\n\n  - term: Zulu\n    definition: Last\n");
   });
 
   test("transfers one external gap when deleting a middle block entry", () => {
@@ -82,90 +82,7 @@ describe("applyGlossaryChange delete", () => {
     ]);
   });
 
-  test("preserves a standalone comment after deleting its whitespace-bearing inline owner first", () => {
-    const source =
-      "terms: [\n  { term: Remove, definition: Removed }, #\t\n\n  # Alpha entry\n\n  { term: 'Alpha', definition: \"First\" },\n  { term: 'Zulu', definition: \"Last\" }\n]\n";
-    const next = applyGlossaryChange(source, {
-      original: { definition: "Removed", term: "Remove" },
-      type: "delete",
-    });
-    const expected =
-      "terms:\n  [\n    # Alpha entry\n\n    { term: 'Alpha', definition: \"First\" },\n\n    { term: 'Zulu', definition: \"Last\" }\n  ]\n";
-
-    expect(next).toBe(expected);
-    expect(next).not.toContain("#\t");
-    expect(parseGlossarySource(next)).toEqual([
-      { definition: "First", term: "Alpha" },
-      { definition: "Last", term: "Zulu" },
-    ]);
-  });
-
-  test("preserves a standalone comment after deleting its whitespace-bearing inline owner in the middle", () => {
-    const source =
-      "terms: [\n  { term: 'Alpha', definition: \"First\" },\n  { term: Remove, definition: Removed }, #   \n\n  # Zulu entry\n\n  { term: 'Zulu', definition: \"Last\" }\n]\n";
-    const next = applyGlossaryChange(source, {
-      original: { definition: "Removed", term: "Remove" },
-      type: "delete",
-    });
-    const expected =
-      "terms:\n  [\n    { term: 'Alpha', definition: \"First\" },\n\n    # Zulu entry\n\n    { term: 'Zulu', definition: \"Last\" }\n  ]\n";
-
-    expect(next).toBe(expected);
-    expect(next).not.toContain("#   ");
-    expect(parseGlossarySource(next)).toEqual([
-      { definition: "First", term: "Alpha" },
-      { definition: "Last", term: "Zulu" },
-    ]);
-  });
-
-  test("preserves named item and terminal comments during an unrelated delete", () => {
-    const source =
-      "terms: [\n  { term: Remove, definition: Removed },\n  { term: Zulu, definition: Last } # item text\n  , # \n\n  # tail text\n]\n";
-    const next = applyGlossaryChange(source, {
-      original: { definition: "Removed", term: "Remove" },
-      type: "delete",
-    });
-    const expected = "terms:\n  [\n    { term: Zulu, definition: Last } # item text\n    , #\n  ]\n\n  # tail text\n";
-
-    expect(next).toBe(expected);
-    expect(parseGlossarySource(next)).toEqual([{ definition: "Last", term: "Zulu" }]);
-  });
-
-  test.each([
-    ["one", "\n\n"],
-    ["three", "\n\n\n\n"],
-  ])("preserves three external gaps and %s embedded gap after deleting a bare-comment owner", (_label, embeddedGap) => {
-    const source = `terms: [\n  { term: 'Alpha', definition: "First" },\n  { term: Remove, definition: Removed }, #\n\n\n\n  #${embeddedGap}  { term: 'Zulu', definition: "Last" }\n]\n`;
-    const next = applyGlossaryChange(source, {
-      original: { definition: "Removed", term: "Remove" },
-      type: "delete",
-    });
-    const expected = `terms:\n  [\n    { term: 'Alpha', definition: "First" },\n\n\n\n    #${embeddedGap}    { term: 'Zulu', definition: "Last" }\n  ]\n`;
-
-    expect(next).toBe(expected);
-    expect(next).not.toContain("}, #");
-    expect(parseGlossarySource(next)).toEqual([
-      { definition: "First", term: "Alpha" },
-      { definition: "Last", term: "Zulu" },
-    ]);
-
-    const repeated = applyGlossaryChange(next, {
-      original: parseGlossarySource(next)[1],
-      term: { definition: "Updated last", term: "Zulu" },
-      type: "edit",
-    });
-    const repeatedExpected = expected.replace('definition: "Last"', 'definition: "Updated last"');
-    expect(repeated).toBe(repeatedExpected);
-    expect(
-      applyGlossaryChange(repeated, {
-        original: parseGlossarySource(repeated)[1],
-        term: parseGlossarySource(repeated)[1],
-        type: "edit",
-      }),
-    ).toBe(repeatedExpected);
-  });
-
-  test("transfers only external gaps when deleting a commented middle entry", () => {
+  test("removes the deleted entry's comments and keeps one blank line before the next comment", () => {
     const source =
       "terms:\n  - term: Alpha\n    definition: First\n\n\n  # remove part one\n\n\n  # remove part two\n\n\n  - term: 'Remove'\n    definition: \"Removed\"\n\n  # Zulu entry\n\n\n  - term: 'Zulu'\n    definition: \"Last\"\n";
     const next = applyGlossaryChange(source, {
@@ -173,7 +90,7 @@ describe("applyGlossaryChange delete", () => {
       type: "delete",
     });
     const expected =
-      "terms:\n  - term: Alpha\n    definition: First\n\n\n  # Zulu entry\n\n\n  - term: 'Zulu'\n    definition: \"Last\"\n";
+      "terms:\n  - term: Alpha\n    definition: First\n\n  # Zulu entry\n\n\n  - term: 'Zulu'\n    definition: \"Last\"\n";
 
     expect(next).toBe(expected);
     expect(next).not.toContain("remove part");
@@ -190,7 +107,7 @@ describe("applyGlossaryChange delete", () => {
     expect(repeated).toBe(expected.replace('definition: "Last"', 'definition: "Updated last"'));
   });
 
-  test("preserves external and multi-paragraph comment gaps when deleting the first entry", () => {
+  test("keeps multi-paragraph comments but collapses entry gaps when deleting the first entry", () => {
     const source =
       "terms:\n  - term: Remove\n    definition: Removed\n\n\n  # alpha part one\n\n\n  # alpha part two\n\n\n  - term: 'Alpha'\n    definition: \"First\"\n  - term: Zulu\n    definition: Last\n";
     const next = applyGlossaryChange(source, {
@@ -198,7 +115,7 @@ describe("applyGlossaryChange delete", () => {
       type: "delete",
     });
     const expected =
-      "terms:\n  # alpha part one\n\n\n  # alpha part two\n\n\n  - term: 'Alpha'\n    definition: \"First\"\n\n\n  - term: Zulu\n    definition: Last\n";
+      "terms:\n  # alpha part one\n\n\n  # alpha part two\n\n\n  - term: 'Alpha'\n    definition: \"First\"\n\n  - term: Zulu\n    definition: Last\n";
 
     expect(next).toBe(expected);
     expect(parseGlossarySource(next)).toEqual([

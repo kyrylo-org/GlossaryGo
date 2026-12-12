@@ -78,13 +78,15 @@ test("keeps a successful pending copy through a reload failure and validates on 
 });
 
 test("records a completed pending copy against current entry identity after reload", () => {
-  const before = parseGlossarySource("terms: [{ term: API, definition: First }, { term: API, definition: Second }]\n");
+  const before = parseGlossarySource(
+    "terms:\n  - { term: API, definition: First }\n  - { term: API, definition: Second }\n",
+  );
   const after = parseGlossarySource(
-    "terms: [{ term: AAA, definition: Added }, { term: API, definition: First }, { term: API, definition: Second }]\n",
+    "terms:\n  - { term: AAA, definition: Added }\n  - { term: API, definition: First }\n  - { term: API, definition: Second }\n",
   );
   const current: GlossaryReducerState = { query: "", recentTerms: [], state: { status: "ready", terms: after } };
   expect(glossaryReducer(current, { term: before[1], type: "termUsed" }).recentTerms[0]).toBe(after[2]);
-  const removed = parseGlossarySource("terms: [{ term: API, definition: First }]\n");
+  const removed = parseGlossarySource("terms:\n  - { term: API, definition: First }\n");
   expect(
     glossaryReducer({ ...current, state: { status: "ready", terms: removed } }, { term: before[1], type: "termUsed" })
       .recentTerms,
