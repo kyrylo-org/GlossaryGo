@@ -3,12 +3,18 @@ import { isScalar, type LineCounter, parseAllDocuments, visit } from "yaml";
 import { GlossaryError } from "./glossary-error";
 import type { ParsedGlossaryDocument } from "./glossary-types";
 
+const YAML_VERSION_HINT = "Please use a YAML 1.2 file.";
+
 export const parseGlossaryDocument = (source: string, lineCounter: LineCounter): ParsedGlossaryDocument => {
   const documents = parseAllDocuments(source, { lineCounter, prettyErrors: false, strict: true });
   const parseError = documents.find((document) => document.errors.length > 0)?.errors[0];
   if (parseError) {
     const line = lineCounter.linePos(parseError.pos[0]).line;
-    throw new GlossaryError("invalid-yaml", `The glossary contains invalid YAML near line ${line}.`, line);
+    throw new GlossaryError(
+      "invalid-yaml",
+      `The glossary contains invalid YAML near line ${line}. ${YAML_VERSION_HINT}`,
+      line,
+    );
   }
 
   if (documents.length !== 1) {
@@ -57,7 +63,7 @@ export const rejectUnsupportedYaml = (
     const line = lineCounter.linePos(directiveOffset ?? warning?.pos[0] ?? 0).line;
     throw new GlossaryError(
       "unsupported-yaml",
-      `The glossary uses an unsupported YAML construct near line ${line}.`,
+      `The glossary uses an unsupported YAML construct near line ${line}. ${YAML_VERSION_HINT}`,
       line,
     );
   }
@@ -67,7 +73,7 @@ export const rejectUnsupportedYaml = (
     const line = lineCounter.linePos(unsupportedOffset).line;
     throw new GlossaryError(
       "unsupported-yaml",
-      `The glossary uses an unsupported YAML construct near line ${line}.`,
+      `The glossary uses an unsupported YAML construct near line ${line}. ${YAML_VERSION_HINT}`,
       line,
     );
   }
