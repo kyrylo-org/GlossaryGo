@@ -1,4 +1,4 @@
-import { isMap, isScalar, isSeq, type Node as YamlNode, type YAMLSeq } from "yaml";
+import { isSeq, type Node as YamlNode, type YAMLSeq } from "yaml";
 
 import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import type { Term } from "./glossary-types";
@@ -55,21 +55,13 @@ const applyExistingEntryChange = (
     return true;
   }
 
-  const entry = sequence.items[index];
   const normalizedTerm = normalizeTerm(change.term);
   if (normalizedTerm.term === terms[index].term && normalizedTerm.definition === terms[index].definition) {
     return false;
   }
-  if (isMap(entry)) {
-    const termScalar = entry.get("term", true);
-    const definitionScalar = entry.get("definition", true);
-    if (isScalar(termScalar) && isScalar(definitionScalar)) {
-      termScalar.value = normalizedTerm.term;
-      definitionScalar.value = normalizedTerm.definition;
-      return true;
-    }
-  }
-  throw new GlossaryError("invalid-schema", "The selected term must have string fields.");
+  sequence.setIn([index, "term"], normalizedTerm.term);
+  sequence.setIn([index, "definition"], normalizedTerm.definition);
+  return true;
 };
 
 export const applyGlossaryChange = (source: string, change: GlossaryChange): string => {
@@ -82,7 +74,7 @@ export const applyGlossaryChange = (source: string, change: GlossaryChange): str
   if (change.type === "add") {
     const term = normalizeTerm(change.term);
     sequence.flow = false;
-    document.addIn(["terms"], document.createNode(term));
+    sequence.add(document.createNode(term));
     sortTermsSequence(sequence, [...terms, term]);
   } else {
     const changed = applyExistingEntryChange(source, terms, sequence, change);
