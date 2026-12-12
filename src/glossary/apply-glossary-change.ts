@@ -27,7 +27,6 @@ const sortTermsSequence = (sequence: YAMLSeq<YamlNode>, terms: readonly Term[]):
     .map(({ node }) => node);
 };
 
-// One blank line between entries; larger hand-written gaps collapse on save.
 const separateTerms = (sequence: YAMLSeq<YamlNode>): void => {
   sequence.items.forEach((entry, index) => {
     entry.spaceBefore = index > 0;
