@@ -145,7 +145,7 @@ describe("valid glossary source", () => {
 
   test.each([
     ["case-insensitive", "API", "api"],
-    ["canonically equivalent", "éclair", "éclair"],
+    ["canonically equivalent", "éclair", "e\u0301clair"],
     ["Unicode case-equivalent", "ΟΣ", "οσ"],
   ])("keeps %s same-name entries independent", (_label, firstTerm, duplicateTerm) => {
     const source = `terms:\n  - term: ${firstTerm}\n    definition: First\n  - term: ${duplicateTerm}\n    definition: Second\n`;
