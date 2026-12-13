@@ -7,17 +7,12 @@ import type { EffectiveGlossaryTarget } from "../../glossary-repo/get-glossary-t
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
-import { getEquivalentCounts, getResultId, getResultSubtitle } from "./result-items";
+import { toSearchRow, type SearchRow } from "./result-items";
 import { EmptyGlossaryActions, NoMatchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
 import { TermActions } from "./term-actions";
 import { useGlossary, type CommandState } from "./use-glossary";
 
-type ResultItemProps = SearchActionsProps &
-  Readonly<{
-    id: string;
-    subtitle: string;
-    term: Term;
-  }>;
+type ResultItemProps = SearchActionsProps & SearchRow;
 
 const ResultItem = memo(({ id, subtitle, term, ...props }: ResultItemProps): ReactElement => {
   const definition = useMemo(() => renderPlainTextAsMarkdown(term.definition), [term.definition]);
@@ -33,22 +28,13 @@ const ResultItem = memo(({ id, subtitle, term, ...props }: ResultItemProps): Rea
 });
 
 const ResultSection = ({
-  matches,
+  rows,
   ...props
-}: SearchActionsProps & Readonly<{ matches: readonly Term[] }>): ReactElement => {
-  const resultItems = useMemo(() => {
-    const equivalentCounts = getEquivalentCounts(matches);
-    return matches.map((term, index) => ({
-      id: getResultId(term, index),
-      subtitle: getResultSubtitle(term, equivalentCounts[index], index),
-      term,
-    }));
-  }, [matches]);
-
+}: SearchActionsProps & Readonly<{ rows: readonly SearchRow[] }>): ReactElement => {
   return (
     <List.Section title="Terms" subtitle={props.isRecent ? "Recent terms first" : ""}>
-      {resultItems.map(({ id, subtitle, term }) => (
-        <ResultItem key={id} id={id} subtitle={subtitle} term={term} {...props} />
+      {rows.map((row) => (
+        <ResultItem key={row.id} {...row} {...props} />
       ))}
     </List.Section>
   );
@@ -66,10 +52,10 @@ const MissingGlossaryView = (props: SearchActionsProps): ReactElement => {
 
 const CommandContent = ({
   onReload,
-  matches,
+  rows,
   state,
   ...props
-}: SearchActionsProps & Readonly<{ matches: readonly Term[]; state: CommandState }>): ReactElement | null => {
+}: SearchActionsProps & Readonly<{ rows: readonly SearchRow[]; state: CommandState }>): ReactElement | null => {
   if (state.status === "error") {
     return (
       <List.EmptyView
@@ -98,7 +84,7 @@ const CommandContent = ({
     );
   }
 
-  if (matches.length === 0) {
+  if (rows.length === 0) {
     return (
       <List.EmptyView
         title="No Matching Terms"
@@ -108,12 +94,12 @@ const CommandContent = ({
     );
   }
 
-  return <ResultSection onReload={onReload} matches={matches} {...props} />;
+  return <ResultSection onReload={onReload} rows={rows} {...props} />;
 };
 
 const useResultSelection = (
   status: CommandState["status"],
-  terms: readonly Term[],
+  rows: readonly SearchRow[],
 ): Readonly<{
   onSelectionChange: (id: string | null) => void;
   selectedItemId: string;
@@ -124,9 +110,8 @@ const useResultSelection = (
       setSelection(id);
     }
   }, []);
-  const currentIds = terms.map(getResultId);
   const selectedItemId =
-    status === "ready" ? (currentIds.find((id) => id === selection) ?? currentIds[0] ?? "") : selection;
+    status === "ready" && !rows.some(({ id }) => id === selection) ? (rows[0]?.id ?? "") : selection;
   return { onSelectionChange, selectedItemId };
 };
 
@@ -139,7 +124,8 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
   const { createParent, glossaryFile, isRecent, query, recordTerm, reload, matches, setQuery, state } =
     useGlossary(target);
   const { pop } = useNavigation();
-  const { onSelectionChange, selectedItemId } = useResultSelection(state.status, matches);
+  const rows = useMemo(() => matches.map(toSearchRow), [matches]);
+  const { onSelectionChange, selectedItemId } = useResultSelection(state.status, rows);
   const openWithAvailable = useOpenWithAvailable(glossaryFile, state.status);
   const onSaved = useCallback(
     async (term: Term): Promise<void> => {
@@ -157,7 +143,7 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
   return (
     <List
       filtering={false}
-      isShowingDetail={state.status === "ready" && matches.length > 0}
+      isShowingDetail={state.status === "ready" && rows.length > 0}
       onSearchTextChange={setQuery}
       onSelectionChange={onSelectionChange}
       selectedItemId={selectedItemId}
@@ -175,7 +161,7 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
         onDeleteReload={reload}
         onReload={target.source === "preference" ? reopenSearch : reload}
         onSaved={onSaved}
-        matches={matches}
+        rows={rows}
         state={state}
       />
     </List>
