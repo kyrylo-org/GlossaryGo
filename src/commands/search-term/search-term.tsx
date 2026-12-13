@@ -8,7 +8,6 @@ import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { getEquivalentCounts, getResultId, getResultSubtitle } from "./result-items";
-import type { SearchResult } from "./search";
 import { EmptyGlossaryActions, NoMatchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
 import { TermActions } from "./term-actions";
 import { useGlossary, type CommandState } from "./use-glossary";
@@ -33,15 +32,18 @@ const ResultItem = memo(({ id, subtitle, term, ...props }: ResultItemProps): Rea
   );
 });
 
-const ResultSection = ({ result, ...props }: SearchActionsProps & Readonly<{ result: SearchResult }>): ReactElement => {
+const ResultSection = ({
+  matches,
+  ...props
+}: SearchActionsProps & Readonly<{ matches: readonly Term[] }>): ReactElement => {
   const resultItems = useMemo(() => {
-    const equivalentCounts = getEquivalentCounts(result.terms);
-    return result.terms.map((term, index) => ({
+    const equivalentCounts = getEquivalentCounts(matches);
+    return matches.map((term, index) => ({
       id: getResultId(term, index),
       subtitle: getResultSubtitle(term, equivalentCounts[index], index),
       term,
     }));
-  }, [result.terms]);
+  }, [matches]);
 
   return (
     <List.Section title="Terms" subtitle={props.isRecent ? "Recent terms first" : ""}>
@@ -64,10 +66,10 @@ const MissingGlossaryView = (props: SearchActionsProps): ReactElement => {
 
 const CommandContent = ({
   onReload,
-  result,
+  matches,
   state,
   ...props
-}: SearchActionsProps & Readonly<{ result: SearchResult; state: CommandState }>): ReactElement | null => {
+}: SearchActionsProps & Readonly<{ matches: readonly Term[]; state: CommandState }>): ReactElement | null => {
   if (state.status === "error") {
     return (
       <List.EmptyView
@@ -96,7 +98,7 @@ const CommandContent = ({
     );
   }
 
-  if (result.totalMatchCount === 0) {
+  if (matches.length === 0) {
     return (
       <List.EmptyView
         title="No Matching Terms"
@@ -106,7 +108,7 @@ const CommandContent = ({
     );
   }
 
-  return <ResultSection onReload={onReload} result={result} {...props} />;
+  return <ResultSection onReload={onReload} matches={matches} {...props} />;
 };
 
 const useResultSelection = (
@@ -134,10 +136,10 @@ const useOpenWithAvailable = (glossaryFile: string, status: CommandState["status
 const reopenSearch = (): Promise<void> => open(createDeeplink({ command: "search-term" }));
 
 const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarget }>): ReactElement => {
-  const { createParent, glossaryFile, isRecent, query, recordTerm, reload, result, setQuery, state } =
+  const { createParent, glossaryFile, isRecent, query, recordTerm, reload, matches, setQuery, state } =
     useGlossary(target);
   const { pop } = useNavigation();
-  const { onSelectionChange, selectedItemId } = useResultSelection(state.status, result.terms);
+  const { onSelectionChange, selectedItemId } = useResultSelection(state.status, matches);
   const openWithAvailable = useOpenWithAvailable(glossaryFile, state.status);
   const onSaved = useCallback(
     async (term: Term): Promise<void> => {
@@ -155,7 +157,7 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
   return (
     <List
       filtering={false}
-      isShowingDetail={state.status === "ready" && result.terms.length > 0}
+      isShowingDetail={state.status === "ready" && matches.length > 0}
       onSearchTextChange={setQuery}
       onSelectionChange={onSelectionChange}
       selectedItemId={selectedItemId}
@@ -173,7 +175,7 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
         onDeleteReload={reload}
         onReload={target.source === "preference" ? reopenSearch : reload}
         onSaved={onSaved}
-        result={result}
+        matches={matches}
         state={state}
       />
     </List>
