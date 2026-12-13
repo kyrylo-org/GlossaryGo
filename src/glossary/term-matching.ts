@@ -13,11 +13,15 @@ export const areTermsEquivalent = (left: string, right: string): boolean => {
 };
 
 export const normalizedTermStartsWith = (normalizedTerm: string, normalizedQuery: string): boolean => {
-  const characters = [...normalizedTerm];
-  return (
-    normalizedQuery.length === 0 ||
-    characters.some(
-      (_, index) => searchCollator.compare(characters.slice(0, index + 1).join(""), normalizedQuery) === 0,
-    )
-  );
+  if (normalizedQuery.length === 0) {
+    return true;
+  }
+  let prefix = "";
+  for (const character of normalizedTerm) {
+    prefix += character;
+    if (areNormalizedTermsEquivalent(prefix, normalizedQuery)) {
+      return true;
+    }
+  }
+  return false;
 };
