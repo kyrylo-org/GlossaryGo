@@ -153,6 +153,9 @@ describe("Add shortcut availability", () => {
       search(query);
     }
     const add = await screen.findByRole("button", { name: "Add Term" });
+    expect(screen.queryAllByRole("button", { name: "Select Glossary File" })).toHaveLength(
+      view === "empty" || view === "missing" ? 1 : 0,
+    );
     expect(JSON.parse(add.dataset.shortcut ?? "null")).toEqual({ key: "n", modifiers: ["cmd"] });
     for (const name of ["Edit Term", "Delete Term", "View Full Definition"]) {
       expect(screen.queryAllByRole("button", { name })).toHaveLength(hasSelection ? 1 : 0);

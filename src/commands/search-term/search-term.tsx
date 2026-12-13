@@ -8,7 +8,7 @@ import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { toSearchRow, type SearchRow } from "./result-items";
-import { EmptyGlossaryActions, NoMatchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
+import { EmptySearchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
 import { TermActions } from "./term-actions";
 import { useGlossary, type CommandState } from "./use-glossary";
 
@@ -45,13 +45,12 @@ const MissingGlossaryView = (props: SearchActionsProps): ReactElement => {
     <List.EmptyView
       title="Create Your Glossary"
       description={`No glossary exists at ${props.glossaryFile}. Add your first term to create it.`}
-      actions={<EmptyGlossaryActions {...props} />}
+      actions={<EmptySearchActions showFileSelection {...props} />}
     />
   );
 };
 
 const CommandContent = ({
-  onReload,
   rows,
   state,
   ...props
@@ -61,7 +60,7 @@ const CommandContent = ({
       <List.EmptyView
         title="Glossary Could Not Be Loaded"
         description={`${state.message}\n\nGlossary File: ${props.glossaryFile}`}
-        actions={<RecoveryActions {...props} onReload={onReload} />}
+        actions={<RecoveryActions {...props} />}
       />
     );
   }
@@ -71,7 +70,7 @@ const CommandContent = ({
   }
 
   if (state.status === "missing") {
-    return <MissingGlossaryView onReload={onReload} {...props} />;
+    return <MissingGlossaryView {...props} />;
   }
 
   if (state.terms.length === 0) {
@@ -79,7 +78,7 @@ const CommandContent = ({
       <List.EmptyView
         title="No Terms in Glossary"
         description={`Add a term to ${props.glossaryFile}.`}
-        actions={<EmptyGlossaryActions onReload={onReload} {...props} />}
+        actions={<EmptySearchActions showFileSelection {...props} />}
       />
     );
   }
@@ -89,12 +88,12 @@ const CommandContent = ({
       <List.EmptyView
         title="No Matching Terms"
         description={`Try fewer letters from the term name, in order.\n\nGlossary File: ${props.glossaryFile}`}
-        actions={<NoMatchActions onReload={onReload} {...props} />}
+        actions={<EmptySearchActions {...props} />}
       />
     );
   }
 
-  return <ResultSection onReload={onReload} rows={rows} {...props} />;
+  return <ResultSection rows={rows} {...props} />;
 };
 
 const useResultSelection = (
