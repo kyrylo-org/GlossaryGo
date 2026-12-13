@@ -164,7 +164,7 @@ describe("standalone Add Term command", () => {
     expect(raycastApiMocks.closeMainWindow).toHaveBeenCalledOnce();
 
     fireEvent.click(screen.getByRole("button", { name: "Add Another Term" }));
-    expectPristineForm();
+    expect(expectPristineForm()).not.toBe(initialTermField);
   });
 
   test("keeps both entered values and shows an actionable error when saving fails", async () => {
