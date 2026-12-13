@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import { glossaryRepo } from "../../glossary-repo/glossary-repo";
+import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
 import { StandaloneAddTermConfirmation } from "./standalone-add-term-confirmation";
 import { TermForm } from "../../components/term-form";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
@@ -18,7 +18,7 @@ const AddTermCommand = ({ glossaryTarget }: Readonly<{ glossaryTarget: GlossaryT
       createParent={glossaryTarget.createParent}
       focusTermOnMount
       glossaryFile={glossaryTarget.path}
-      openWithAvailable={glossaryRepo(glossaryTarget).exists()}
+      openWithAvailable={isExistingGlossaryFile(glossaryTarget.path)}
       mode="add"
       onSaved={setSavedTerm}
       submitTitle="Save Term"

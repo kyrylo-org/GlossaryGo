@@ -8,6 +8,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type * as RaycastUtils from "@raycast/utils";
+import * as glossaryPaths from "../../glossary-repo/glossary-paths";
 import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import Command from "./add-term";
 import { TermForm } from "../../components/term-form";
@@ -22,7 +23,6 @@ import {
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 
 const mocks = vi.hoisted(() => ({
-  existsChecks: vi.fn<(path: string) => void>(),
   glossaryTarget: { createParent: false, path: "/tmp/glossary.yaml" },
   saveGlossaryChange: vi.fn<(path: string, change: GlossaryChange) => Promise<void>>(),
 }));
@@ -44,10 +44,6 @@ vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
         ...glossary,
         add: async (term) => mocks.saveGlossaryChange(location.path, { term, type: "add" }),
         edit: async (original, term) => mocks.saveGlossaryChange(location.path, { original, term, type: "edit" }),
-        exists: (): boolean => {
-          mocks.existsChecks(location.path);
-          return glossary.exists();
-        },
       };
     },
   };
@@ -80,6 +76,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   cleanup();
+  vi.restoreAllMocks();
   await removeTemporaryDirectories();
 });
 
@@ -128,16 +125,17 @@ describe("standalone Add Term Open With action", () => {
 
   test("keeps Open With available without checking the file again as the form changes", async () => {
     mocks.glossaryTarget.path = await writeGlossary("terms: []\n", "legacy.yaml");
+    const exists = vi.spyOn(glossaryPaths, "isExistingGlossaryFile");
 
     render(<Command />);
     await screen.findByTestId("term");
-    expect(mocks.existsChecks).toHaveBeenCalledTimes(1);
+    expect(exists).toHaveBeenCalledTimes(1);
 
     fireEvent.change(screen.getByTestId("term"), { target: { value: "Synthetic term" } });
     fireEvent.change(screen.getByTestId("definition"), { target: { value: "Synthetic definition" } });
 
     expect(screen.getByRole("button", { name: "Open Glossary With…" }).dataset.path).toBe(mocks.glossaryTarget.path);
-    expect(mocks.existsChecks).toHaveBeenCalledTimes(1);
+    expect(exists).toHaveBeenCalledTimes(1);
   });
 });
 

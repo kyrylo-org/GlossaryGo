@@ -10,6 +10,7 @@ import {
 } from "@raycast/api";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
+import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { GlossaryError } from "../../glossary/glossary-error";
 import { selectGlossaryFile } from "../../glossary-repo/select-glossary-file";
@@ -90,7 +91,7 @@ export default function Command(): ReactElement {
       message = "Open this command from Finder with one file selected, or choose a file manually.";
     } else if (items.length !== 1) {
       message = "Select exactly one file in Finder and try again.";
-    } else if (glossaryRepo({ path: items[0].path }).exists()) {
+    } else if (isExistingGlossaryFile(items[0].path)) {
       chooseFile([items[0].path]);
       return;
     } else {

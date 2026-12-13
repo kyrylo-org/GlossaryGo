@@ -4,7 +4,7 @@ import { memo, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { EffectiveGlossaryTarget } from "../../glossary-repo/get-glossary-target";
-import { glossaryRepo } from "../../glossary-repo/glossary-repo";
+import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { toSearchRow, type SearchRow } from "./result-items";
@@ -115,7 +115,7 @@ const useResultSelection = (
 };
 
 const useOpenWithAvailable = (glossaryFile: string, status: CommandState["status"]): boolean =>
-  useMemo(() => status !== "missing" && glossaryRepo({ path: glossaryFile }).exists(), [glossaryFile, status]);
+  useMemo(() => status !== "missing" && isExistingGlossaryFile(glossaryFile), [glossaryFile, status]);
 
 const reopenSearch = (): Promise<void> => open(createDeeplink({ command: "search-term" }));
 
