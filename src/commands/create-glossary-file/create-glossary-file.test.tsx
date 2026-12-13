@@ -94,6 +94,40 @@ describe("Glossary selection recovery", () => {
   });
 });
 
+describe("Retrying glossary activation", () => {
+  const failActivation = async (): Promise<string> => {
+    const path = await writeGlossary("terms: []\n", "retry.yaml");
+    render(<Command />);
+    fireEvent.change(screen.getByTestId("glossary-file"), { target: { value: path } });
+    await screen.findByText("Valid glossary: 0 terms. Choose Use This Glossary to activate it.");
+    vi.mocked(LocalStorage.setItem).mockRejectedValueOnce(new Error("private storage error"));
+    fireEvent.click(screen.getByRole("button", { name: "Use This Glossary" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Could not activate this file. Your active glossary is unchanged. Try again.",
+    );
+    return path;
+  };
+
+  test("keeps the preview and retries a failed storage write without reselection", async () => {
+    const active = await writeGlossary("terms: []\n", "active.yaml");
+    await selectGlossaryFile(active);
+    const path = await failActivation();
+    expect(await getSelectedGlossaryFile()).toBe(active);
+    fireEvent.click(screen.getByRole("button", { name: "Use This Glossary" }));
+    await screen.findByRole("heading", { name: "Glossary File Selected" });
+    expect(await getSelectedGlossaryFile()).toBe(path);
+  });
+
+  test("rejects a file changed between the failed write and retry", async () => {
+    const path = await failActivation();
+    await writeFile(path, "terms: [broken\n");
+    fireEvent.click(screen.getByRole("button", { name: "Use This Glossary" }));
+    await screen.findByText(/Choose another existing YAML glossary/);
+    expect(LocalStorage.setItem).toHaveBeenCalledOnce();
+    expect(await getSelectedGlossaryFile()).toBeUndefined();
+  });
+});
+
 describe("closing during activation", () => {
   test("cancels a pending validation without activating the candidate", async () => {
     const active = await writeGlossary("terms: []\n", "active.yaml");
