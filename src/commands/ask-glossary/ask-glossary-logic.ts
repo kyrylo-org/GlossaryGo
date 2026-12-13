@@ -1,4 +1,4 @@
-import { buildAskGlossaryPrompt, MAX_ASK_QUESTION_CHARACTERS } from "./ask-glossary-context";
+import { buildAskGlossaryPrompt, MAX_ASK_QUESTION_CHARACTERS, questionError } from "./ask-glossary-context";
 import { GlossaryError } from "../../glossary/glossary-error";
 import type { Term } from "../../glossary/glossary-types";
 
@@ -65,10 +65,9 @@ export const runAskGlossary = async (options: RunAskGlossaryOptions): Promise<As
     return { status: "cancelled" };
   }
 
-  const questionCheck = buildAskGlossaryPrompt(options.question, []);
-  if (questionCheck.status === "rejected" && questionCheck.reason !== "empty-glossary") {
-    const isEmpty = questionCheck.reason === "empty-question";
-    return failed("question", isEmpty ? failureMessages.emptyQuestion : failureMessages.questionTooLong);
+  const reason = questionError(options.question);
+  if (reason) {
+    return promptFailure(reason);
   }
 
   if (!options.canAccessAi()) {
