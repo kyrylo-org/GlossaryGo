@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import { applyGlossaryChange } from "./apply-glossary-change";
+import { getEntryIdentity } from "./entry-identity";
 import { parseGlossarySource } from "./glossary";
+import { parseValidatedGlossarySource } from "./validated-glossary-source";
 
 describe("applyGlossaryChange serialized size", () => {
   test("accepts a serialized add exactly at the UTF-8 byte limit", () => {
@@ -62,6 +64,19 @@ const duplicateSource =
   "terms:\n  - term: API # first\n    definition: Same\n  - term: API # second\n    definition: Same\n";
 
 describe("captured duplicate entry identity", () => {
+  test("captures duplicate identities only for loaded terms", () => {
+    const validated = parseValidatedGlossarySource(duplicateSource).terms;
+    expect(getEntryIdentity(validated[1])).toBeUndefined();
+
+    const loaded = parseGlossarySource(duplicateSource);
+    expect(getEntryIdentity(loaded[1])).toMatchObject({
+      equivalentCount: 2,
+      identicalCount: 2,
+      index: 1,
+      source: duplicateSource,
+    });
+  });
+
   test("edits and deletes only the selected identical sibling", () => {
     const selected = parseGlossarySource(duplicateSource)[1];
     const edited = applyGlossaryChange(duplicateSource, {

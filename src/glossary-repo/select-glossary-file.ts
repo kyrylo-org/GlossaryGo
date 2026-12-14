@@ -1,26 +1,55 @@
 import { LocalStorage, getPreferenceValues } from "@raycast/api";
 
+import { throwIfGlossaryLoadCancelled } from "../glossary/glossary-load-cancellation";
 import { glossaryRepo } from "./glossary-repo";
+import { hasGlossaryExtension } from "./has-glossary-extension";
 
-const selectedFileKey = "selected-glossary-file";
-const preferenceAtSelectionKey = "glossary-file-preference-at-selection";
-
+const selectionKey = "glossary-file-selection";
 const configuredGlossaryFile = (): string => getPreferenceValues<{ glossaryFile?: string }>().glossaryFile ?? "";
 
-// Changing the Glossary File preference after selecting a file makes the preference win.
-export const getSelectedGlossaryFile = async (): Promise<string | undefined> => {
-  const [path, preferenceAtSelection] = await Promise.all([
-    LocalStorage.getItem<string>(selectedFileKey),
-    LocalStorage.getItem<string>(preferenceAtSelectionKey),
-  ]);
-  if ((preferenceAtSelection ?? "") !== configuredGlossaryFile()) {
-    return;
+type Selection = Readonly<{ path: string | undefined; preference: string }>;
+
+const parseSelection = (stored: LocalStorage.Value): Selection => {
+  let selection: unknown;
+  try {
+    selection = typeof stored === "string" ? JSON.parse(stored) : null;
+  } catch {
+    throw new Error("Invalid Glossary File selection");
   }
-  return path;
+  if (
+    !selection ||
+    typeof selection !== "object" ||
+    !("version" in selection) ||
+    selection.version !== 1 ||
+    !("path" in selection) ||
+    typeof selection.path !== "string" ||
+    !hasGlossaryExtension(selection.path) ||
+    !("preference" in selection) ||
+    typeof selection.preference !== "string"
+  ) {
+    throw new Error("Invalid Glossary File selection");
+  }
+  return { path: selection.path, preference: selection.preference };
+};
+
+const readLegacySelection = async (): Promise<Selection> => {
+  const [path, preference] = await Promise.all([
+    LocalStorage.getItem<string>("selected-glossary-file"),
+    LocalStorage.getItem<string>("glossary-file-preference-at-selection"),
+  ]);
+  return { path, preference: preference ?? "" };
+};
+
+export const getSelectedGlossaryFile = async (): Promise<string | undefined> => {
+  const stored = await LocalStorage.getItem(selectionKey);
+  const selection = typeof stored === "undefined" ? await readLegacySelection() : parseSelection(stored);
+  if (selection.preference === configuredGlossaryFile()) {
+    return selection.path;
+  }
 };
 
 export const selectGlossaryFile = async (path: string, signal?: AbortSignal): Promise<void> => {
   await glossaryRepo({ path }).load(signal);
-  await LocalStorage.setItem(preferenceAtSelectionKey, configuredGlossaryFile());
-  await LocalStorage.setItem(selectedFileKey, path);
+  throwIfGlossaryLoadCancelled(signal);
+  await LocalStorage.setItem(selectionKey, JSON.stringify({ path, preference: configuredGlossaryFile(), version: 1 }));
 };

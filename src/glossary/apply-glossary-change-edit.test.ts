@@ -12,6 +12,17 @@ describe("applyGlossaryChange edit", () => {
     expect(applyGlossaryChange(source, { original, term: { ...original }, type: "edit" })).toBe(source);
   });
 
+  test("keeps the BOM, quotes, block style and inline comments when changing both fields", () => {
+    const source = "\uFEFFterms:\n  - term: 'API' # name\n    definition: |- # explanation\n      old\n      line\n";
+    const next = applyGlossaryChange(source, {
+      original: parseGlossarySource(source)[0],
+      term: { definition: "new\nline", term: "HTTP" },
+      type: "edit",
+    });
+
+    expect(next).toBe(source.replace("API", "HTTP").replace("old", "new"));
+  });
+
   test("separates adjacent entries with an empty line after editing", () => {
     const source = "terms:\n  - term: API\n    definition: Old\n  - term: HTTP\n    definition: Protocol\n";
     const next = applyGlossaryChange(source, {

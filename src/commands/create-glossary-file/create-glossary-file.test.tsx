@@ -41,7 +41,7 @@ describe("Select Glossary File command", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use This Glossary" }));
     expect(await screen.findByRole("heading", { name: "Glossary File Selected" })).toBeTruthy();
     await expect(getSelectedGlossaryFile()).resolves.toBe(path);
-    expect(LocalStorage.setItem).toHaveBeenLastCalledWith("selected-glossary-file", path);
+    expect(LocalStorage.setItem).toHaveBeenCalledTimes(1);
   });
 });
 
