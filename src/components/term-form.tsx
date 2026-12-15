@@ -63,6 +63,18 @@ const showSaveFailure = async (props: TermFormProps, error: unknown): Promise<vo
   });
 };
 
+const saveTerm = async (props: TermFormProps, term: Term): Promise<void> => {
+  const glossary = glossaryRepo({
+    createParent: props.mode === "add" && props.createParent === true,
+    path: props.glossaryFile,
+  });
+  if (props.mode === "add") {
+    await glossary.add(term);
+  } else {
+    await glossary.edit(props.original, term);
+  }
+};
+
 type TermFormModel = Pick<ReturnType<typeof useForm<Term>>, "handleSubmit" | "itemProps"> &
   Readonly<{ isSubmitting: boolean }>;
 
@@ -77,34 +89,30 @@ const useTermForm = (props: TermFormProps): TermFormModel => {
       }
       submitting.current = true;
       setIsSubmitting(true);
-      const term = termFromValues(values);
       try {
-        const glossary = glossaryRepo({
-          createParent: props.mode === "add" && props.createParent === true,
-          path: props.glossaryFile,
-        });
-        if (props.mode === "add") {
-          await glossary.add(term);
-        } else {
-          await glossary.edit(props.original, term);
+        const term = termFromValues(values);
+        try {
+          await saveTerm(props, term);
+        } catch (error: unknown) {
+          await showSaveFailure(props, error).catch(() => null);
+          // Released only on failure: resubmitting a saved term would add it twice.
+          submitting.current = false;
+          return false;
         }
-      } catch (error: unknown) {
-        await showSaveFailure(props, error).catch(() => null);
-        submitting.current = false;
-        setIsSubmitting(false);
-        return false;
-      }
 
-      await showToast({
-        style: Toast.Style.Success,
-        title: props.mode === "add" ? "Term Added" : "Term Updated",
-      }).catch(() => null);
-      try {
-        await props.onSaved(term);
-      } catch {
-        await showPostSaveFailure();
+        await showToast({
+          style: Toast.Style.Success,
+          title: props.mode === "add" ? "Term Added" : "Term Updated",
+        }).catch(() => null);
+        try {
+          await props.onSaved(term);
+        } catch {
+          await showPostSaveFailure();
+        }
+        return true;
+      } finally {
+        setIsSubmitting(false);
       }
-      return true;
     },
     validation: {
       term: (value) => validateTermField("term", value ?? ""),

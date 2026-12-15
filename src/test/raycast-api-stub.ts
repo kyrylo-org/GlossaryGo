@@ -143,7 +143,8 @@ export const Detail = ({
     actions,
   );
 export const Form = Object.assign(
-  ({ actions, children }: ContainerProps): ReactElement => createElement("section", {}, children, actions),
+  ({ actions, children, isLoading }: ContainerProps & Readonly<{ isLoading?: boolean }>): ReactElement =>
+    createElement("section", { "data-loading": isLoading }, children, actions),
   {
     Description: ({ text, title }: Readonly<{ text: string; title?: string }>): ReactElement =>
       createElement("p", {}, title ? createElement("strong", {}, title) : null, text),

@@ -286,3 +286,28 @@ describe("Edit Term form recovery", () => {
     });
   });
 });
+
+describe("Term form after a saved term cannot be refreshed", () => {
+  test("stops loading without allowing the saved term to be added twice", async () => {
+    mocks.saveGlossaryChange.mockResolvedValue();
+    render(
+      <TermForm
+        glossaryFile="/tmp/glossary.yaml"
+        mode="add"
+        onSaved={vi.fn<() => Promise<void>>().mockRejectedValue(new Error("reload failed"))}
+      />,
+    );
+    const isLoading = (): string | undefined => screen.getByTestId("term").closest("section")?.dataset.loading;
+    fireEvent.change(screen.getByTestId("term"), { target: { value: "API" } });
+    fireEvent.change(screen.getByTestId("definition"), { target: { value: "Interface" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add Term" }));
+    expect(isLoading()).toBe("true");
+    await waitFor(() =>
+      expect(raycastApiMocks.showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Term Saved" })),
+    );
+    await waitFor(() => expect(isLoading()).toBe("false"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Term" }));
+    expect(mocks.saveGlossaryChange).toHaveBeenCalledOnce();
+  });
+});
