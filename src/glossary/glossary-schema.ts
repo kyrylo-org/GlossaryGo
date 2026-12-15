@@ -7,6 +7,8 @@ type Path = ReadonlyArray<string | number>;
 type Fail = (code: GlossaryErrorCode, message: string, path: Path, key?: string) => GlossaryError;
 
 const ROOT_MESSAGE = "The glossary root must contain exactly one terms sequence";
+const ROOT_FIELDS: ReadonlySet<string> = new Set(["terms"]);
+const ENTRY_FIELDS: ReadonlySet<string> = new Set(["term", "definition"]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -27,7 +29,7 @@ const createFail =
 
 const getExactFields = (
   value: unknown,
-  fields: readonly string[],
+  fields: ReadonlySet<string>,
   path: Path,
   message: string,
   fail: Fail,
@@ -35,11 +37,12 @@ const getExactFields = (
   if (!isRecord(value)) {
     throw fail("invalid-schema", message, path);
   }
-  const unknownKey = Object.keys(value).find((key) => !fields.includes(key));
+  const keys = Object.keys(value);
+  const unknownKey = keys.find((key) => !fields.has(key));
   if (typeof unknownKey === "string") {
     throw fail("invalid-schema", message, path, unknownKey);
   }
-  if (!fields.every((field) => Object.hasOwn(value, field))) {
+  if (keys.length !== fields.size) {
     throw fail("invalid-schema", message, path);
   }
   return value;
@@ -50,7 +53,7 @@ const parseEntry = (value: unknown, index: number, fail: Fail): Term => {
   const entryName = `Entry ${index + 1}`;
   const { definition, term } = getExactFields(
     value,
-    ["term", "definition"],
+    ENTRY_FIELDS,
     path,
     `${entryName} must contain exactly the term and definition fields`,
     fail,
@@ -70,7 +73,7 @@ const parseEntry = (value: unknown, index: number, fail: Fail): Term => {
 export const parseGlossaryTerms = (document: ParsedGlossaryDocument, lineCounter: LineCounter): readonly Term[] => {
   const fail = createFail(document, lineCounter);
   const root: unknown = document.toJS();
-  const { terms } = getExactFields(root, ["terms"], [], ROOT_MESSAGE, fail);
+  const { terms } = getExactFields(root, ROOT_FIELDS, [], ROOT_MESSAGE, fail);
   if (!Array.isArray(terms)) {
     throw fail("invalid-schema", ROOT_MESSAGE, ["terms"]);
   }
