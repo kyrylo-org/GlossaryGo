@@ -92,7 +92,7 @@
     "@raycast/eslint-config": "^2.2.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "@typescript/typescript6": "^6.0.2",
