@@ -1,5 +1,15 @@
 {
   "$schema": "https://react.doctor/schema/config.json",
+  "categories": {
+    "Accessibility": "error",
+    "Bugs": "error",
+    "Maintainability": "error",
+    "Performance": "error",
+    "Security": "error"
+  },
+  "buckets": {
+    "compiler-cleanup": "error"
+  },
   "rules": {
     "react-doctor/unused-file": "error",
     "react-doctor/unused-export": "error",
