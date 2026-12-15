@@ -13,6 +13,7 @@ const raycastConfig = require("@raycast/eslint-config");
 const noComments = require("eslint-plugin-no-comments");
 const promise = require("eslint-plugin-promise");
 const react = require("eslint-plugin-react");
+const { default: reactDoctor } = require("eslint-plugin-react-doctor");
 const reactHooks = require("eslint-plugin-react-hooks");
 const reactRefreshModule = require("eslint-plugin-react-refresh");
 const unicornModule = require("eslint-plugin-unicorn");
@@ -33,6 +34,15 @@ module.exports = defineConfig([
   {
     ...reactHooks.configs.flat.recommended,
     files: typescriptFiles,
+  },
+  {
+    ...reactDoctor.configs.recommended,
+    files: typescriptFiles,
+    rules: {
+      ...reactDoctor.configs.recommended.rules,
+      "react-doctor/no-usememo-simple-expression": "error",
+      "react-doctor/prefer-module-scope-static-value": "error",
+    },
   },
   {
     ignores: ["dist/**", "node_modules/**"],
