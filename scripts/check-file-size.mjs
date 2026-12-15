@@ -3,9 +3,7 @@
 // are estimated as bytes / 4. Run with --help for modes and hook setup.
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
-import { createRequire } from "node:module";
 import { extname, join, relative } from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const pragma = "@ratchet-files-ignore";
@@ -24,9 +22,8 @@ and no prose language (.md is not source). Files marked linguist-generated
 or linguist-vendored in the staged .gitattributes are skipped, and so is a
 file with ${pragma} in a comment in its first ${pragmaLines} lines,
 followed by why splitting it would cost more than it saves. Language data
-comes from the linguist-languages package, resolved from the repository,
-else from beside this script. Bun fetches it in a repository without
-node_modules.
+comes from the linguist-languages package, a dev dependency of this
+repository.
 
 The default budget is 8,000 tokens. Exit 1 means a file broke the budget.
 
@@ -78,17 +75,10 @@ const git = (args, input) =>
   });
 const root = git(["rev-parse", "--show-toplevel"]).trim();
 
-// Resolved from the repository, so the hook runs its pinned version; failing
-// that, from beside this script, where an audit before setup can install it.
 let languages;
-for (const base of [join(root, "package.json"), import.meta.url]) {
-  try {
-    const require = createRequire(base);
-    languages = await import(pathToFileURL(require.resolve("linguist-languages")).href);
-    break;
-  } catch {}
-}
-if (!languages) {
+try {
+  languages = await import("linguist-languages");
+} catch {
   console.error("check-file-size: install linguist-languages as a dev dependency of this repository.");
   process.exit(1);
 }

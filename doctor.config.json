@@ -1,0 +1,23 @@
+{
+  "$schema": "https://react.doctor/schema/config.json",
+  "categories": {
+    "Accessibility": "error",
+    "Bugs": "error",
+    "Maintainability": "error",
+    "Performance": "error",
+    "Security": "error"
+  },
+  "buckets": {
+    "compiler-cleanup": "error"
+  },
+  "rules": {
+    "react-doctor/unused-file": "error",
+    "react-doctor/unused-export": "error",
+    "react-doctor/unused-type": "error",
+    "react-doctor/unused-dependency": "error",
+    "react-doctor/unused-dev-dependency": "error",
+    "react-doctor/circular-dependency": "error",
+    "react-doctor/no-usememo-simple-expression": "error",
+    "react-doctor/prefer-module-scope-static-value": "error"
+  }
+}

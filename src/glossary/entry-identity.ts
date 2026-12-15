@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import "./glossary";
 import { areNormalizedTermsEquivalent, compareNormalizedTerms, normalizeTermName } from "./term-matching";
 import type { Term } from "./glossary-types";
 

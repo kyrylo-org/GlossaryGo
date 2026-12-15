@@ -70,5 +70,4 @@ const readSnapshot = async (path: string): Promise<GlossaryFileSnapshot> => {
   }
 };
 
-// Exported so tests can inject individual file-system failures.
 export const glossaryFileSystem = Object.assign(fileOperations, { readSnapshot });

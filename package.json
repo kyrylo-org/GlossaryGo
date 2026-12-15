@@ -98,14 +98,17 @@
     "@typescript/typescript6": "^6.0.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.16.0",
+    "eslint-plugin-no-comments": "^1.2.1",
     "eslint-plugin-promise": "^7.3.0",
     "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-doctor": "0.9.23",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "eslint-plugin-unicorn": "^81.0.0",
     "jsdom": "^31.2.0",
     "linguist-languages": "9.6.0",
     "prettier": "^3.10.2",
+    "react-doctor": "0.9.23",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
@@ -113,15 +116,16 @@
     "build": "ray build",
     "dev": "ray develop",
     "rebuild": "bun run build && bun run dev",
-    "fix-lint": "node scripts/ray-lint.mjs --fix",
-    "lint": "node scripts/ray-lint.mjs",
+    "fix-lint": "eslint --fix --max-warnings 0 src",
+    "lint": "ray lint",
     "prepublishOnly": "echo \"\\n\\nIt seems like you are trying to publish the Raycast extension to npm.\\n\\nIf you did intend to publish it to npm, remove the \\`prepublishOnly\\` script and rerun \\`npm publish\\` again.\\nIf you wanted to publish it to the Raycast Store instead, use \\`npm run publish\\` instead.\\n\\n\" && exit 1",
     "publish": "bunx @raycast/api@latest publish",
     "test": "vitest run",
     "format": "prettier --write .",
     "check:format": "prettier --check .",
     "check:files": "node scripts/check-file-size.mjs --all",
-    "prepare": "node scripts/install-hooks.mjs"
+    "prepare": "node scripts/install-hooks.mjs",
+    "react-doctor": "react-doctor"
   },
   "knip": {
     "ignoreDependencies": [

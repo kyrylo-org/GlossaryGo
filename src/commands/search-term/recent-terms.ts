@@ -32,12 +32,12 @@ export const resolveRecentTerm = (entry: Term, terms: readonly Term[]): Term | n
 };
 
 export const resolveRecentTerms = (history: readonly Term[], terms: readonly Term[]): readonly Term[] => {
-  const resolved: Term[] = [];
+  const resolved = new Set<Term>();
   for (const entry of history) {
     const match = resolveRecentTerm(entry, terms);
-    if (match && !resolved.includes(match)) {
-      resolved.push(match);
+    if (match) {
+      resolved.add(match);
     }
   }
-  return resolved;
+  return [...resolved];
 };

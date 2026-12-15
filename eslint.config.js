@@ -10,8 +10,10 @@ const { defineConfig } = require("eslint/config");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
 const tsParser = require("@typescript-eslint/parser");
 const raycastConfig = require("@raycast/eslint-config");
+const noComments = require("eslint-plugin-no-comments");
 const promise = require("eslint-plugin-promise");
 const react = require("eslint-plugin-react");
+const { default: reactDoctor } = require("eslint-plugin-react-doctor");
 const reactHooks = require("eslint-plugin-react-hooks");
 const reactRefreshModule = require("eslint-plugin-react-refresh");
 const unicornModule = require("eslint-plugin-unicorn");
@@ -34,6 +36,15 @@ module.exports = defineConfig([
     files: typescriptFiles,
   },
   {
+    ...reactDoctor.configs.recommended,
+    files: typescriptFiles,
+    rules: {
+      ...reactDoctor.configs.recommended.rules,
+      "react-doctor/no-usememo-simple-expression": "error",
+      "react-doctor/prefer-module-scope-static-value": "error",
+    },
+  },
+  {
     ignores: ["dist/**", "node_modules/**"],
   },
   {
@@ -50,6 +61,7 @@ module.exports = defineConfig([
     },
     plugins: {
       "@typescript-eslint": tsPlugin,
+      "no-comments": noComments,
       promise,
       "react-refresh": reactRefresh,
       unicorn,
@@ -57,7 +69,6 @@ module.exports = defineConfig([
     },
     rules: {
       "array-callback-return": "error",
-      "capitalized-comments": "error",
       complexity: "error",
       curly: "error",
       "default-case-last": "error",
@@ -147,6 +158,12 @@ module.exports = defineConfig([
       "@typescript-eslint/require-await": "error",
       "@typescript-eslint/restrict-plus-operands": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
+      "no-comments/disallowComments": [
+        "error",
+        {
+          allow: ["eslint-", "@ts-expect-error", "@vitest-environment", "@ratchet-files-ignore", "/ <reference"],
+        },
+      ],
       "promise/always-return": "error",
       "promise/avoid-new": "error",
       "promise/catch-or-return": "error",

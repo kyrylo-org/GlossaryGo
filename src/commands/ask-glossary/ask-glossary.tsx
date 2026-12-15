@@ -142,13 +142,13 @@ export const AskGlossaryCommand = ({
   );
 };
 
-export default function Command(): ReactElement {
-  const askAi: AskGlossaryAi = async (prompt, { onData, signal }) => {
-    const stream = AI.ask(prompt, { creativity: "none", signal });
-    stream.on("data", onData);
-    return stream;
-  };
+const askAi: AskGlossaryAi = async (prompt, { onData, signal }) => {
+  const stream = AI.ask(prompt, { creativity: "none", signal });
+  stream.on("data", onData);
+  return stream;
+};
 
+export default function Command(): ReactElement {
   return (
     <AskGlossaryCommand
       dependencies={{
