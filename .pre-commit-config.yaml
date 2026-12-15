@@ -46,15 +46,9 @@ repos:
         entry: node_modules/.bin/prettier --write --ignore-unknown
         language: unsupported
         types: [text]
-      - id: eslint
-        name: eslint
-        entry: node_modules/.bin/eslint --fix --max-warnings 0
-        language: unsupported
-        files: ^src/.*\.tsx?$
-        require_serial: true
-      - id: ray-lint
-        name: ray lint
-        entry: node scripts/ray-lint.mjs
+      - id: lint
+        name: lint
+        entry: bun run lint
         language: unsupported
         files: ^(src/|assets/|package\.json$)
         pass_filenames: false
