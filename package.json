@@ -121,7 +121,8 @@
     "format": "prettier --write .",
     "check:format": "prettier --check .",
     "check:files": "node scripts/check-file-size.mjs --all",
-    "prepare": "node scripts/install-hooks.mjs"
+    "prepare": "node scripts/install-hooks.mjs",
+    "doctor": "npx react-doctor@latest"
   },
   "knip": {
     "ignoreDependencies": [
