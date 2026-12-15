@@ -9,6 +9,12 @@
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && { bun run lint && bun run build; } >&2 || exit 2",
             "timeout": 300,
             "statusMessage": "Linting and building..."
+          },
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && bun run doctor -y --no-telemetry --scope changed --include-untracked --blocking warning --no-color >&2 || exit 2",
+            "timeout": 120,
+            "statusMessage": "Running React Doctor..."
           }
         ]
       }

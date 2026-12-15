@@ -21,6 +21,12 @@
             "command": "npm run lint && npm run test && npm run build",
             "timeout": 300,
             "statusMessage": "Running lint tests and building..."
+          },
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && bun run doctor -y --no-telemetry --scope changed --include-untracked --blocking warning --no-color >&2 || exit 2",
+            "timeout": 120,
+            "statusMessage": "Running React Doctor..."
           }
         ]
       }
