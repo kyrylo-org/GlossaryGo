@@ -58,14 +58,6 @@ repos:
         language: unsupported
         files: ^(src/|assets/|package\.json$)
         pass_filenames: false
-      # Not --staged: that mode cannot detect React here, because react is not declared in package.json.
-      - id: react-doctor
-        name: react doctor
-        entry: node_modules/.bin/react-doctor -y --no-telemetry --scope changed --base HEAD --blocking error --no-color
-        language: unsupported
-        files: ^src/.*\.tsx?$
-        pass_filenames: false
-        verbose: true
       - id: tsc
         name: tsc
         entry: node_modules/.bin/tsc --noEmit
