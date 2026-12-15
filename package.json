@@ -106,6 +106,7 @@
     "jsdom": "^31.2.0",
     "linguist-languages": "9.6.0",
     "prettier": "^3.10.2",
+    "react-doctor": "0.9.23",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
@@ -122,7 +123,7 @@
     "check:format": "prettier --check .",
     "check:files": "node scripts/check-file-size.mjs --all",
     "prepare": "node scripts/install-hooks.mjs",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "react-doctor"
   },
   "knip": {
     "ignoreDependencies": [
