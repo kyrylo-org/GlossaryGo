@@ -2,7 +2,7 @@ import { Action, ActionPanel, getApplications, Icon, List, open, showInFinder, s
 import type { ReactElement } from "react";
 
 import { GlossaryTargetView } from "../../components/glossary-target-view";
-import { glossaryRepo } from "../../glossary-repo/glossary-repo";
+import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { runAction } from "../../utils/run-action";
 
@@ -26,7 +26,7 @@ const openFile = async (path: string, { bundleId, name }: Destination): Promise<
     return;
   }
 
-  if (!glossaryRepo({ path }).exists()) {
+  if (!isExistingGlossaryFile(path)) {
     await showToast({ message: recovery, style: Toast.Style.Failure, title: unavailable });
     return;
   }
@@ -39,7 +39,7 @@ const openFile = async (path: string, { bundleId, name }: Destination): Promise<
 };
 
 const FileActions = ({ path }: Readonly<{ path: string }>): ReactElement => {
-  if (!glossaryRepo({ path }).exists()) {
+  if (!isExistingGlossaryFile(path)) {
     return (
       <List>
         <List.EmptyView

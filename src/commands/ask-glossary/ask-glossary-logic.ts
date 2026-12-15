@@ -1,8 +1,4 @@
-import {
-  buildAskGlossaryPrompt,
-  MAX_ASK_QUESTION_CHARACTERS,
-  type AskGlossaryPromptFailure,
-} from "./ask-glossary-context";
+import { buildAskGlossaryPrompt } from "./ask-glossary-context";
 import { GlossaryError } from "../../glossary/glossary-error";
 import type { Term } from "../../glossary/glossary-types";
 
@@ -11,12 +7,14 @@ export type AskGlossaryAi = (
   options: Readonly<{ onData: (chunk: string) => void; signal: AbortSignal }>,
 ) => Promise<string>;
 
-type AskGlossaryFailureKind = "access" | "ai" | "context" | "glossary" | "question";
-
 export type AskGlossaryOutcome =
   | Readonly<{ answer: string; status: "answered" }>
   | Readonly<{ status: "cancelled" }>
-  | Readonly<{ kind: AskGlossaryFailureKind; message: string; status: "failed" }>;
+  | Readonly<{
+      kind: "access" | "ai" | "context" | "glossary" | "question";
+      message: string;
+      status: "failed";
+    }>;
 
 export type RunAskGlossaryOptions = Readonly<{
   askAi: AskGlossaryAi;
@@ -26,6 +24,8 @@ export type RunAskGlossaryOptions = Readonly<{
   question: string;
   signal: AbortSignal;
 }>;
+
+export const MAX_ASK_QUESTION_CHARACTERS = 2_000;
 
 const failureMessages = {
   access: "Raycast AI access is unavailable. Check Raycast AI settings and try again.",
@@ -37,37 +37,23 @@ const failureMessages = {
   unknownGlossary: "The glossary could not be loaded. Try again.",
 } as const;
 
-const failed = (kind: AskGlossaryFailureKind, message: string): AskGlossaryOutcome => ({
+const failed = (kind: "access" | "ai" | "context" | "glossary" | "question", message: string): AskGlossaryOutcome => ({
   kind,
   message,
   status: "failed",
 });
-
-const promptFailure = (reason: AskGlossaryPromptFailure["reason"]): AskGlossaryOutcome => {
-  switch (reason) {
-    case "context-too-large": {
-      return failed("context", failureMessages.context);
-    }
-    case "empty-glossary": {
-      return failed("glossary", failureMessages.emptyGlossary);
-    }
-    case "empty-question": {
-      return failed("question", failureMessages.emptyQuestion);
-    }
-    case "question-too-long": {
-      return failed("question", failureMessages.questionTooLong);
-    }
-  }
-};
 
 export const runAskGlossary = async (options: RunAskGlossaryOptions): Promise<AskGlossaryOutcome> => {
   if (options.signal.aborted) {
     return { status: "cancelled" };
   }
 
-  const questionCheck = buildAskGlossaryPrompt(options.question, []);
-  if (questionCheck.status === "rejected" && questionCheck.reason !== "empty-glossary") {
-    return promptFailure(questionCheck.reason);
+  const question = options.question.trim();
+  if (question.length === 0) {
+    return failed("question", failureMessages.emptyQuestion);
+  }
+  if (question.length > MAX_ASK_QUESTION_CHARACTERS) {
+    return failed("question", failureMessages.questionTooLong);
   }
 
   if (!options.canAccessAi()) {
@@ -89,9 +75,11 @@ export const runAskGlossary = async (options: RunAskGlossaryOptions): Promise<As
     return { status: "cancelled" };
   }
 
-  const promptResult = buildAskGlossaryPrompt(options.question, terms);
+  const promptResult = buildAskGlossaryPrompt(question, terms);
   if (promptResult.status === "rejected") {
-    return promptFailure(promptResult.reason);
+    return promptResult.reason === "empty-glossary"
+      ? failed("glossary", failureMessages.emptyGlossary)
+      : failed("context", failureMessages.context);
   }
 
   try {

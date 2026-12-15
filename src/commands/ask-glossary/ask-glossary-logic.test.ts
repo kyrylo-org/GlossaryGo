@@ -3,14 +3,15 @@ import { dirname } from "node:path";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import {
-  MAX_ASK_QUESTION_CHARACTERS,
-  MAX_GLOSSARY_CONTEXT_BYTES,
-  buildAskGlossaryPrompt,
-} from "./ask-glossary-context";
+import { MAX_GLOSSARY_CONTEXT_BYTES, buildAskGlossaryPrompt } from "./ask-glossary-context";
 import { GlossaryError } from "../../glossary/glossary-error";
 import { loadGlossary, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
-import { runAskGlossary, type AskGlossaryAi, type RunAskGlossaryOptions } from "./ask-glossary-logic";
+import {
+  MAX_ASK_QUESTION_CHARACTERS,
+  runAskGlossary,
+  type AskGlossaryAi,
+  type RunAskGlossaryOptions,
+} from "./ask-glossary-logic";
 import type { Term } from "../../glossary/glossary-types";
 
 afterEach(async () => {
@@ -59,24 +60,44 @@ describe("runAskGlossary request gates", () => {
   });
 
   test.each([
-    ["empty", "", "empty-question", "question", 0],
-    ["oversized", "q".repeat(MAX_ASK_QUESTION_CHARACTERS + 1), "question-too-long", "question", 0],
-    ["empty glossary", "What is API?", "empty-glossary", "glossary", 1],
-    ["oversized context", "What is API?", "context-too-large", "context", 1],
-  ] as const)("rejects a %s prompt without calling AI", async (_, question, reason, kind, loadCount) => {
-    const rejectedTerms =
-      reason === "empty-glossary" ? [] : [makeTermAtSerializedByteLength(MAX_GLOSSARY_CONTEXT_BYTES + 1)];
-    const loadTerms = vi.fn<() => Promise<readonly Term[]>>().mockResolvedValue(rejectedTerms);
+    ["empty", ""],
+    ["whitespace", " \n\t "],
+    ["oversized", "q".repeat(MAX_ASK_QUESTION_CHARACTERS + 1)],
+  ] as const)("rejects an invalid %s question before checking access or loading terms", async (_, question) => {
+    const loadTerms = vi.fn<RunAskGlossaryOptions["loadTerms"]>();
     const askAi = vi.fn<AskGlossaryAi>();
     const canAccessAi = vi.fn<() => boolean>(() => true);
-
     const outcome = await runAskGlossary(createOptions({ askAi, canAccessAi, loadTerms, question }));
 
-    expect(outcome).toMatchObject({ kind, message: expect.any(String), status: "failed" });
-    expect(canAccessAi).toHaveBeenCalledTimes(loadCount === 0 ? 0 : 1);
-    expect(loadTerms).toHaveBeenCalledTimes(loadCount);
+    expect(outcome).toMatchObject({ kind: "question", status: "failed" });
+    expect(canAccessAi).not.toHaveBeenCalled();
+    expect(loadTerms).not.toHaveBeenCalled();
     expect(askAi).not.toHaveBeenCalled();
-    expect(buildAskGlossaryPrompt(question, rejectedTerms)).toEqual({ reason, status: "rejected" });
+  });
+
+  test.each([
+    ["glossary", []],
+    ["context", [makeTermAtSerializedByteLength(MAX_GLOSSARY_CONTEXT_BYTES + 1)]],
+  ] as const)("rejects invalid %s data without calling AI", async (kind, entries) => {
+    const askAi = vi.fn<AskGlossaryAi>();
+    const loadTerms = vi.fn<RunAskGlossaryOptions["loadTerms"]>().mockResolvedValue(entries);
+    const outcome = await runAskGlossary(createOptions({ askAi, loadTerms }));
+    expect(outcome).toMatchObject({ kind, status: "failed" });
+    expect(loadTerms).toHaveBeenCalledOnce();
+    expect(askAi).not.toHaveBeenCalled();
+  });
+});
+
+describe("Ask Glossary question length", () => {
+  test("trims before checking the limit and includes the exact question in the prompt", async () => {
+    const question = "q".repeat(MAX_ASK_QUESTION_CHARACTERS);
+    const askAi = vi.fn<AskGlossaryAi>().mockResolvedValue("Answer");
+    const options = createOptions({ askAi, question: `  ${question}  ` });
+    await expect(runAskGlossary(options)).resolves.toEqual({ answer: "Answer", status: "answered" });
+    expect(askAi).toHaveBeenCalledWith(
+      expect.stringContaining(`Question:\n${question}\n\nGlossary data`),
+      expect.anything(),
+    );
   });
 });
 

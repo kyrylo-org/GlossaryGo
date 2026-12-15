@@ -1,48 +1,26 @@
-import { useMemo, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
-import { glossaryRepo } from "../../glossary-repo/glossary-repo";
+import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
 import { StandaloneAddTermConfirmation } from "./standalone-add-term-confirmation";
-import {
-  createStandaloneAddTermState,
-  showStandaloneAddTermConfirmation,
-  startAnotherStandaloneTerm,
-} from "./standalone-add-term-state";
 import { TermForm } from "../../components/term-form";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { GlossaryTarget } from "../../glossary/glossary-target";
 import type { Term } from "../../glossary/glossary-types";
 
 const AddTermCommand = ({ glossaryTarget }: Readonly<{ glossaryTarget: GlossaryTarget }>): ReactElement => {
-  const [state, setState] = useState(createStandaloneAddTermState);
-  const openWithAvailable = useMemo(
-    () => glossaryRepo(glossaryTarget).exists(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [glossaryTarget.path, state.formKey],
-  );
-
-  if (state.view === "confirmation") {
-    return (
-      <StandaloneAddTermConfirmation
-        savedTerm={state.savedTerm}
-        onAddAnother={() => setState((current) => startAnotherStandaloneTerm(current))}
-      />
-    );
+  const [savedTerm, setSavedTerm] = useState<Term | null>(null);
+  if (savedTerm) {
+    return <StandaloneAddTermConfirmation savedTerm={savedTerm} onAddAnother={() => setSavedTerm(null)} />;
   }
-
-  const handleSaved = (term: Term): Promise<void> => {
-    setState((current) => showStandaloneAddTermConfirmation(current, term));
-    return Promise.resolve();
-  };
 
   return (
     <TermForm
       createParent={glossaryTarget.createParent}
-      focusTermOnMount={state.focusTermOnMount}
+      focusTermOnMount
       glossaryFile={glossaryTarget.path}
-      openWithAvailable={openWithAvailable}
-      key={state.formKey}
+      openWithAvailable={isExistingGlossaryFile(glossaryTarget.path)}
       mode="add"
-      onSaved={handleSaved}
+      onSaved={setSavedTerm}
       submitTitle="Save Term"
     />
   );

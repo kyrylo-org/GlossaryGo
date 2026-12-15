@@ -10,7 +10,7 @@ import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-mark
 import { runAction } from "../../utils/run-action";
 import { copyWithFeedback } from "./copy-with-feedback";
 import { runDeleteTerm } from "./delete-term-logic";
-import { AddTermAction, GlossaryFileActions, type SearchActionsProps } from "./search-actions";
+import { AddTermAction, ReloadAction, type SearchActionsProps } from "./search-actions";
 
 type EditTermActionProps = Readonly<{
   glossaryFile: string;
@@ -169,7 +169,9 @@ export const TermActions = ({ term, ...props }: TermActionsProps): ReactElement 
           original={term}
         />
         <DeleteTermAction glossaryFile={props.glossaryFile} onReload={props.onDeleteReload} term={term} />
-        <GlossaryFileActions {...props} />
+        <ReloadAction onReload={props.onReload} />
+        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
+        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
       </ActionPanel.Section>
     </ActionPanel>
   );

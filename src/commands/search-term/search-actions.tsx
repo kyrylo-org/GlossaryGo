@@ -8,28 +8,14 @@ import type { Term } from "../../glossary/glossary-types";
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
 import { runAction } from "../../utils/run-action";
 
-type GlossaryFileActionsProps = Readonly<{
-  glossaryFile: string;
-  openWithAvailable: boolean;
-  onReload: () => Promise<void>;
-}>;
-
-export const GlossaryFileActions = ({
-  glossaryFile,
-  openWithAvailable,
-  onReload,
-}: GlossaryFileActionsProps): ReactElement => {
+export const ReloadAction = ({ onReload }: Readonly<{ onReload: () => Promise<void> }>): ReactElement => {
   return (
-    <>
-      <Action
-        title="Reload Glossary"
-        shortcut={Keyboard.Shortcut.Common.Refresh}
-        icon={Icon.ArrowClockwise}
-        onAction={() => runAction(onReload, "Failed to Reload Glossary")}
-      />
-      <RevealGlossaryFileAction glossaryFile={glossaryFile} />
-      <OpenGlossaryFileAction glossaryFile={glossaryFile} isAvailable={openWithAvailable} />
-    </>
+    <Action
+      title="Reload Glossary"
+      shortcut={Keyboard.Shortcut.Common.Refresh}
+      icon={Icon.ArrowClockwise}
+      onAction={() => runAction(onReload, "Failed to Reload Glossary")}
+    />
   );
 };
 
@@ -37,16 +23,22 @@ const SelectGlossaryAction = (): ReactElement => {
   return <Action title="Select Glossary File" icon={Icon.Gear} onAction={openSelectionWithFeedback} />;
 };
 
-export const RecoveryActions = (props: GlossaryFileActionsProps): ReactElement => {
+export const RecoveryActions = ({
+  glossaryFile,
+  openWithAvailable,
+  onReload,
+}: Readonly<{ glossaryFile: string; openWithAvailable: boolean; onReload: () => Promise<void> }>): ReactElement => {
   return (
     <ActionPanel>
-      <GlossaryFileActions {...props} />
+      <ReloadAction onReload={onReload} />
+      <RevealGlossaryFileAction glossaryFile={glossaryFile} />
+      <OpenGlossaryFileAction glossaryFile={glossaryFile} isAvailable={openWithAvailable} />
       <SelectGlossaryAction />
     </ActionPanel>
   );
 };
 
-export type AddTermActionProps = Readonly<{
+type AddTermActionProps = Readonly<{
   createParent: boolean;
   glossaryFile: string;
   openWithAvailable: boolean;
@@ -89,24 +81,18 @@ export type SearchActionsProps = AddTermActionProps &
     onReload: () => Promise<void>;
   }>;
 
-export const EmptyGlossaryActions = (props: SearchActionsProps): ReactElement => {
+export const EmptySearchActions = ({
+  showFileSelection,
+  ...props
+}: AddTermActionProps & Readonly<{ onReload: () => Promise<void>; showFileSelection?: boolean }>): ReactElement => {
   return (
     <ActionPanel>
       <AddTermAction {...props} />
       <ActionPanel.Section>
-        <GlossaryFileActions {...props} />
-        <SelectGlossaryAction />
-      </ActionPanel.Section>
-    </ActionPanel>
-  );
-};
-
-export const NoMatchActions = (props: SearchActionsProps): ReactElement => {
-  return (
-    <ActionPanel>
-      <AddTermAction {...props} />
-      <ActionPanel.Section>
-        <GlossaryFileActions {...props} />
+        <ReloadAction onReload={props.onReload} />
+        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
+        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
+        {showFileSelection ? <SelectGlossaryAction /> : null}
       </ActionPanel.Section>
     </ActionPanel>
   );

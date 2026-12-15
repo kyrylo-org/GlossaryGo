@@ -6,26 +6,17 @@ import {
 } from "../../glossary/term-matching";
 import type { Term } from "../../glossary/glossary-types";
 
-import { resolveRecentTerms } from "./recent-terms";
-
-export type SearchResult = Readonly<{
-  terms: readonly Term[];
-  totalMatchCount: number;
-}>;
-
 type SearchName = Readonly<{ ascii: boolean; value: string }>;
 type IndexedTerm = Readonly<{ name: SearchName; term: Term }>;
 
-export type PreparedTermsForSearch = Readonly<{
+type PreparedTermsForSearch = Readonly<{
   alphabetical: readonly Term[];
-  indexed: readonly IndexedTerm[] | null;
-  terms: readonly Term[];
+  indexed: readonly IndexedTerm[];
 }>;
 
 const termCollator = new Intl.Collator([], { sensitivity: "accent", usage: "sort" });
 const compareNames = (left: Term, right: Term): number => termCollator.compare(left.term, right.term);
 const ASCII_ONLY = /^[\u0020-\u007E]*$/u;
-const PREPARED_PREFIX_SEARCH_THRESHOLD = 500;
 
 const searchName = (normalized: string): SearchName => {
   const ascii = ASCII_ONLY.test(normalized);
@@ -34,18 +25,17 @@ const searchName = (normalized: string): SearchName => {
 
 const indexTerm = (term: Term): IndexedTerm => ({ name: searchName(getNormalizedTermName(term)), term });
 
-export const prepareTermsForSearch = (terms: readonly Term[]): PreparedTermsForSearch => {
-  const indexed = terms.length > PREPARED_PREFIX_SEARCH_THRESHOLD ? Object.freeze(terms.map(indexTerm)) : null;
-  return Object.freeze({ alphabetical: Object.freeze(terms.toSorted(compareNames)), indexed, terms });
-};
+export const prepareTermsForSearch = (terms: readonly Term[]): PreparedTermsForSearch => ({
+  alphabetical: Object.freeze(terms.toSorted(compareNames)),
+  indexed: Object.freeze(terms.map(indexTerm)),
+});
 
-const result = (terms: Term[]): SearchResult =>
-  Object.freeze({ terms: Object.freeze(terms), totalMatchCount: terms.length });
-
-const blankSearch = (terms: readonly Term[], alphabetical: readonly Term[], history: readonly Term[]): SearchResult => {
-  const recent = resolveRecentTerms(history, terms);
+const recentFirst = (alphabetical: readonly Term[], recent: readonly Term[]): readonly Term[] => {
+  if (recent.length === 0) {
+    return alphabetical;
+  }
   const recentEntries = new Set(recent);
-  return result([...recent, ...alphabetical.filter((entry) => !recentEntries.has(entry))]);
+  return Object.freeze([...recent, ...alphabetical.filter((entry) => !recentEntries.has(entry))]);
 };
 
 const isSingleTypo = (name: string, query: string): boolean => {
@@ -101,7 +91,7 @@ const rankName = (name: SearchName, query: SearchName, letters: readonly string[
   return penalty === null ? null : 2 + penalty;
 };
 
-const rankedSearch = (indexed: readonly IndexedTerm[], normalizedQuery: string): SearchResult => {
+const rankedSearch = (indexed: readonly IndexedTerm[], normalizedQuery: string): readonly Term[] => {
   const query = searchName(normalizedQuery);
   const letters = [...query.value];
   const matches: Array<{ rank: number; term: Term }> = [];
@@ -112,20 +102,16 @@ const rankedSearch = (indexed: readonly IndexedTerm[], normalizedQuery: string):
     }
   }
   matches.sort((left, right) => left.rank - right.rank || compareNames(left.term, right.term));
-  return result(matches.map(({ term }) => term));
+  return Object.freeze(matches.map(({ term }) => term));
 };
 
 export const searchPreparedTerms = (
   prepared: PreparedTermsForSearch,
   query: string,
-  history: readonly Term[] = [],
-): SearchResult => {
+  recentTerms: readonly Term[] = [],
+): readonly Term[] => {
   const normalizedQuery = normalizeTermName(query.trim());
-  if (normalizedQuery.length === 0) {
-    return blankSearch(prepared.terms, prepared.alphabetical, history);
-  }
-  return rankedSearch(prepared.indexed ?? prepared.terms.map(indexTerm), normalizedQuery);
+  return normalizedQuery.length === 0
+    ? recentFirst(prepared.alphabetical, recentTerms)
+    : rankedSearch(prepared.indexed, normalizedQuery);
 };
-
-export const searchTerms = (terms: readonly Term[], query: string, history: readonly Term[] = []): SearchResult =>
-  searchPreparedTerms(prepareTermsForSearch(terms), query, history);

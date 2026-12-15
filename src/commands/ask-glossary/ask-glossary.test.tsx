@@ -181,6 +181,37 @@ describe("Ask Glossary disclosure", () => {
   });
 });
 
+describe("Ask Glossary disclosure recovery", () => {
+  test("keeps the question and retries confirmation after a dialog error", async () => {
+    const dependencies = createDependencies();
+    dependencies.confirmDisclosure.mockRejectedValueOnce(new Error("private dialog error"));
+    render(<AskGlossaryCommand dependencies={dependencies} />);
+
+    ask("What is API?");
+    expect((await screen.findByRole("alert")).textContent).toBe("Could not confirm sharing. Try again.");
+    expect(questionValue()).toBe("What is API?");
+    expect(dependencies.canAccessAi).not.toHaveBeenCalled();
+    expect(dependencies.loadTerms).not.toHaveBeenCalled();
+    expect(dependencies.askAi).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ask Glossary" }));
+    await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
+    expect(dependencies.confirmDisclosure).toHaveBeenCalledTimes(2);
+  });
+
+  test("ignores late consent after the command closes", async () => {
+    const dependencies = createDependencies();
+    const confirmation = deferred<boolean>();
+    dependencies.confirmDisclosure.mockReturnValueOnce(confirmation.promise);
+    const view = render(<AskGlossaryCommand dependencies={dependencies} />);
+    ask("What is API?");
+    view.unmount();
+    await settle(confirmation, true);
+    expect(dependencies.loadTerms).not.toHaveBeenCalled();
+    expect(dependencies.askAi).not.toHaveBeenCalled();
+  });
+});
+
 // eslint-disable-next-line max-lines-per-function
 describe("Ask Glossary response", () => {
   test("shows streamed chunks while loading and replaces them with the final answer", async () => {
@@ -316,6 +347,23 @@ describe("Ask Glossary response", () => {
     expect(answerDetail()).toBe("Current answer in progress&#46; More context&#46;");
     await second.finish("Current final answer.");
     expect(answerDetail()).toBe("Current final answer&#46;");
+  });
+
+  test("ignores late chunks from a completed answer during a new request", async () => {
+    const dependencies = createDependencies();
+    const first = controlAi(dependencies);
+    const second = controlAi(dependencies);
+    render(<AskGlossaryCommand dependencies={dependencies} />);
+    ask("First question");
+    await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledOnce());
+    await first.finish("First answer");
+    fireEvent.click(screen.getByRole("button", { name: "Ask Another Question" }));
+    ask("Second question");
+    await waitFor(() => expect(dependencies.askAi).toHaveBeenCalledTimes(2));
+    second.emit("New");
+    first.emit("Old");
+    expect(answerDetail()).toBe("New");
+    await second.finish("New answer");
   });
 
   test("two submissions while confirmation is pending start one confirmation and one request", async () => {
