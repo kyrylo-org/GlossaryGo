@@ -58,6 +58,14 @@ repos:
         language: unsupported
         files: ^(src/|assets/|package\.json$)
         pass_filenames: false
+      # Advisory: findings are printed, and neither they nor a failed npx download block the commit.
+      - id: react-doctor
+        name: react doctor
+        entry: sh -c 'bun run doctor -y --no-telemetry --staged --blocking none --no-color || true'
+        language: unsupported
+        files: ^src/.*\.tsx?$
+        pass_filenames: false
+        verbose: true
       - id: tsc
         name: tsc
         entry: node_modules/.bin/tsc --noEmit
