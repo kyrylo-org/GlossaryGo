@@ -1,13 +1,13 @@
 {
   "$schema": "https://react.doctor/schema/config.json",
   "rules": {
-    "react-doctor/unused-file": "warn",
-    "react-doctor/unused-export": "warn",
-    "react-doctor/unused-type": "warn",
-    "react-doctor/unused-dependency": "warn",
-    "react-doctor/unused-dev-dependency": "warn",
-    "react-doctor/circular-dependency": "warn",
-    "react-doctor/no-usememo-simple-expression": "warn",
-    "react-doctor/prefer-module-scope-static-value": "warn"
+    "react-doctor/unused-file": "error",
+    "react-doctor/unused-export": "error",
+    "react-doctor/unused-type": "error",
+    "react-doctor/unused-dependency": "error",
+    "react-doctor/unused-dev-dependency": "error",
+    "react-doctor/circular-dependency": "error",
+    "react-doctor/no-usememo-simple-expression": "error",
+    "react-doctor/prefer-module-scope-static-value": "error"
   }
 }
