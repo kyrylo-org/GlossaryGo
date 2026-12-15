@@ -10,6 +10,7 @@ const { defineConfig } = require("eslint/config");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
 const tsParser = require("@typescript-eslint/parser");
 const raycastConfig = require("@raycast/eslint-config");
+const noComments = require("eslint-plugin-no-comments");
 const promise = require("eslint-plugin-promise");
 const react = require("eslint-plugin-react");
 const reactHooks = require("eslint-plugin-react-hooks");
@@ -22,21 +23,6 @@ const unicorn = unicornModule.default ?? unicornModule;
 
 const typescriptFiles = ["**/*.ts", "**/*.tsx"];
 const testFiles = ["**/*.test.ts", "**/*.test.tsx"];
-
-const toolDirective =
-  /^\s*(?:eslint-(?:disable|enable)|@ts-expect-error|@vitest-environment|@ratchet-files-ignore|\/\s*<reference)\b/;
-
-const noComments = {
-  create: ({ report, sourceCode }) => ({
-    Program: () => {
-      for (const { loc, value } of sourceCode.getAllComments()) {
-        if (!toolDirective.test(value)) {
-          report({ loc, message: "Comments are not allowed. Make the code self-explanatory." });
-        }
-      }
-    },
-  }),
-};
 
 module.exports = defineConfig([
   ...raycastConfig,
@@ -65,7 +51,7 @@ module.exports = defineConfig([
     },
     plugins: {
       "@typescript-eslint": tsPlugin,
-      local: { rules: { "no-comments": noComments } },
+      "no-comments": noComments,
       promise,
       "react-refresh": reactRefresh,
       unicorn,
@@ -162,7 +148,12 @@ module.exports = defineConfig([
       "@typescript-eslint/require-await": "error",
       "@typescript-eslint/restrict-plus-operands": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
-      "local/no-comments": "error",
+      "no-comments/disallowComments": [
+        "error",
+        {
+          allow: ["eslint-", "@ts-expect-error", "@vitest-environment", "@ratchet-files-ignore", "/ <reference"],
+        },
+      ],
       "promise/always-return": "error",
       "promise/avoid-new": "error",
       "promise/catch-or-return": "error",
