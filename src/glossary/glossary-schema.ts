@@ -13,7 +13,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isNonEmptyString = (value: unknown): value is string => typeof value === "string" && value.length > 0;
 
-// Validation runs on plain JS; the YAML nodes are only used to point the error at a line.
 const createFail =
   (document: ParsedGlossaryDocument, lineCounter: LineCounter): Fail =>
   (code, message, path, key) => {

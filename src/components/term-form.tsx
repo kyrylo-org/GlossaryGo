@@ -95,7 +95,6 @@ const useTermForm = (props: TermFormProps): TermFormModel => {
           await saveTerm(props, term);
         } catch (error: unknown) {
           await showSaveFailure(props, error).catch(() => null);
-          // Released only on failure: resubmitting a saved term would add it twice.
           submitting.current = false;
           return false;
         }
