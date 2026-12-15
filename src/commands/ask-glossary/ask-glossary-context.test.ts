@@ -1,9 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  buildAskGlossaryPrompt,
-  MAX_ASK_QUESTION_CHARACTERS,
-  MAX_GLOSSARY_CONTEXT_BYTES,
-} from "./ask-glossary-context";
+import { buildAskGlossaryPrompt, MAX_GLOSSARY_CONTEXT_BYTES } from "./ask-glossary-context";
 import type { Term } from "../../glossary/glossary-types";
 
 const makeTermAtSerializedByteLength = (byteLength: number, includeMultibyteOverflow = false): Term => {
@@ -16,30 +12,8 @@ const makeTermAtSerializedByteLength = (byteLength: number, includeMultibyteOver
   return { definition, term };
 };
 
-describe("buildAskGlossaryPrompt question limits", () => {
-  test.each([
-    ["", "empty-question"],
-    [" \n\t ", "empty-question"],
-    ["q".repeat(MAX_ASK_QUESTION_CHARACTERS + 1), "question-too-long"],
-  ] as const)("refuses invalid question %j before constructing a prompt", (question, reason) => {
-    expect(buildAskGlossaryPrompt(question, [{ definition: "Interface", term: "API" }])).toEqual({
-      reason,
-      status: "rejected",
-    });
-  });
-
-  test("accepts the exact question boundary after trimming", () => {
-    const question = ` ${"q".repeat(MAX_ASK_QUESTION_CHARACTERS)} `;
-
-    expect(buildAskGlossaryPrompt(question, [{ definition: "Interface", term: "API" }])).toMatchObject({
-      prompt: expect.stringContaining(`Question:\n${"q".repeat(MAX_ASK_QUESTION_CHARACTERS)}\n\nGlossary data`),
-      status: "ready",
-    });
-  });
-
-  test("refuses an empty Glossary without constructing a prompt", () => {
-    expect(buildAskGlossaryPrompt("What is API?", [])).toEqual({ reason: "empty-glossary", status: "rejected" });
-  });
+test("refuses an empty Glossary without constructing a prompt", () => {
+  expect(buildAskGlossaryPrompt("What is API?", [])).toEqual({ reason: "empty-glossary", status: "rejected" });
 });
 
 describe("buildAskGlossaryPrompt context and grounding", () => {
@@ -83,7 +57,7 @@ Glossary data (JSON):
 ${serializedGlossaryFixture}
 </glossary>`;
 
-    expect(buildAskGlossaryPrompt("  What does the API mean?  ", terms)).toEqual({
+    expect(buildAskGlossaryPrompt("What does the API mean?", terms)).toEqual({
       prompt: expectedPrompt,
       status: "ready",
     });

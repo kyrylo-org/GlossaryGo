@@ -5,7 +5,7 @@ import type { Term } from "../../glossary/glossary-types";
 import { GlossaryError } from "../../glossary/glossary";
 import type { GlossaryTarget } from "../../glossary/glossary-target";
 import { createGlossarySourceCache, type GlossarySourceCache } from "./glossary-source-cache";
-import { prepareTermsForSearch, searchPreparedTerms, type PreparedTermsForSearch, type SearchResult } from "./search";
+import { prepareTermsForSearch, searchPreparedTerms } from "./search";
 import { glossaryReducer, type CommandState, type GlossaryAction } from "./glossary-reducer";
 
 export type { CommandState } from "./glossary-reducer";
@@ -14,18 +14,15 @@ type GlossaryController = Readonly<{
   createParent: boolean;
   glossaryFile: string;
   isRecent: boolean;
+  matches: readonly Term[];
   query: string;
   recordTerm: (term: Term) => void;
   reload: () => Promise<void>;
-  result: SearchResult;
   setQuery: (query: string) => void;
   state: CommandState;
 }>;
 
-const EMPTY_SEARCH_RESULT: SearchResult = Object.freeze({
-  terms: Object.freeze([]),
-  totalMatchCount: 0,
-});
+const noTerms: readonly Term[] = [];
 
 const getSafeErrorMessage = (error: unknown): string => {
   return error instanceof GlossaryError ? error.message : "The glossary could not be loaded. Try reloading it.";
@@ -73,32 +70,21 @@ export const useGlossary = ({ createParent, path: glossaryFile }: GlossaryTarget
   const setQuery = useCallback((query: string) => dispatch({ query, type: "queryChanged" }), []);
   const recordTerm = useCallback((term: Term) => dispatch({ term, type: "termUsed" }), []);
   const loadedTerms = model.state.status === "ready" ? model.state.terms : null;
-  const preparedTerms: PreparedTermsForSearch | null = useMemo(
-    () => (loadedTerms ? prepareTermsForSearch(loadedTerms) : null),
-    [loadedTerms],
+  const prepared = useMemo(() => (loadedTerms ? prepareTermsForSearch(loadedTerms) : null), [loadedTerms]);
+  const recentTerms = model.query.trim().length === 0 ? model.recentTerms : noTerms;
+  const matches = useMemo(
+    () => (prepared ? searchPreparedTerms(prepared, model.query, recentTerms) : noTerms),
+    [prepared, model.query, recentTerms],
   );
-  const hasTypedQuery = model.query.trim().length > 0;
-  const typedResult = useMemo(
-    () => (preparedTerms && hasTypedQuery ? searchPreparedTerms(preparedTerms, model.query) : EMPTY_SEARCH_RESULT),
-    [hasTypedQuery, model.query, preparedTerms],
-  );
-  const blankQueryResult = useMemo(
-    () =>
-      preparedTerms && !hasTypedQuery
-        ? searchPreparedTerms(preparedTerms, model.query, model.recentTerms)
-        : EMPTY_SEARCH_RESULT,
-    [hasTypedQuery, model.query, model.recentTerms, preparedTerms],
-  );
-  const result = hasTypedQuery ? typedResult : blankQueryResult;
 
   return {
     createParent,
     glossaryFile,
-    isRecent: !hasTypedQuery && model.recentTerms.length > 0,
+    isRecent: recentTerms.length > 0,
+    matches,
     query: model.query,
     recordTerm,
     reload,
-    result,
     setQuery,
     state: model.state,
   };

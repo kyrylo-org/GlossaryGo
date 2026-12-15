@@ -4,21 +4,15 @@ import { memo, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { EffectiveGlossaryTarget } from "../../glossary-repo/get-glossary-target";
-import { glossaryRepo } from "../../glossary-repo/glossary-repo";
+import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
-import { getEquivalentCounts, getResultId, getResultSubtitle } from "./result-items";
-import type { SearchResult } from "./search";
-import { EmptyGlossaryActions, NoMatchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
+import { toSearchRow, type SearchRow } from "./result-items";
+import { EmptySearchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
 import { TermActions } from "./term-actions";
 import { useGlossary, type CommandState } from "./use-glossary";
 
-type ResultItemProps = SearchActionsProps &
-  Readonly<{
-    id: string;
-    subtitle: string;
-    term: Term;
-  }>;
+type ResultItemProps = SearchActionsProps & SearchRow;
 
 const ResultItem = memo(({ id, subtitle, term, ...props }: ResultItemProps): ReactElement => {
   const definition = useMemo(() => renderPlainTextAsMarkdown(term.definition), [term.definition]);
@@ -33,20 +27,14 @@ const ResultItem = memo(({ id, subtitle, term, ...props }: ResultItemProps): Rea
   );
 });
 
-const ResultSection = ({ result, ...props }: SearchActionsProps & Readonly<{ result: SearchResult }>): ReactElement => {
-  const resultItems = useMemo(() => {
-    const equivalentCounts = getEquivalentCounts(result.terms);
-    return result.terms.map((term, index) => ({
-      id: getResultId(term, index),
-      subtitle: getResultSubtitle(term, equivalentCounts[index], index),
-      term,
-    }));
-  }, [result.terms]);
-
+const ResultSection = ({
+  rows,
+  ...props
+}: SearchActionsProps & Readonly<{ rows: readonly SearchRow[] }>): ReactElement => {
   return (
     <List.Section title="Terms" subtitle={props.isRecent ? "Recent terms first" : ""}>
-      {resultItems.map(({ id, subtitle, term }) => (
-        <ResultItem key={id} id={id} subtitle={subtitle} term={term} {...props} />
+      {rows.map((row) => (
+        <ResultItem key={row.id} {...row} {...props} />
       ))}
     </List.Section>
   );
@@ -57,23 +45,22 @@ const MissingGlossaryView = (props: SearchActionsProps): ReactElement => {
     <List.EmptyView
       title="Create Your Glossary"
       description={`No glossary exists at ${props.glossaryFile}. Add your first term to create it.`}
-      actions={<EmptyGlossaryActions {...props} />}
+      actions={<EmptySearchActions showFileSelection {...props} />}
     />
   );
 };
 
 const CommandContent = ({
-  onReload,
-  result,
+  rows,
   state,
   ...props
-}: SearchActionsProps & Readonly<{ result: SearchResult; state: CommandState }>): ReactElement | null => {
+}: SearchActionsProps & Readonly<{ rows: readonly SearchRow[]; state: CommandState }>): ReactElement | null => {
   if (state.status === "error") {
     return (
       <List.EmptyView
         title="Glossary Could Not Be Loaded"
         description={`${state.message}\n\nGlossary File: ${props.glossaryFile}`}
-        actions={<RecoveryActions {...props} onReload={onReload} />}
+        actions={<RecoveryActions {...props} />}
       />
     );
   }
@@ -83,7 +70,7 @@ const CommandContent = ({
   }
 
   if (state.status === "missing") {
-    return <MissingGlossaryView onReload={onReload} {...props} />;
+    return <MissingGlossaryView {...props} />;
   }
 
   if (state.terms.length === 0) {
@@ -91,27 +78,27 @@ const CommandContent = ({
       <List.EmptyView
         title="No Terms in Glossary"
         description={`Add a term to ${props.glossaryFile}.`}
-        actions={<EmptyGlossaryActions onReload={onReload} {...props} />}
+        actions={<EmptySearchActions showFileSelection {...props} />}
       />
     );
   }
 
-  if (result.totalMatchCount === 0) {
+  if (rows.length === 0) {
     return (
       <List.EmptyView
         title="No Matching Terms"
         description={`Try fewer letters from the term name, in order.\n\nGlossary File: ${props.glossaryFile}`}
-        actions={<NoMatchActions onReload={onReload} {...props} />}
+        actions={<EmptySearchActions {...props} />}
       />
     );
   }
 
-  return <ResultSection onReload={onReload} result={result} {...props} />;
+  return <ResultSection rows={rows} {...props} />;
 };
 
 const useResultSelection = (
   status: CommandState["status"],
-  terms: readonly Term[],
+  rows: readonly SearchRow[],
 ): Readonly<{
   onSelectionChange: (id: string | null) => void;
   selectedItemId: string;
@@ -122,22 +109,22 @@ const useResultSelection = (
       setSelection(id);
     }
   }, []);
-  const currentIds = terms.map(getResultId);
   const selectedItemId =
-    status === "ready" ? (currentIds.find((id) => id === selection) ?? currentIds[0] ?? "") : selection;
+    status === "ready" && !rows.some(({ id }) => id === selection) ? (rows[0]?.id ?? "") : selection;
   return { onSelectionChange, selectedItemId };
 };
 
 const useOpenWithAvailable = (glossaryFile: string, status: CommandState["status"]): boolean =>
-  useMemo(() => status !== "missing" && glossaryRepo({ path: glossaryFile }).exists(), [glossaryFile, status]);
+  useMemo(() => status !== "missing" && isExistingGlossaryFile(glossaryFile), [glossaryFile, status]);
 
 const reopenSearch = (): Promise<void> => open(createDeeplink({ command: "search-term" }));
 
 const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarget }>): ReactElement => {
-  const { createParent, glossaryFile, isRecent, query, recordTerm, reload, result, setQuery, state } =
+  const { createParent, glossaryFile, isRecent, query, recordTerm, reload, matches, setQuery, state } =
     useGlossary(target);
   const { pop } = useNavigation();
-  const { onSelectionChange, selectedItemId } = useResultSelection(state.status, result.terms);
+  const rows = useMemo(() => matches.map(toSearchRow), [matches]);
+  const { onSelectionChange, selectedItemId } = useResultSelection(state.status, rows);
   const openWithAvailable = useOpenWithAvailable(glossaryFile, state.status);
   const onSaved = useCallback(
     async (term: Term): Promise<void> => {
@@ -155,7 +142,7 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
   return (
     <List
       filtering={false}
-      isShowingDetail={state.status === "ready" && result.terms.length > 0}
+      isShowingDetail={state.status === "ready" && rows.length > 0}
       onSearchTextChange={setQuery}
       onSelectionChange={onSelectionChange}
       selectedItemId={selectedItemId}
@@ -173,7 +160,7 @@ const SearchTermCommand = ({ target }: Readonly<{ target: EffectiveGlossaryTarge
         onDeleteReload={reload}
         onReload={target.source === "preference" ? reopenSearch : reload}
         onSaved={onSaved}
-        result={result}
+        rows={rows}
         state={state}
       />
     </List>

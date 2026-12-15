@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { searchTerms } from "../commands/search-term/search";
+import { prepareTermsForSearch, searchPreparedTerms } from "../commands/search-term/search";
 import { applyGlossaryChange } from "./apply-glossary-change";
 import { parseGlossarySource } from "./glossary";
 
@@ -21,10 +21,9 @@ describe("Term canonical equivalence across parsing, mutation, and search", () =
         }),
       ),
     ).toHaveLength(2);
-    expect(searchTerms([{ definition: "NFC", term: "café" }], "cafe\u0301")).toEqual({
-      terms: [{ definition: "NFC", term: "café" }],
-      totalMatchCount: 1,
-    });
+    expect(searchPreparedTerms(prepareTermsForSearch([{ definition: "NFC", term: "café" }]), "cafe\u0301")).toEqual([
+      { definition: "NFC", term: "café" },
+    ]);
   });
 
   test("normalizes each mixed-Unicode name once while retaining independent sibling search results", () => {
@@ -39,14 +38,14 @@ describe("Term canonical equivalence across parsing, mutation, and search", () =
       "terms:\n  - term: café\n    definition: NFC\n  - term: cafe\u0301\n    definition: NFD\n  - term: résumé\n    definition: Accent\n";
 
     const terms = parseGlossarySource(source);
-    const result = searchTerms(terms, "cafe\u0301");
+    const result = searchPreparedTerms(prepareTermsForSearch(terms), "cafe\u0301");
 
     expect(terms).toEqual([
       { definition: "NFC", term: "café" },
       { definition: "NFD", term: "cafe\u0301" },
       { definition: "Accent", term: "résumé" },
     ]);
-    expect(result.terms).toEqual([
+    expect(result).toEqual([
       { definition: "NFC", term: "café" },
       { definition: "NFD", term: "cafe\u0301" },
     ]);
@@ -67,10 +66,9 @@ describe("Term case equivalence across parsing, mutation, and search", () => {
         }),
       ),
     ).toHaveLength(2);
-    expect(searchTerms([{ definition: "Upper", term: "ΟΣ" }], "οσ")).toEqual({
-      terms: [{ definition: "Upper", term: "ΟΣ" }],
-      totalMatchCount: 1,
-    });
+    expect(searchPreparedTerms(prepareTermsForSearch([{ definition: "Upper", term: "ΟΣ" }]), "οσ")).toEqual([
+      { definition: "Upper", term: "ΟΣ" },
+    ]);
   });
 });
 
@@ -87,9 +85,8 @@ describe("Term accent sensitivity across parsing, mutation, and search", () => {
       type: "add",
     });
     expect(parseGlossarySource(nextSource)).toHaveLength(2);
-    expect(searchTerms(parseGlossarySource(source), "cafe")).toEqual({
-      terms: [{ definition: "Plain", term: "cafe" }],
-      totalMatchCount: 1,
-    });
+    expect(searchPreparedTerms(prepareTermsForSearch(parseGlossarySource(source)), "cafe")).toEqual([
+      { definition: "Plain", term: "cafe" },
+    ]);
   });
 });

@@ -10,6 +10,7 @@ import {
 } from "@raycast/api";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
+import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { GlossaryError } from "../../glossary/glossary-error";
 import { selectGlossaryFile } from "../../glossary-repo/select-glossary-file";
@@ -25,13 +26,16 @@ const closeCommand = (): void => {
   closeMainWindow().catch(() => null);
 };
 
+type Selection = Readonly<{ error?: string; path: string }> &
+  (
+    | Readonly<{ status: "idle" | "checking" | "selected" }>
+    | Readonly<{ status: "ready" | "activating"; termCount: number }>
+  );
+
 // eslint-disable-next-line max-lines-per-function
 export default function Command(): ReactElement {
-  const [path, setPath] = useState("");
-  const [error, setError] = useState("");
-  const [termCount, setTermCount] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
+  const [selection, setSelection] = useState<Selection>({ path: "", status: "idle" });
+  const { error, path, status } = selection;
   const pending = useRef<AbortController | null>(null);
   const activating = useRef(false);
 
@@ -41,9 +45,7 @@ export default function Command(): ReactElement {
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
-    setPath(candidate);
-    setError("");
-    setTermCount(null);
+    setSelection({ path: candidate, status: "checking" });
     return controller.signal;
   };
 
@@ -51,25 +53,24 @@ export default function Command(): ReactElement {
     if (activating.current) {
       return;
     }
-    const candidate = paths[0] ?? "";
-    const signal = beginSelection(candidate);
-    setIsLoading(candidate !== "");
+    const candidate = paths[0];
     if (!candidate) {
+      pending.current?.abort();
+      setSelection({ path: "", status: "idle" });
       return;
     }
+    const signal = beginSelection(candidate);
     glossaryRepo({ path: candidate })
       .load(signal)
       .then((terms) => {
         if (!signal.aborted) {
-          setTermCount(terms.length);
-          setIsLoading(false);
+          setSelection({ path: candidate, status: "ready", termCount: terms.length });
         }
         return null;
       })
       .catch((failure: unknown) => {
         if (!signal.aborted) {
-          setError(selectionError(failure));
-          setIsLoading(false);
+          setSelection({ error: selectionError(failure), path: candidate, status: "idle" });
         }
       });
   };
@@ -79,55 +80,58 @@ export default function Command(): ReactElement {
       return;
     }
     const signal = beginSelection("");
-    setIsLoading(true);
     const app = await getFrontmostApplication().catch(() => null);
     const items =
       app?.bundleId === "com.apple.finder" && !signal.aborted ? await getSelectedFinderItems().catch(() => null) : null;
     if (signal.aborted) {
       return;
     }
+    let message: string;
     if (!items) {
-      setError("Open this command from Finder with one file selected, or choose a file manually.");
+      message = "Open this command from Finder with one file selected, or choose a file manually.";
     } else if (items.length !== 1) {
-      setError("Select exactly one file in Finder and try again.");
-    } else if (glossaryRepo({ path: items[0].path }).exists()) {
+      message = "Select exactly one file in Finder and try again.";
+    } else if (isExistingGlossaryFile(items[0].path)) {
       chooseFile([items[0].path]);
       return;
     } else {
-      setError("Select a regular file in Finder. Folders and inaccessible items cannot be used.");
+      message = "Select a regular file in Finder. Folders and inaccessible items cannot be used.";
     }
-    setIsLoading(false);
+    setSelection({ error: message, path: "", status: "idle" });
   };
 
   const activate = async (): Promise<void> => {
-    if (isLoading || activating.current) {
+    if (status === "checking" || activating.current) {
       return;
     }
-    if (!path || termCount === null) {
-      setError("Select a valid existing .yaml or .yml glossary file first.");
+    if (selection.status !== "ready") {
+      setSelection({ error: "Select a valid existing .yaml or .yml glossary file first.", path, status: "idle" });
       return;
     }
     const controller = new AbortController();
     pending.current = controller;
     activating.current = true;
-    setIsLoading(true);
+    setSelection({ path, status: "activating", termCount: selection.termCount });
     try {
       await selectGlossaryFile(path, controller.signal);
       if (!controller.signal.aborted) {
-        setSelectedPath(path);
+        setSelection({ path, status: "selected" });
       }
     } catch (failure: unknown) {
       if (!controller.signal.aborted) {
-        setError(selectionError(failure));
-        setTermCount(null);
+        const message = selectionError(failure);
+        setSelection(
+          failure instanceof GlossaryError
+            ? { error: message, path, status: "idle" }
+            : { ...selection, error: message },
+        );
       }
     } finally {
       activating.current = false;
-      setIsLoading(false);
     }
   };
 
-  if (selectedPath !== null) {
+  if (status === "selected") {
     return (
       <Detail
         actions={
@@ -135,7 +139,7 @@ export default function Command(): ReactElement {
             <Action title="Done" icon={Icon.Checkmark} onAction={closeCommand} />
           </ActionPanel>
         }
-        markdown={`# Glossary File Selected\n\n${renderPlainTextAsMarkdown(selectedPath)}\n\nSearch Term, Add Term, Quick Add Term, Ask Glossary, and file actions will use this file the next time they open.`}
+        markdown={`# Glossary File Selected\n\n${renderPlainTextAsMarkdown(path)}\n\nSearch Term, Add Term, Quick Add Term, Ask Glossary, and file actions will use this file the next time they open.`}
         navigationTitle="Glossary File Selected"
       />
     );
@@ -154,7 +158,7 @@ export default function Command(): ReactElement {
         </ActionPanel>
       }
       enableDrafts={false}
-      isLoading={isLoading}
+      isLoading={status === "checking" || status === "activating"}
       navigationTitle="Select Glossary File"
     >
       <Form.FilePicker
@@ -170,9 +174,9 @@ export default function Command(): ReactElement {
       <Form.Description text="Select an existing .yaml or .yml file with any filename. The file is validated locally and is never changed during selection." />
       <Form.Description
         text={
-          termCount === null
-            ? "Your active glossary stays unchanged until you choose Use This Glossary."
-            : `Valid glossary: ${termCount} term${termCount === 1 ? "" : "s"}. Choose Use This Glossary to activate it.`
+          "termCount" in selection
+            ? `Valid glossary: ${selection.termCount} term${selection.termCount === 1 ? "" : "s"}. Choose Use This Glossary to activate it.`
+            : "Your active glossary stays unchanged until you choose Use This Glossary."
         }
       />
     </Form>

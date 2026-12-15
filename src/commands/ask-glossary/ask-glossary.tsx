@@ -19,8 +19,7 @@ export type AskGlossaryCommandDependencies = Readonly<{
 
 type View =
   | Readonly<{ status: "question" }>
-  | Readonly<{ answer: string; status: "loading"; token: number }>
-  | Readonly<{ answer: string; status: "answered" }>
+  | Readonly<{ answer: string; status: "loading" | "answered" }>
   | Readonly<{ message: string; question: string; status: "failure" }>;
 
 export const AskGlossaryCommand = ({
@@ -31,78 +30,74 @@ export const AskGlossaryCommand = ({
   const [error, setError] = useState("");
   const [view, setView] = useState<View>({ status: "question" });
   const acknowledged = useRef(false);
-  const submitting = useRef(false);
-  const requestToken = useRef(0);
   const activeController = useRef<AbortController | null>(null);
 
-  useEffect((): (() => void) => {
-    return (): void => {
-      requestToken.current += 1;
-      activeController.current?.abort();
-      activeController.current = null;
-    };
-  }, []);
+  useEffect(() => (): void => activeController.current?.abort(), []);
 
   const returnToQuestion = (value: string): void => {
-    requestToken.current += 1;
     activeController.current?.abort();
     activeController.current = null;
-    submitting.current = false;
     setQuestion(value);
     setError("");
     setView({ status: "question" });
   };
 
-  // eslint-disable-next-line max-lines-per-function
+  const requestAnswer = async (signal: AbortSignal): Promise<void> => {
+    setView({ answer: "", status: "loading" });
+    const outcome = await runAskGlossary({
+      askAi: dependencies.askAi,
+      canAccessAi: dependencies.canAccessAi,
+      loadTerms: dependencies.loadTerms,
+      onData: (chunk) => {
+        if (activeController.current?.signal === signal && !signal.aborted) {
+          setView((current) =>
+            current.status === "loading" ? { answer: current.answer + chunk, status: "loading" } : current,
+          );
+        }
+      },
+      question,
+      signal,
+    });
+    if (signal.aborted) {
+      return;
+    }
+    if (outcome.status === "answered") {
+      setView({ answer: outcome.answer, status: "answered" });
+    } else if (outcome.status === "failed") {
+      setView({ message: outcome.message, question, status: "failure" });
+    }
+  };
+
   const askQuestion = async (): Promise<void> => {
-    if (submitting.current) {
+    if (activeController.current) {
       return;
     }
     if (question.trim().length === 0) {
       setError("Enter a question.");
       return;
     }
-    submitting.current = true;
-    const token = ++requestToken.current;
-    if (!acknowledged.current) {
-      if (!(await dependencies.confirmDisclosure())) {
-        submitting.current = false;
-        return;
-      }
-      if (requestToken.current !== token) {
-        return;
-      }
-      acknowledged.current = true;
-    }
-
     const controller = new AbortController();
     activeController.current = controller;
-    setView({ answer: "", status: "loading", token });
-    const outcome = await runAskGlossary({
-      askAi: dependencies.askAi,
-      canAccessAi: dependencies.canAccessAi,
-      loadTerms: dependencies.loadTerms,
-      onData: (chunk) => {
-        if (requestToken.current === token && !controller.signal.aborted) {
-          setView((current) =>
-            current.status === "loading" && current.token === token
-              ? { answer: current.answer + chunk, status: "loading", token }
-              : current,
-          );
+    setError("");
+    try {
+      if (!acknowledged.current) {
+        if (!(await dependencies.confirmDisclosure()) || controller.signal.aborted) {
+          return;
         }
-      },
-      question,
-      signal: controller.signal,
-    });
-    if (requestToken.current !== token || controller.signal.aborted) {
-      return;
-    }
-    activeController.current = null;
-    submitting.current = false;
-    if (outcome.status === "answered") {
-      setView({ answer: outcome.answer, status: "answered" });
-    } else if (outcome.status === "failed") {
-      setView({ message: outcome.message, question, status: "failure" });
+        acknowledged.current = true;
+      }
+      await requestAnswer(controller.signal);
+    } catch {
+      if (!controller.signal.aborted) {
+        setError(
+          acknowledged.current ? "Could not ask Raycast AI. Try again." : "Could not confirm sharing. Try again.",
+        );
+        setView({ status: "question" });
+      }
+    } finally {
+      if (activeController.current === controller) {
+        activeController.current = null;
+      }
     }
   };
 

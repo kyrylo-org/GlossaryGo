@@ -22,7 +22,7 @@ const createDeferred = <Value,>(): Readonly<{
 }> => Promise.withResolvers<Value>();
 
 const ReloadHarness = ({ path }: Readonly<{ path: string }>): ReactElement => {
-  const { reload: reloadGlossary, result, state } = useGlossary({ createParent: false, path });
+  const { reload: reloadGlossary, matches, state } = useGlossary({ createParent: false, path });
   const triggerReload = (): void => {
     reloadGlossary().catch(() => null);
   };
@@ -30,7 +30,7 @@ const ReloadHarness = ({ path }: Readonly<{ path: string }>): ReactElement => {
     <>
       <button onClick={triggerReload}>Reload</button>
       <output data-testid="load-status">{state.status}</output>
-      <output data-testid="loaded-terms">{result.terms.map(({ term }) => term).join(",")}</output>
+      <output data-testid="loaded-terms">{matches.map(({ term }) => term).join(",")}</output>
     </>
   );
 };
