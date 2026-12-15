@@ -6,6 +6,8 @@
     "react-doctor/unused-type": "warn",
     "react-doctor/unused-dependency": "warn",
     "react-doctor/unused-dev-dependency": "warn",
-    "react-doctor/circular-dependency": "warn"
+    "react-doctor/circular-dependency": "warn",
+    "react-doctor/no-usememo-simple-expression": "warn",
+    "react-doctor/prefer-module-scope-static-value": "warn"
   }
 }
