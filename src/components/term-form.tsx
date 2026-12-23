@@ -7,8 +7,7 @@ import { runAction } from "../utils/run-action";
 import { glossaryRepo } from "../glossary-repo/glossary-repo";
 import { GlossaryError, saveErrorMessage } from "../glossary/glossary-error";
 import type { Term } from "../glossary/glossary-types";
-import { OpenGlossaryFileAction } from "./open-glossary-file-action";
-import { RevealGlossaryFileAction } from "./reveal-glossary-file-action";
+import { GlossaryFileActions } from "./glossary-file-actions";
 import { termFromValues, validateTermField } from "../glossary/term-input";
 
 export type TermFormProps = Readonly<{
@@ -135,8 +134,7 @@ export const TermForm = (props: TermFormProps): ReactElement => {
             onSubmit={model.handleSubmit}
           />
           <ActionPanel.Section>
-            <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-            <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
+            <GlossaryFileActions glossaryFile={props.glossaryFile} openWithAvailable={props.openWithAvailable} />
           </ActionPanel.Section>
         </ActionPanel>
       }

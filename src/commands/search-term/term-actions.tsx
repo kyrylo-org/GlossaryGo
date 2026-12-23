@@ -1,8 +1,7 @@
 import { Action, ActionPanel, Alert, confirmAlert, Detail, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import { useRef, type ReactElement } from "react";
 
-import { OpenGlossaryFileAction } from "../../components/open-glossary-file-action";
-import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-action";
+import { GlossaryFileActions } from "../../components/glossary-file-actions";
 import { TermForm } from "../../components/term-form";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
@@ -134,8 +133,7 @@ const FullDefinition = ({
       actions={
         <ActionPanel>
           <CopyTermActions onTermUsed={onTermUsed} term={term} />
-          <RevealGlossaryFileAction glossaryFile={glossaryFile} />
-          <OpenGlossaryFileAction glossaryFile={glossaryFile} isAvailable={openWithAvailable} />
+          <GlossaryFileActions glossaryFile={glossaryFile} openWithAvailable={openWithAvailable} />
         </ActionPanel>
       }
     />
@@ -170,8 +168,7 @@ export const TermActions = ({ term, ...props }: TermActionsProps): ReactElement 
         />
         <DeleteTermAction glossaryFile={props.glossaryFile} onReload={props.onDeleteReload} term={term} />
         <ReloadAction onReload={props.onReload} />
-        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
+        <GlossaryFileActions glossaryFile={props.glossaryFile} openWithAvailable={props.openWithAvailable} />
       </ActionPanel.Section>
     </ActionPanel>
   );

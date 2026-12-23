@@ -1,8 +1,7 @@
 import { Action, ActionPanel, Icon, Keyboard } from "@raycast/api";
 import type { ReactElement } from "react";
 
-import { OpenGlossaryFileAction } from "../../components/open-glossary-file-action";
-import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-action";
+import { GlossaryFileActions } from "../../components/glossary-file-actions";
 import { TermForm } from "../../components/term-form";
 import type { Term } from "../../glossary/glossary-types";
 import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
@@ -31,8 +30,7 @@ export const RecoveryActions = ({
   return (
     <ActionPanel>
       <ReloadAction onReload={onReload} />
-      <RevealGlossaryFileAction glossaryFile={glossaryFile} />
-      <OpenGlossaryFileAction glossaryFile={glossaryFile} isAvailable={openWithAvailable} />
+      <GlossaryFileActions glossaryFile={glossaryFile} openWithAvailable={openWithAvailable} />
       <SelectGlossaryAction />
     </ActionPanel>
   );
@@ -90,8 +88,7 @@ export const EmptySearchActions = ({
       <AddTermAction {...props} />
       <ActionPanel.Section>
         <ReloadAction onReload={props.onReload} />
-        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
+        <GlossaryFileActions glossaryFile={props.glossaryFile} openWithAvailable={props.openWithAvailable} />
         {showFileSelection ? <SelectGlossaryAction /> : null}
       </ActionPanel.Section>
     </ActionPanel>

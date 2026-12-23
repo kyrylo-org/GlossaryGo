@@ -5,7 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
-import { OpenGlossaryFileAction } from "./open-glossary-file-action";
+import { OpenGlossaryFileAction } from "./glossary-file-actions";
 
 afterEach(async () => {
   cleanup();
