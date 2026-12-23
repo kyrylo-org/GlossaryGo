@@ -1,8 +1,7 @@
 import type { FileHandle } from "node:fs/promises";
 import { TextDecoder } from "node:util";
 
-import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
-import { createTooLargeError, GlossaryError } from "../glossary/glossary-error";
+import { createTooLargeError, GlossaryError, MAXIMUM_GLOSSARY_BYTES } from "../glossary/glossary-error";
 import { throwIfGlossaryLoadCancelled } from "../glossary/glossary-load-cancellation";
 
 const readChunkBytes = 64 * 1024;

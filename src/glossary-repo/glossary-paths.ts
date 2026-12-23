@@ -1,7 +1,9 @@
 import { statSync } from "node:fs";
 import { dirname } from "node:path";
 
-import { hasFileSystemCode } from "./has-file-system-code";
+import { hasFileSystemCode } from "./glossary-file-errors";
+
+export const hasGlossaryExtension = (path: string): boolean => path.endsWith(".yaml") || path.endsWith(".yml");
 
 export const isExistingGlossaryFile = (path: string): boolean => {
   try {

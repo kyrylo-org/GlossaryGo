@@ -1,8 +1,7 @@
 import { isSeq, type Node as YamlNode, type YAMLSeq } from "yaml";
 
-import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import type { Term } from "./glossary-types";
-import { createTooLargeError, GlossaryError } from "./glossary-error";
+import { createTooLargeError, GlossaryError, MAXIMUM_GLOSSARY_BYTES } from "./glossary-error";
 import { resolveSelectedIndex } from "./entry-identity";
 import { termFromValues, validateTermValues } from "./term-input";
 import { compareTermNames } from "./term-name-order";

@@ -1,4 +1,15 @@
-import { Action, ActionPanel, Alert, confirmAlert, Detail, Icon, Keyboard, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Alert,
+  Clipboard,
+  confirmAlert,
+  Detail,
+  Icon,
+  Keyboard,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { useRef, type ReactElement } from "react";
 
 import { GlossaryFileActions } from "../../components/glossary-file-actions";
@@ -7,9 +18,16 @@ import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { runAction } from "../../utils/run-action";
-import { copyWithFeedback } from "./copy-with-feedback";
 import { runDeleteTerm } from "./delete-term-logic";
 import { AddTermAction, ReloadAction, type SearchActionsProps } from "./search-actions";
+
+const copyWithFeedback = (content: string, label: "Definition" | "Term", onCopied: () => void): void => {
+  runAction(async () => {
+    await Clipboard.copy(content);
+    onCopied();
+    await showToast({ style: Toast.Style.Success, title: `${label} copied` }).catch(() => null);
+  }, `${label} could not be copied`);
+};
 
 type EditTermActionProps = Readonly<{
   glossaryFile: string;

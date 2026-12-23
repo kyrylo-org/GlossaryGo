@@ -2,7 +2,7 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 
 import type { GlossaryTarget } from "../glossary/glossary-target";
-import { hasGlossaryExtension } from "./has-glossary-extension";
+import { hasGlossaryExtension } from "./glossary-paths";
 
 export const resolveGlossaryTarget = (supportPath: string, glossaryLocation?: string): GlossaryTarget => {
   if (!glossaryLocation) {

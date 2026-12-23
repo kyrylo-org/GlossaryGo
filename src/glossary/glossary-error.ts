@@ -39,6 +39,8 @@ export const createLocatedError = (
   return new GlossaryError(code, `${message} near line ${line}.`, line);
 };
 
+export const MAXIMUM_GLOSSARY_BYTES = 5 * 1024 * 1024;
+
 export const createTooLargeError = (): GlossaryError =>
   new GlossaryError("too-large", "The glossary file is larger than 5 MiB.");
 

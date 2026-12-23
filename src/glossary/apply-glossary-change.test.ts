@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
+import { MAXIMUM_GLOSSARY_BYTES } from "./glossary-error";
 import { applyGlossaryChange } from "./apply-glossary-change";
 import { getEntryIdentity } from "./entry-identity";
 import { parseGlossarySource } from "./glossary";
