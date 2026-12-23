@@ -6,9 +6,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { AI, confirmAlert, environment } from "@raycast/api";
 
-import { ask, createDependencies, deferred, oneTerm, questionValue, settle } from "./ask-glossary-test-session";
+import { ask, createDependencies, oneTerm, questionValue, settle } from "./ask-glossary-test-session";
 import Command, { AskGlossaryCommand } from "./ask-glossary";
-import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 
 const defaultMocks = vi.hoisted(() => ({
@@ -17,16 +16,9 @@ const defaultMocks = vi.hoisted(() => ({
   target: vi.fn<() => { createParent: boolean; path: string }>(),
 }));
 vi.mock("../../glossary-repo/get-glossary-target", () => ({ getGlossaryTarget: defaultMocks.target }));
-vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
-  const actual = await importOriginal<typeof GlossaryRepoModule>();
-  return {
-    ...actual,
-    glossaryRepo: (location: GlossaryRepoModule.GlossaryLocation): GlossaryRepoModule.GlossaryRepo => ({
-      ...actual.glossaryRepo(location),
-      load: async () => defaultMocks.load(location.path),
-    }),
-  };
-});
+vi.mock("../../glossary-repo/load-glossary", () => ({
+  loadGlossary: (path: string): Promise<readonly Term[]> => defaultMocks.load(path),
+}));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -122,7 +114,7 @@ describe("Ask Glossary disclosure recovery", () => {
 
   test("ignores late consent after the command closes", async () => {
     const dependencies = createDependencies();
-    const confirmation = deferred<boolean>();
+    const confirmation = Promise.withResolvers<boolean>();
     dependencies.confirmDisclosure.mockReturnValueOnce(confirmation.promise);
     const view = render(<AskGlossaryCommand dependencies={dependencies} />);
     ask("What is API?");
@@ -176,7 +168,7 @@ describe("Ask Glossary target gates", () => {
   });
 
   test("accepted accessible submissions resolve the current target after access on every attempt", async () => {
-    const confirmation = deferred<boolean>();
+    const confirmation = Promise.withResolvers<boolean>();
     vi.mocked(confirmAlert).mockReturnValue(confirmation.promise);
     const on = vi.fn<(event: string, callback: (chunk: string) => void) => void>();
     vi.mocked(AI.ask).mockReturnValue(Object.assign(Promise.resolve("Final answer"), { on }));

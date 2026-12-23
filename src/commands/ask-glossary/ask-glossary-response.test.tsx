@@ -3,14 +3,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
-import {
-  ask,
-  createDependencies,
-  deferred,
-  questionValue,
-  settle,
-  type Dependencies,
-} from "./ask-glossary-test-session";
+import { ask, createDependencies, questionValue, settle, type Dependencies } from "./ask-glossary-test-session";
 import { AskGlossaryCommand, type AskGlossaryCommandDependencies } from "./ask-glossary";
 import { GlossaryError } from "../../glossary/glossary-error";
 
@@ -23,7 +16,7 @@ type AiControl = {
 };
 
 const controlAi = (dependencies: Dependencies): AiControl => {
-  const pending = deferred<string>();
+  const pending = Promise.withResolvers<string>();
   let options: Parameters<AskGlossaryCommandDependencies["askAi"]>[1] | undefined;
   dependencies.askAi.mockImplementationOnce((_prompt, received) => {
     options = received;
@@ -205,7 +198,7 @@ describe("Ask Glossary response", () => {
 
   test("two submissions while confirmation is pending start one confirmation and one request", async () => {
     const dependencies = createDependencies();
-    const pendingConfirmation = deferred<boolean>();
+    const pendingConfirmation = Promise.withResolvers<boolean>();
     dependencies.confirmDisclosure.mockReturnValue(pendingConfirmation.promise);
     render(<AskGlossaryCommand dependencies={dependencies} />);
 
@@ -220,7 +213,7 @@ describe("Ask Glossary response", () => {
 
   test("two submit gestures while AI is pending start one request", async () => {
     const dependencies = createDependencies();
-    const pending = deferred<string>();
+    const pending = Promise.withResolvers<string>();
     dependencies.askAi.mockResolvedValueOnce("First answer").mockReturnValueOnce(pending.promise);
     render(<AskGlossaryCommand dependencies={dependencies} />);
 

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /// <reference lib="dom" />
 
-import { mocks, terms, names, search, copy, reload, fieldValue } from "./search-term-test-session";
+import { mocks, terms, names, search, copy, reload } from "./search-term-test-session";
+import { fieldValue } from "../../test/field-value";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
@@ -260,13 +261,7 @@ test("preserves a never-copied selected sibling through rows disappearing during
   fireEvent.click(selected);
   const id = selected.dataset.entryId;
   await waitFor(() => expect(screen.getByRole("main").dataset.selectedItemId).toBe(id));
-  let finishLoad: (loaded: readonly Term[]) => void = (): never => {
-    throw new Error("Reload has not started");
-  };
-  // eslint-disable-next-line promise/avoid-new
-  const pending = new Promise<readonly Term[]>((resolve) => {
-    finishLoad = resolve;
-  });
+  const { promise: pending, resolve: finishLoad } = Promise.withResolvers<readonly Term[]>();
   mocks.load.mockReturnValueOnce(pending);
   fireEvent.click(within(selected).getByRole("button", { name: "Reload Glossary" }));
   await waitFor(() => expect(screen.queryAllByTestId("result")).toHaveLength(0));

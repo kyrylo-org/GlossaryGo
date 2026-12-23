@@ -10,7 +10,8 @@ import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { EmptySearchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
 import { TermActions } from "./term-actions";
-import { useGlossary, type CommandState } from "./use-glossary";
+import type { CommandState } from "./glossary-reducer";
+import { useGlossary } from "./use-glossary";
 
 type SearchRow = Readonly<{ id: string; subtitle: string; term: Term }>;
 

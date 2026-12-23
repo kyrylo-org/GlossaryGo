@@ -10,7 +10,7 @@ import { parseAllDocuments } from "yaml";
 
 import AddTerm from "../commands/add-term/add-term";
 import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "./glossary-test-utils";
 import { loadGlossary } from "../glossary-repo/load-glossary";
 import { selectGlossaryFile } from "../glossary-repo/select-glossary-file";
 import SearchTerm from "../commands/search-term/search-term";
@@ -24,11 +24,10 @@ beforeEach(async () => {
   environment.supportPath = await createTemporaryPath("support");
 });
 
-afterEach(async () => {
+afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   environment.supportPath = originalSupportPath;
-  await removeTemporaryDirectories();
 });
 
 const addTerm = async (path: string): Promise<void> => {

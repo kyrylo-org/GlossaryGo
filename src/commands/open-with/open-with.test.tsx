@@ -12,20 +12,14 @@ import {
   showInFinder,
   showToast,
 } from "@raycast/api";
-import type * as RaycastUtils from "@raycast/utils";
 import { showFailureToast } from "@raycast/utils";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import manifest from "../../../package.json";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../test/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../../test/glossary-test-utils";
 import { selectGlossaryFile } from "../../glossary-repo/select-glossary-file";
 import OpenWith from "./open-with";
 import { environment } from "../../test/raycast-api-stub";
-
-vi.mock("@raycast/utils", async (importOriginal) => ({
-  ...(await importOriginal<typeof RaycastUtils>()),
-  showFailureToast: vi.fn<() => Promise<void>>().mockResolvedValue(),
-}));
 
 const textEdit = { bundleId: "com.apple.TextEdit", name: "TextEdit", path: "/System/Applications/TextEdit.app" };
 const code = {
@@ -43,10 +37,9 @@ beforeEach(async () => {
   vi.mocked(getApplications).mockResolvedValue([code, textEdit]);
 });
 
-afterEach(async () => {
+afterEach(() => {
   cleanup();
   environment.supportPath = originalSupportPath;
-  await removeTemporaryDirectories();
 });
 
 const click = async (name: string): Promise<void> => {

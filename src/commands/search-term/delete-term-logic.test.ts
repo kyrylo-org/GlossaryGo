@@ -1,7 +1,8 @@
 import { describe, expect, test, vi, type Mock } from "vitest";
 
 import { applyGlossaryChange } from "../../glossary/apply-glossary-change";
-import { GlossaryError, parseGlossarySource } from "../../glossary/glossary";
+import { parseGlossarySource } from "../../glossary/glossary";
+import { GlossaryError } from "../../glossary/glossary-error";
 import type { Term } from "../../glossary/glossary-types";
 import { runDeleteTerm } from "./delete-term-logic";
 

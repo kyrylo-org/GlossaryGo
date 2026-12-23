@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../test/glossary-test-utils";
 import { loadGlossary } from "./load-glossary";
 import { saveGlossaryChange } from "./save-glossary-change";
 import { glossaryFileSystem } from "./glossary-file-system";
@@ -9,9 +9,8 @@ const addAdr = { term: { definition: "Decision record", term: "ADR" }, type: "ad
 const addHttp = { term: { definition: "Transfer protocol", term: "HTTP" }, type: "add" } as const;
 const apiSource = "terms:\n  - term: API\n    definition: Interface\n";
 
-afterEach(async () => {
+afterEach(() => {
   vi.restoreAllMocks();
-  await removeTemporaryDirectories();
 });
 
 test.each([

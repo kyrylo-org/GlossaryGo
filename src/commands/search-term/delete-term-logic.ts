@@ -1,5 +1,5 @@
 import { captureSelectedTerm } from "../../glossary/entry-identity";
-import { GlossaryError } from "../../glossary/glossary";
+import { GlossaryError } from "../../glossary/glossary-error";
 import type { GlossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 

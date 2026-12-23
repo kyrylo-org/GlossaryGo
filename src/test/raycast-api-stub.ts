@@ -15,7 +15,6 @@ type ContainerProps = Readonly<{
   actions?: ReactNode;
   children?: ReactNode;
   markdown?: string;
-  metadata?: ReactNode;
   navigationTitle?: string;
 }>;
 type FieldProps = Readonly<{
@@ -131,7 +130,6 @@ export const Detail = ({
   actions,
   isLoading,
   markdown,
-  metadata,
   navigationTitle,
 }: ContainerProps & Readonly<{ isLoading?: boolean }>): ReactElement =>
   createElement(
@@ -139,7 +137,6 @@ export const Detail = ({
     { "data-loading": isLoading },
     createElement("h1", {}, navigationTitle),
     createElement("pre", {}, markdown),
-    metadata,
     actions,
   );
 export const Form = Object.assign(
@@ -308,16 +305,9 @@ const listItem = ({
     detail,
     actions,
   );
-const listDetail = Object.assign(
-  ({ markdown, metadata }: ContainerProps & Readonly<{ metadata?: ReactNode }>): ReactElement =>
-    createElement("div", {}, createElement("pre", { "data-testid": "preview" }, markdown), metadata),
-  {
-    Metadata: Object.assign(actionPanel, {
-      Label: ({ text, title }: Readonly<{ text?: string; title: string }>): ReactElement =>
-        createElement("div", {}, createElement("span", {}, title), createElement("span", {}, text)),
-    }),
-  },
-);
+const listDetail = ({ markdown }: ContainerProps): ReactElement =>
+  createElement("div", {}, createElement("pre", { "data-testid": "preview" }, markdown));
+
 export const List = Object.assign(ListContainer, {
   EmptyView: ({
     actions,

@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 /// <reference lib="dom" />
 
-import { mocks, terms, search, fieldValue } from "./search-term-test-session";
+import { mocks, terms, search } from "./search-term-test-session";
+import { fieldValue } from "../../test/field-value";
 import { readFile, stat } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { AI, confirmAlert, Keyboard } from "@raycast/api";
 import { createTemporaryPath, writeGlossary } from "../../test/glossary-test-utils";
-import { GlossaryError } from "../../glossary/glossary";
+import { GlossaryError } from "../../glossary/glossary-error";
 import Command from "./search-term";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 

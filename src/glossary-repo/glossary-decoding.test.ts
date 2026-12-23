@@ -3,14 +3,13 @@ import { readFile, writeFile, type FileHandle } from "node:fs/promises";
 import { glossaryFileSystem } from "./glossary-file-system";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { GlossaryError } from "../glossary/glossary";
-import { removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { GlossaryError } from "../glossary/glossary-error";
+import { writeGlossary } from "../test/glossary-test-utils";
 import { loadGlossary } from "./load-glossary";
 import { saveGlossaryChange } from "./save-glossary-change";
 
-afterEach(async () => {
+afterEach(() => {
   vi.restoreAllMocks();
-  await removeTemporaryDirectories();
 });
 
 describe("loadGlossary cancellation", () => {

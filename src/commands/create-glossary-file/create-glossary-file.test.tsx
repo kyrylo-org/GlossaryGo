@@ -10,7 +10,7 @@ import { commands } from "../../../package.json";
 import { glossaryFileSystem } from "../../glossary-repo/glossary-file-system";
 import Command from "./create-glossary-file";
 import { getSelectedGlossaryFile, selectGlossaryFile } from "../../glossary-repo/select-glossary-file";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../test/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../../test/glossary-test-utils";
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -18,10 +18,9 @@ beforeEach(async () => {
   await LocalStorage.clear();
 });
 
-afterEach(async () => {
+afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  await removeTemporaryDirectories();
 });
 
 describe("Select Glossary File command", () => {
@@ -136,11 +135,7 @@ describe("closing during activation", () => {
     const view = render(<Command />);
     fireEvent.change(screen.getByTestId("glossary-file"), { target: { value: candidate } });
     await screen.findByText("Valid glossary: 0 terms. Choose Use This Glossary to activate it.");
-    let release!: (handle: FileHandle) => void;
-    // eslint-disable-next-line promise/avoid-new
-    const pending = new Promise<FileHandle>((resolve) => {
-      release = resolve;
-    });
+    const { promise: pending, resolve: release } = Promise.withResolvers<FileHandle>();
     vi.spyOn(glossaryFileSystem, "open").mockReturnValueOnce(pending);
     fireEvent.click(screen.getByRole("button", { name: "Use This Glossary" }));
     view.unmount();

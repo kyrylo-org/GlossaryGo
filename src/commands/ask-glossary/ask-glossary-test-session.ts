@@ -6,18 +6,7 @@ import type { AskGlossaryCommandDependencies } from "./ask-glossary";
 
 export const oneTerm = [{ definition: "Application Programming Interface", term: "API" }] as const;
 
-type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
-
-export const deferred = <T>(): Deferred<T> => {
-  let settle!: (value: T) => void;
-  // eslint-disable-next-line promise/avoid-new
-  const promise = new Promise<T>((resolve) => {
-    settle = resolve;
-  });
-  return { promise, resolve: settle };
-};
-
-export const settle = async <T>(pending: Deferred<T>, value: T): Promise<void> =>
+export const settle = async <T>(pending: PromiseWithResolvers<T>, value: T): Promise<void> =>
   act(async () => {
     pending.resolve(value);
     await pending.promise;

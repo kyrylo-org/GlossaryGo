@@ -11,7 +11,7 @@ import AddTerm from "../commands/add-term/add-term";
 import QuickAddTerm from "../commands/quick-add-term/quick-add-term";
 import RevealGlossary from "../commands/reveal-glossary-file/reveal-glossary-file";
 import SearchTerm from "../commands/search-term/search-term";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "./glossary-test-utils";
 import { loadGlossary } from "../glossary-repo/load-glossary";
 import { selectGlossaryFile } from "../glossary-repo/select-glossary-file";
 import { environment, raycastApiMocks } from "./raycast-api-stub";
@@ -22,10 +22,9 @@ beforeEach(async () => {
   vi.clearAllMocks();
   await LocalStorage.clear();
 });
-afterEach(async () => {
+afterEach(() => {
   cleanup();
   environment.supportPath = originalSupportPath;
-  await removeTemporaryDirectories();
 });
 
 test("Add Term creates the default glossary only when the first entry is saved", async () => {
@@ -119,11 +118,7 @@ test("Add Term hides the old file while switching and ignores a late selection r
   const openWith = { name: "Open Glossary With…" };
   expect((await screen.findByRole("button", openWith)).dataset.path).toBe(first);
 
-  let finishRead!: (value: string) => void;
-  // eslint-disable-next-line promise/avoid-new
-  const pending = new Promise<string>((resolve) => {
-    finishRead = resolve;
-  });
+  const { promise: pending, resolve: finishRead } = Promise.withResolvers<string>();
   vi.mocked(LocalStorage.getItem).mockReturnValueOnce(pending);
   vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: "/tmp/pending.yaml" });
   view.rerender(<AddTerm />);

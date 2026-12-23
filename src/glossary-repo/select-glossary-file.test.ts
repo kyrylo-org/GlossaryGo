@@ -1,9 +1,9 @@
 import { chmod, readFile, readdir, stat, symlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { AI, LocalStorage, getPreferenceValues } from "@raycast/api";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../test/glossary-test-utils";
 import { loadGlossary } from "./load-glossary";
 import { saveGlossaryChange } from "./save-glossary-change";
 import { getGlossaryTarget } from "./get-glossary-target";
@@ -14,7 +14,6 @@ beforeEach(async () => {
   vi.mocked(getPreferenceValues).mockReturnValue({});
   await LocalStorage.clear();
 });
-afterEach(removeTemporaryDirectories);
 
 describe("Glossary File selection safety", () => {
   test.each(["team-notes.yaml", "vocabulary.yml"])(

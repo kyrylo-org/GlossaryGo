@@ -10,7 +10,7 @@ import type { Term } from "../glossary/glossary-types";
 import { GlossaryFileActions } from "./glossary-file-actions";
 import { termFromValues, validateTermField } from "../glossary/term-input";
 
-export type TermFormProps = Readonly<{
+type TermFormProps = Readonly<{
   glossaryFile: string;
   openWithAvailable?: boolean;
   onSaved: (term: Term) => void | Promise<void>;

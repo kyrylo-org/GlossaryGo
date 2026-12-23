@@ -7,15 +7,15 @@ import { dirname, join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import type * as RaycastUtils from "@raycast/utils";
 import * as glossaryPaths from "../../glossary-repo/glossary-paths";
-import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import Command from "./add-term";
 import { TermForm } from "../../components/term-form";
-import { GlossaryError } from "../../glossary/glossary";
+import { GlossaryError } from "../../glossary/glossary-error";
+import type * as SaveModule from "../../glossary-repo/save-glossary-change";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../test/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../../test/glossary-test-utils";
 import { loadGlossary } from "../../glossary-repo/load-glossary";
+import { fieldValue } from "../../test/field-value";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 
 const mocks = vi.hoisted(() => ({
@@ -23,40 +23,17 @@ const mocks = vi.hoisted(() => ({
   saveGlossaryChange: vi.fn<(path: string, change: GlossaryChange) => Promise<void>>(),
 }));
 
-vi.mock("@raycast/utils", async (importOriginal) => ({
-  ...(await importOriginal<typeof RaycastUtils>()),
-  showFailureToast: vi.fn<(...args: unknown[]) => void>(),
-}));
 vi.mock("../../glossary-repo/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> => Promise.resolve(mocks.glossaryTarget),
 }));
-vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
-  const actual = await importOriginal<typeof GlossaryRepoModule>();
-  return {
-    ...actual,
-    glossaryRepo: (location: GlossaryRepoModule.GlossaryLocation): GlossaryRepoModule.GlossaryRepo => {
-      const glossary = actual.glossaryRepo(location);
-      return {
-        ...glossary,
-        add: async (term) => mocks.saveGlossaryChange(location.path, { term, type: "add" }),
-        edit: async (original, term) => mocks.saveGlossaryChange(location.path, { original, term, type: "edit" }),
-      };
-    },
-  };
-});
-
-const valueOf = (id: string): string => {
-  const field = screen.getByTestId(id);
-  if (!(field instanceof globalThis.HTMLInputElement) && !(field instanceof globalThis.HTMLTextAreaElement)) {
-    throw new TypeError(`Unexpected ${id} form field.`);
-  }
-  return field.value;
-};
+vi.mock("../../glossary-repo/save-glossary-change", () => ({
+  saveGlossaryChange: (path: string, change: GlossaryChange): Promise<void> => mocks.saveGlossaryChange(path, change),
+}));
 
 const expectPristineForm = (): ReturnType<typeof screen.getByTestId> => {
   const termField = screen.getByTestId("term");
-  expect(valueOf("term")).toBe("");
-  expect(valueOf("definition")).toBe("");
+  expect(fieldValue("term")).toBe("");
+  expect(fieldValue("definition")).toBe("");
   expect(globalThis.document.activeElement).toBe(termField);
   expect(screen.queryByRole("alert")).toBeNull();
   return termField;
@@ -70,20 +47,19 @@ beforeEach(() => {
   raycastApiMocks.showToast.mockResolvedValue();
 });
 
-afterEach(async () => {
+afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  await removeTemporaryDirectories();
 });
 
 describe("standalone Add Term folder creation", () => {
   test("creates glossary.yaml in the selected folder only after a valid submission", async () => {
     const selectedFolder = dirname(await createTemporaryPath("placeholder"));
     const glossaryFile = join(selectedFolder, "glossary.yaml");
-    const actual = await vi.importActual<typeof GlossaryRepoModule>("../../glossary-repo/glossary-repo");
+    const actual = await vi.importActual<typeof SaveModule>("../../glossary-repo/save-glossary-change");
     mocks.glossaryTarget = { createParent: false, path: glossaryFile };
     mocks.saveGlossaryChange.mockImplementation(async (path, change) =>
-      change.type === "add" ? actual.glossaryRepo({ path }).add(change.term) : Promise.reject(new Error(change.type)),
+      change.type === "add" ? actual.saveGlossaryChange(path, change) : Promise.reject(new Error(change.type)),
     );
 
     render(<Command />);
@@ -179,8 +155,8 @@ describe("standalone Add Term command", () => {
         }),
       ),
     );
-    expect(valueOf("term")).toBe("Retained Term");
-    expect(valueOf("definition")).toBe("Retained definition");
+    expect(fieldValue("term")).toBe("Retained Term");
+    expect(fieldValue("definition")).toBe("Retained definition");
   });
 });
 
@@ -220,8 +196,8 @@ describe("Add Term validation", () => {
         expect.objectContaining({ message: "The glossary source is invalid." }),
       ),
     );
-    expect(valueOf("term")).toBe("Duplicate");
-    expect(valueOf("definition")).toBe(" Literal\nDefinition ");
+    expect(fieldValue("term")).toBe("Duplicate");
+    expect(fieldValue("definition")).toBe(" Literal\nDefinition ");
     fireEvent.change(screen.getByTestId("term"), { target: { value: "  Corrected  " } });
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Save Term" }));
@@ -249,8 +225,8 @@ describe("Edit Term form recovery", () => {
         onSaved={onSaved}
       />,
     );
-    expect(valueOf("term")).toBe(original.term);
-    expect(valueOf("definition")).toBe(original.definition);
+    expect(fieldValue("term")).toBe(original.term);
+    expect(fieldValue("definition")).toBe(original.definition);
     fireEvent.change(screen.getByTestId("term"), { target: { value: " " } });
     fireEvent.click(screen.getByRole("button", { name: "Update Term" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Term must contain non-whitespace text.");
@@ -262,8 +238,8 @@ describe("Edit Term form recovery", () => {
     await waitFor(() =>
       expect(raycastApiMocks.showToast).toHaveBeenCalledWith(expect.objectContaining({ title: "Glossary Changed" })),
     );
-    expect(valueOf("term")).toBe(" Renamed ");
-    expect(valueOf("definition")).toBe(" Corrected\nDefinition ");
+    expect(fieldValue("term")).toBe(" Renamed ");
+    expect(fieldValue("definition")).toBe(" Corrected\nDefinition ");
     expect(onReload).not.toHaveBeenCalled();
     expect(onSaved).not.toHaveBeenCalled();
     const toast = raycastApiMocks.showToast.mock.calls.find(

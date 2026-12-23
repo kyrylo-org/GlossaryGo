@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { dirname } from "node:path";
 
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../test/glossary-test-utils";
 import { resolveRevealGlossaryPath } from "./glossary-paths";
-
-afterEach(removeTemporaryDirectories);
 
 describe("resolveRevealGlossaryPath", () => {
   test("reveals an existing glossary file", async () => {

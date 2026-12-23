@@ -10,6 +10,3 @@ export const parseGlossarySource = (source: string): readonly Term[] => {
   captureEntryIdentities(source, terms);
   return terms;
 };
-
-export { GlossaryError } from "./glossary-error";
-export type { GlossaryErrorCode } from "./glossary-error";

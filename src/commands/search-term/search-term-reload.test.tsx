@@ -8,12 +8,6 @@ import { describe, expect, test } from "vitest";
 import { useGlossary } from "./use-glossary";
 import type { Term } from "../../glossary/glossary-types";
 
-const createDeferred = <Value,>(): Readonly<{
-  promise: Promise<Value>;
-  reject: (error: unknown) => void;
-  resolve: (value: Value | PromiseLike<Value>) => void;
-}> => Promise.withResolvers<Value>();
-
 const ReloadHarness = ({ path }: Readonly<{ path: string }>): ReactElement => {
   const { reload: reloadGlossary, matches, state } = useGlossary({ createParent: false, path });
   const triggerReload = (): void => {
@@ -36,7 +30,7 @@ describe("Search Term reload cancellation", () => {
   });
 
   test.each(["resolves", "rejects"])("keeps newer terms when an obsolete reload %s late", async (outcome) => {
-    const obsoleteLoad = createDeferred<readonly Term[]>();
+    const obsoleteLoad = Promise.withResolvers<readonly Term[]>();
     const view = render(<ReloadHarness path="/tmp/first.yaml" />);
     await waitFor(() => expect(view.getByTestId("load-status").textContent).toBe("ready"));
     mocks.load
@@ -62,7 +56,7 @@ describe("Search Term reload cancellation", () => {
   });
 
   test("cancels outstanding loads when the command unmounts or its Glossary File changes", async () => {
-    mocks.load.mockReturnValue(createDeferred<readonly Term[]>().promise);
+    mocks.load.mockReturnValue(Promise.withResolvers<readonly Term[]>().promise);
     const view = render(<ReloadHarness path="/tmp/first.yaml" />);
     await waitFor(() => expect(mocks.load).toHaveBeenCalledTimes(1));
 

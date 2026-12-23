@@ -1,9 +1,7 @@
-import { afterEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 
-import { createTemporaryPath, removeTemporaryDirectories } from "../test/glossary-test-utils";
+import { createTemporaryPath } from "../test/glossary-test-utils";
 import { glossaryRepo } from "./glossary-repo";
-
-afterEach(removeTemporaryDirectories);
 
 test("binds all operations to the chosen file and creates its parent on add", async () => {
   const path = await createTemporaryPath("support/glossary.yaml");
