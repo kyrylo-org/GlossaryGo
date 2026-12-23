@@ -24,8 +24,83 @@ const unicorn = unicornModule.default ?? unicornModule;
 const typescriptFiles = ["**/*.ts", "**/*.tsx"];
 const testFiles = ["**/*.test.ts", "**/*.test.tsx"];
 
+const commands = require("./package.json").commands;
+const classify = (category, pattern) => ({ category, pattern });
+const layer = (...categories) => ({ file: { categories } });
+const allow = (from, ...to) => ({ from, allow: { to } });
+const packages = (...source) => ({ module: { source } });
+const raycast = packages("@raycast/api", "@raycast/utils");
+const shared = layer("glossary", "repo-api", "utils");
+
+const boundaries = {
+  files: ["src/**/*.{ts,tsx}"],
+  plugins: { boundaries: require("eslint-plugin-boundaries") },
+  settings: {
+    "import/resolver": { typescript: { project: "./tsconfig.json" } },
+    "boundaries/root-path": __dirname,
+    "boundaries/files-single-match": true,
+    "boundaries/files": [
+      classify("test", ["src/test/**", "src/**/*.test.{ts,tsx}", "src/**/*-test-{session,utils}.{ts,tsx}"]),
+      classify("manifest", "package.json"),
+      classify("glossary", "src/glossary/**"),
+      classify(
+        "repo-api",
+        "src/glossary-repo/{glossary-repo,glossary-paths,get-glossary-target,select-glossary-file}.ts",
+      ),
+      classify("repo", "src/glossary-repo/**"),
+      classify("components", "src/components/**"),
+      classify("utils", "src/utils/**"),
+      ...commands.flatMap(({ name }) => [
+        classify(`entry-${name}`, `src/${name}.{ts,tsx}`),
+        classify(`command-${name}`, `src/commands/${name}/**`),
+      ]),
+    ],
+  },
+  rules: {
+    "boundaries/no-unknown-files": "error",
+    "boundaries/dependencies": [
+      "error",
+      {
+        default: "disallow",
+        checkAllOrigins: true,
+        checkInternals: true,
+        checkUnknownLocals: true,
+        policies: [
+          allow(layer("test"), layer("*"), { module: { origin: ["external", "core"] } }),
+          allow(layer("glossary"), layer("glossary"), packages("yaml", "node:crypto", "crypto")),
+          allow(layer("repo", "repo-api"), layer("repo", "repo-api", "glossary"), { module: { origin: "core" } }),
+          allow(layer("repo-api"), packages("@raycast/api")),
+          allow(layer("utils"), layer("utils"), raycast),
+          allow(layer("components"), layer("components"), shared, raycast, packages("react")),
+          ...commands.flatMap(({ name, mode }) => {
+            const command = layer(`command-${name}`);
+            const ui = mode === "view" ? [layer("components"), packages("react")] : [];
+            return [
+              allow(layer(`entry-${name}`), { file: { path: `src/commands/${name}/${name}.{ts,tsx}` } }),
+              allow(command, command, shared, raycast, ...ui),
+            ];
+          }),
+        ],
+      },
+    ],
+  },
+};
+
 module.exports = defineConfig([
   ...raycastConfig,
+  boundaries,
+  {
+    files: commands.map(({ name }) => `src/${name}.{ts,tsx}`),
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Program:not(:has(ImportDeclaration[importKind='value'] > ImportDefaultSpecifier))",
+          message: "Import the default command implementation for this Raycast entry.",
+        },
+      ],
+    },
+  },
   {
     ...reactHooks.configs.flat.recommended,
     files: typescriptFiles,
