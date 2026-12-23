@@ -127,7 +127,31 @@ describe("Retrying glossary activation", () => {
   });
 });
 
-describe("closing during activation", () => {
+describe("pending activation", () => {
+  test("ignores a duplicate submission and new picker and Finder choices during validation", async () => {
+    const candidate = await writeGlossary("terms: []\n", "candidate.yml");
+    const other = await writeGlossary("terms: []\n", "other.yml");
+    render(<Command />);
+    const picker = screen.getByTestId("glossary-file");
+    fireEvent.change(picker, { target: { value: candidate } });
+    await screen.findByText("Valid glossary: 0 terms. Choose Use This Glossary to activate it.");
+
+    const pending = Promise.withResolvers<FileHandle>();
+    const openFile = vi.spyOn(glossaryFileSystem, "open").mockReturnValueOnce(pending.promise);
+    const submit = screen.getByRole("button", { name: "Use This Glossary" });
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    fireEvent.change(picker, { target: { value: other } });
+    fireEvent.click(screen.getByRole("button", { name: "Use Finder Selection" }));
+
+    pending.resolve(await open(candidate, "r"));
+    await screen.findByRole("heading", { name: "Glossary File Selected" });
+    expect(openFile).toHaveBeenCalledOnce();
+    expect(getFrontmostApplication).not.toHaveBeenCalled();
+    expect(LocalStorage.setItem).toHaveBeenCalledOnce();
+    expect(await getSelectedGlossaryFile()).toBe(candidate);
+  });
+
   test("cancels a pending validation without activating the candidate", async () => {
     const active = await writeGlossary("terms: []\n", "active.yaml");
     await selectGlossaryFile(active);
