@@ -31,6 +31,7 @@ const allow = (from, ...to) => ({ from, allow: { to } });
 const packages = (...source) => ({ module: { source } });
 const raycast = packages("@raycast/api", "@raycast/utils");
 const shared = layer("glossary", "repo-api", "utils");
+const builtins = (...names) => names.flatMap((name) => [`node:${name}`, name]);
 
 const boundaries = {
   files: ["src/**/*.{ts,tsx}"],
@@ -66,9 +67,19 @@ const boundaries = {
         checkInternals: true,
         checkUnknownLocals: true,
         policies: [
-          allow(layer("test"), layer("*"), { module: { origin: ["external", "core"] } }),
+          allow(
+            layer("test"),
+            layer("*"),
+            raycast,
+            packages("@testing-library/react", "react", "vitest", "yaml"),
+            packages(...builtins("fs", "fs/promises", "os", "path")),
+          ),
           allow(layer("glossary"), layer("glossary"), packages("yaml", "node:crypto", "crypto")),
-          allow(layer("repo", "repo-api"), layer("repo", "repo-api", "glossary"), { module: { origin: "core" } }),
+          allow(
+            layer("repo", "repo-api"),
+            layer("repo", "repo-api", "glossary"),
+            packages(...builtins("fs", "fs/promises", "path", "util", "crypto")),
+          ),
           allow(layer("repo-api"), packages("@raycast/api")),
           allow(layer("utils"), layer("utils"), raycast),
           allow(layer("components"), layer("components"), shared, raycast, packages("react")),
