@@ -4,6 +4,7 @@ import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import type { Term } from "./glossary-types";
 import { createTooLargeError, GlossaryError } from "./glossary-error";
 import { resolveSelectedIndex } from "./entry-identity";
+import { termFromValues, validateTermValues } from "./term-input";
 import { compareTermNames } from "./term-name-order";
 import { parseValidatedGlossarySource } from "./validated-glossary-source";
 
@@ -13,11 +14,10 @@ export type GlossaryChange =
   | Readonly<{ original: Term; type: "delete" }>;
 
 const normalizeTerm = (term: Term): Term => {
-  const normalizedTerm = { definition: term.definition, term: term.term.trim() };
-  if (normalizedTerm.term.length === 0 || normalizedTerm.definition.trim().length === 0) {
+  if (validateTermValues(term)) {
     throw new GlossaryError("invalid-schema", "Term and definition must contain non-whitespace text.");
   }
-  return normalizedTerm;
+  return termFromValues(term);
 };
 
 const sortTermsSequence = (sequence: YAMLSeq<YamlNode>, terms: readonly Term[]): void => {

@@ -9,7 +9,7 @@ import { GlossaryError, saveErrorMessage } from "../glossary/glossary-error";
 import type { Term } from "../glossary/glossary-types";
 import { OpenGlossaryFileAction } from "./open-glossary-file-action";
 import { RevealGlossaryFileAction } from "./reveal-glossary-file-action";
-import { termFromValues, validateTermField } from "./term-form-logic";
+import { termFromValues, validateTermField } from "../glossary/term-input";
 
 export type TermFormProps = Readonly<{
   glossaryFile: string;
