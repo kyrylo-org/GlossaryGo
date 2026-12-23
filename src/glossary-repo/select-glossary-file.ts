@@ -5,7 +5,10 @@ import { glossaryRepo } from "./glossary-repo";
 import { hasGlossaryExtension } from "./has-glossary-extension";
 
 const selectionKey = "glossary-file-selection";
-const configuredGlossaryFile = (): string => getPreferenceValues<{ glossaryFile?: string }>().glossaryFile ?? "";
+export const readGlossaryFilePreference = (): string | undefined =>
+  getPreferenceValues<{ glossaryFile?: string }>().glossaryFile;
+
+const configuredGlossaryFile = (): string => readGlossaryFilePreference() ?? "";
 
 type Selection = Readonly<{ path: string | undefined; preference: string }>;
 

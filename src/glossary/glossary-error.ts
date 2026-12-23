@@ -39,6 +39,12 @@ export const createLocatedError = (
   return new GlossaryError(code, `${message} near line ${line}.`, line);
 };
 
+export const createTooLargeError = (): GlossaryError =>
+  new GlossaryError("too-large", "The glossary file is larger than 5 MiB.");
+
+export const saveErrorMessage = (error: unknown): string =>
+  error instanceof GlossaryError ? error.message : "The glossary file could not be saved. Try again.";
+
 export const createUnreadableError = (): GlossaryError => {
   return new GlossaryError(
     "unreadable",

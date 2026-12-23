@@ -1,13 +1,4 @@
-import {
-  Action,
-  ActionPanel,
-  closeMainWindow,
-  Detail,
-  Form,
-  getFrontmostApplication,
-  getSelectedFinderItems,
-  Icon,
-} from "@raycast/api";
+import { Action, ActionPanel, Detail, Form, getFrontmostApplication, getSelectedFinderItems, Icon } from "@raycast/api";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
@@ -15,16 +6,12 @@ import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { GlossaryError } from "../../glossary/glossary-error";
 import { selectGlossaryFile } from "../../glossary-repo/select-glossary-file";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
-import { runAction } from "../../utils/run-action";
+import { closeCommand, runAction } from "../../utils/run-action";
 
 const selectionError = (error: unknown): string =>
   error instanceof GlossaryError
     ? `${error.message} Choose another existing YAML glossary file or repair this file and select it again.`
     : "Could not activate this file. Your active glossary is unchanged. Try again.";
-
-const closeCommand = (): void => {
-  closeMainWindow().catch(() => null);
-};
 
 type Selection = Readonly<{ error?: string; path: string }> &
   (

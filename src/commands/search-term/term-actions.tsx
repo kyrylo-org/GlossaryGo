@@ -46,8 +46,6 @@ const EditTermAction = ({
   );
 };
 
-type DeletionLock = { current: boolean };
-
 type DeleteTermActionProps = Readonly<{
   glossaryFile: string;
   onReload: () => Promise<void>;
@@ -72,7 +70,7 @@ const showDeleteSuccess = async (): Promise<void> => {
 };
 
 const DeleteTermAction = ({ glossaryFile, onReload, term }: DeleteTermActionProps): ReactElement => {
-  const deleting: DeletionLock = useRef(false);
+  const deleting = useRef(false);
   return (
     <Action
       title="Delete Term"

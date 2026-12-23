@@ -1,6 +1,6 @@
 import { showToast, Toast, type LaunchProps } from "@raycast/api";
 
-import { openSelectionWithFeedback } from "../../utils/open-glossary-selection";
+import { selectGlossaryFileAction } from "../../utils/open-glossary-selection";
 import { getGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { runQuickAddTerm, type QuickAddTermArguments, type QuickAddTermFailure } from "./quick-add-term-logic";
@@ -8,9 +8,7 @@ import { runQuickAddTerm, type QuickAddTermArguments, type QuickAddTermFailure }
 const showFailure = async (failure: QuickAddTermFailure): Promise<void> => {
   await showToast({
     message: failure.message,
-    ...(failure.kind === "save"
-      ? { primaryAction: { onAction: openSelectionWithFeedback, title: "Select Glossary File" } }
-      : {}),
+    ...(failure.kind === "save" ? { primaryAction: selectGlossaryFileAction() } : {}),
     style: Toast.Style.Failure,
     title: "Could Not Add Term",
   });

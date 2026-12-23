@@ -52,7 +52,6 @@ export const createGlossarySourceCache = (
         return entry.terms;
       }
 
-      throwIfGlossaryLoadCancelled(signal);
       const terms = dependencies.parseSource(source);
       entry = { path, source, terms };
       return terms;
