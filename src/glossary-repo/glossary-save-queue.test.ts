@@ -1,12 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  createTemporaryPath,
-  loadGlossary,
-  removeTemporaryDirectories,
-  saveGlossaryChange,
-  writeGlossary,
-} from "./glossary-test-utils";
-import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { loadGlossary } from "./load-glossary";
+import { saveGlossaryChange } from "./save-glossary-change";
+import { glossaryFileSystem } from "./glossary-file-system";
 
 const api = { definition: "Interface", term: "API" };
 const addAdr = { term: { definition: "Decision record", term: "ADR" }, type: "add" } as const;

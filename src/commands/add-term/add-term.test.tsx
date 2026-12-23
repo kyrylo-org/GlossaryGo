@@ -14,12 +14,8 @@ import Command from "./add-term";
 import { TermForm } from "../../components/term-form";
 import { GlossaryError } from "../../glossary/glossary";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
-import {
-  createTemporaryPath,
-  loadGlossary,
-  removeTemporaryDirectories,
-  writeGlossary,
-} from "../../glossary/glossary-test-utils";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../../test/glossary-test-utils";
+import { loadGlossary } from "../../glossary-repo/load-glossary";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 
 const mocks = vi.hoisted(() => ({

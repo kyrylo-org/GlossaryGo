@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { stringify } from "yaml";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
-import { removeTemporaryDirectories } from "../../glossary/glossary-test-utils";
+import { removeTemporaryDirectories } from "../../test/glossary-test-utils";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
 import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import { raycastApiMocks } from "../../test/raycast-api-stub";

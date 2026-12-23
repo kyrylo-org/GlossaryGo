@@ -213,7 +213,7 @@ module.exports = defineConfig([
   },
   {
     files: typescriptFiles,
-    ignores: ["src/glossary-repo/**", "src/glossary/glossary-test-utils.ts", ...testFiles],
+    ignores: ["src/glossary-repo/**", "src/test/glossary-test-utils.ts", ...testFiles],
     rules: {
       "no-restricted-imports": [
         "error",

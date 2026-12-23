@@ -5,7 +5,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { MAX_GLOSSARY_CONTEXT_BYTES, buildAskGlossaryPrompt } from "./ask-glossary-context";
 import { GlossaryError } from "../../glossary/glossary-error";
-import { loadGlossary, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
+import { removeTemporaryDirectories, writeGlossary } from "../../test/glossary-test-utils";
+import { loadGlossary } from "../../glossary-repo/load-glossary";
 import {
   MAX_ASK_QUESTION_CHARACTERS,
   runAskGlossary,

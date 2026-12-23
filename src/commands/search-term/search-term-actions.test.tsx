@@ -7,7 +7,7 @@ import { dirname } from "node:path";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { AI, confirmAlert, Keyboard } from "@raycast/api";
-import { createTemporaryPath, writeGlossary } from "../../glossary/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../../test/glossary-test-utils";
 import { GlossaryError } from "../../glossary/glossary";
 import Command from "./search-term";
 import { raycastApiMocks } from "../../test/raycast-api-stub";

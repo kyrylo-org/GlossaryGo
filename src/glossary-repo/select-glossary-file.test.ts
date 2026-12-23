@@ -3,13 +3,9 @@ import { dirname, join } from "node:path";
 import { AI, LocalStorage, getPreferenceValues } from "@raycast/api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import {
-  createTemporaryPath,
-  loadGlossary,
-  removeTemporaryDirectories,
-  saveGlossaryChange,
-  writeGlossary,
-} from "../glossary/glossary-test-utils";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { loadGlossary } from "./load-glossary";
+import { saveGlossaryChange } from "./save-glossary-change";
 import { getGlossaryTarget } from "./get-glossary-target";
 import { getSelectedGlossaryFile, selectGlossaryFile } from "./select-glossary-file";
 

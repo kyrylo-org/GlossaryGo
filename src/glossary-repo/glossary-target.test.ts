@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 
 import { afterEach, describe, expect, test } from "vitest";
 
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
-import { resolveGlossaryTarget } from "../glossary-repo/resolve-glossary-target";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { resolveGlossaryTarget } from "./resolve-glossary-target";
 
 afterEach(removeTemporaryDirectories);
 

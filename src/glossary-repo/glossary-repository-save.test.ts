@@ -10,16 +10,12 @@ import {
   createUnsupportedWriteTargetError,
   createUnwritableError,
   GlossaryError,
-} from "./glossary-error";
-import type { GlossaryFileSnapshot } from "../glossary-repo/glossary-file-snapshot";
-import {
-  createTemporaryPath,
-  loadGlossary,
-  removeTemporaryDirectories,
-  saveGlossaryChange,
-  writeGlossary,
-} from "./glossary-test-utils";
-import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
+} from "../glossary/glossary-error";
+import type { GlossaryFileSnapshot } from "./glossary-file-snapshot";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "../test/glossary-test-utils";
+import { loadGlossary } from "./load-glossary";
+import { saveGlossaryChange } from "./save-glossary-change";
+import { glossaryFileSystem } from "./glossary-file-system";
 
 const api = { definition: "Interface", term: "API" };
 const addApi = { term: api, type: "add" } as const;

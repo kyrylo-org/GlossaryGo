@@ -10,12 +10,8 @@ import { parseAllDocuments } from "yaml";
 
 import AddTerm from "../commands/add-term/add-term";
 import { glossaryFileSystem } from "../glossary-repo/glossary-file-system";
-import {
-  createTemporaryPath,
-  loadGlossary,
-  removeTemporaryDirectories,
-  writeGlossary,
-} from "../glossary/glossary-test-utils";
+import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
+import { loadGlossary } from "../glossary-repo/load-glossary";
 import { selectGlossaryFile } from "../glossary-repo/select-glossary-file";
 import SearchTerm from "../commands/search-term/search-term";
 
