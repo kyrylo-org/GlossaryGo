@@ -1,6 +1,7 @@
-import { Action, ActionPanel, closeMainWindow, Detail, Icon } from "@raycast/api";
+import { Action, ActionPanel, Detail, Icon } from "@raycast/api";
 import type { ReactElement } from "react";
 
+import { closeCommand } from "../../utils/run-action";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 
@@ -8,10 +9,6 @@ type StandaloneAddTermConfirmationProps = Readonly<{
   onAddAnother: () => void;
   savedTerm: Term;
 }>;
-
-const closeCommand = (): void => {
-  closeMainWindow().catch(() => null);
-};
 
 export const StandaloneAddTermConfirmation = ({
   onAddAnother,

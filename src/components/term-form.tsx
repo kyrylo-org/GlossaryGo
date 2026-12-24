@@ -2,16 +2,15 @@ import { Action, ActionPanel, Form, Icon, showToast, Toast } from "@raycast/api"
 import { useForm } from "@raycast/utils";
 import { useRef, useState, type ReactElement } from "react";
 
-import { openSelectionWithFeedback } from "../utils/open-glossary-selection";
+import { selectGlossaryFileAction } from "../utils/open-glossary-selection";
 import { runAction } from "../utils/run-action";
 import { glossaryRepo } from "../glossary-repo/glossary-repo";
-import { GlossaryError } from "../glossary/glossary-error";
+import { GlossaryError, saveErrorMessage } from "../glossary/glossary-error";
 import type { Term } from "../glossary/glossary-types";
-import { OpenGlossaryFileAction } from "./open-glossary-file-action";
-import { RevealGlossaryFileAction } from "./reveal-glossary-file-action";
-import { termFromValues, validateTermField } from "./term-form-logic";
+import { GlossaryFileActions } from "./glossary-file-actions";
+import { termFromValues, validateTermField } from "../glossary/term-input";
 
-export type TermFormProps = Readonly<{
+type TermFormProps = Readonly<{
   glossaryFile: string;
   openWithAvailable?: boolean;
   onSaved: (term: Term) => void | Promise<void>;
@@ -56,8 +55,8 @@ const showSaveFailure = async (props: TermFormProps, error: unknown): Promise<vo
     return showEditConflict(error.message, props.onReload);
   }
   await showToast({
-    message: error instanceof GlossaryError ? error.message : "The glossary file could not be saved. Try again.",
-    primaryAction: { onAction: openSelectionWithFeedback, title: "Select Glossary File" },
+    message: saveErrorMessage(error),
+    primaryAction: selectGlossaryFileAction(),
     style: Toast.Style.Failure,
     title: "Could Not Save Term",
   });
@@ -135,8 +134,7 @@ export const TermForm = (props: TermFormProps): ReactElement => {
             onSubmit={model.handleSubmit}
           />
           <ActionPanel.Section>
-            <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-            <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
+            <GlossaryFileActions glossaryFile={props.glossaryFile} openWithAvailable={props.openWithAvailable} />
           </ActionPanel.Section>
         </ActionPanel>
       }

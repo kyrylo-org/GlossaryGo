@@ -1,7 +1,7 @@
-import { GlossaryError } from "../../glossary/glossary-error";
+import { saveErrorMessage } from "../../glossary/glossary-error";
 import type { GlossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
-import { termFromValues, validateTermField } from "../../components/term-form-logic";
+import { termFromValues, validateTermValues } from "../../glossary/term-input";
 
 export type QuickAddTermArguments = Term;
 
@@ -17,11 +17,8 @@ type QuickAddTermOptions = Readonly<{
   onSuccess: () => Promise<void>;
 }>;
 
-const unknownSaveErrorMessage = "The glossary file could not be saved. Try again.";
-
 export const runQuickAddTerm = async (options: QuickAddTermOptions): Promise<boolean> => {
-  const { term, definition } = options.arguments;
-  const message = validateTermField("term", term) ?? validateTermField("definition", definition);
+  const message = validateTermValues(options.arguments);
   if (message) {
     await options.onFailure({ kind: "validation", message });
     return false;
@@ -32,7 +29,7 @@ export const runQuickAddTerm = async (options: QuickAddTermOptions): Promise<boo
   } catch (error: unknown) {
     await options.onFailure({
       kind: "save",
-      message: error instanceof GlossaryError ? error.message : unknownSaveErrorMessage,
+      message: saveErrorMessage(error),
     });
     return false;
   }

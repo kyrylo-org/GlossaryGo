@@ -5,17 +5,12 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { resolveGlossaryTarget } from "../../glossary-repo/resolve-glossary-target";
-import {
-  createTemporaryPath,
-  loadGlossary,
-  removeTemporaryDirectories,
-  writeGlossary,
-} from "../../glossary/glossary-test-utils";
+import { createTemporaryPath, writeGlossary } from "../../test/glossary-test-utils";
+import { loadGlossary } from "../../glossary-repo/load-glossary";
 import { runQuickAddTerm, type QuickAddTermFailure } from "./quick-add-term-logic";
 
-afterEach(async () => {
+afterEach(() => {
   vi.restoreAllMocks();
-  await removeTemporaryDirectories();
 });
 
 describe("runQuickAddTerm validation", () => {

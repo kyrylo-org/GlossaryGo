@@ -8,6 +8,7 @@ module.exports = defineConfig({
     },
   },
   test: {
+    setupFiles: ["./src/test/setup.ts"],
     exclude: [...configDefaults.exclude, ".claude/**"],
   },
 });

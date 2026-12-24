@@ -1,71 +1,69 @@
 import { Action, ActionPanel, AI, Alert, confirmAlert, Detail, environment, Form } from "@raycast/api";
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type Dispatch, type ReactElement, type SetStateAction } from "react";
 
-import { runAskGlossary, type AskGlossaryAi } from "./ask-glossary-logic";
+import { runAskGlossary, type AskGlossaryAi, type RunAskGlossaryOptions } from "./ask-glossary-logic";
 import { getGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
-import type { Term } from "../../glossary/glossary-types";
 
 const disclosureMessage =
   "If processing proceeds, your question and every term and definition in the Glossary are sent to Raycast AI. Glossaries over the 32 KiB context limit are refused and not sent.";
 
-export type AskGlossaryCommandDependencies = Readonly<{
-  askAi: AskGlossaryAi;
-  canAccessAi: () => boolean;
-  confirmDisclosure: () => Promise<boolean>;
-  loadTerms: () => Promise<readonly Term[]>;
-}>;
+export type AskGlossaryCommandDependencies = Pick<RunAskGlossaryOptions, "askAi" | "canAccessAi" | "loadTerms"> &
+  Readonly<{ confirmDisclosure: () => Promise<boolean> }>;
 
 type View =
   | Readonly<{ status: "question" }>
   | Readonly<{ answer: string; status: "loading" | "answered" }>
   | Readonly<{ message: string; question: string; status: "failure" }>;
 
-export const AskGlossaryCommand = ({
-  dependencies,
-  // eslint-disable-next-line max-lines-per-function
-}: Readonly<{ dependencies: AskGlossaryCommandDependencies }>): ReactElement => {
-  const [question, setQuestion] = useState("");
-  const [error, setError] = useState("");
-  const [view, setView] = useState<View>({ status: "question" });
+type AskRequest = Readonly<{
+  dependencies: AskGlossaryCommandDependencies;
+  question: string;
+  setError: (message: string) => void;
+  setView: Dispatch<SetStateAction<View>>;
+}>;
+
+const requestAnswer = async (
+  { dependencies, question, setView }: AskRequest,
+  signal: AbortSignal,
+  isCurrent: () => boolean,
+): Promise<void> => {
+  setView({ answer: "", status: "loading" });
+  const outcome = await runAskGlossary({
+    askAi: dependencies.askAi,
+    canAccessAi: dependencies.canAccessAi,
+    loadTerms: dependencies.loadTerms,
+    onData: (chunk) => {
+      if (isCurrent() && !signal.aborted) {
+        setView((current) =>
+          current.status === "loading" ? { answer: current.answer + chunk, status: "loading" } : current,
+        );
+      }
+    },
+    question,
+    signal,
+  });
+  if (signal.aborted) {
+    return;
+  }
+  if (outcome.status === "answered") {
+    setView({ answer: outcome.answer, status: "answered" });
+  } else if (outcome.status === "failed") {
+    setView({ message: outcome.message, question, status: "failure" });
+  }
+};
+
+const useAskRequest = (request: AskRequest): Readonly<{ askQuestion: () => Promise<void>; cancel: () => void }> => {
+  const { dependencies, question, setError, setView } = request;
   const acknowledged = useRef(false);
   const activeController = useRef<AbortController | null>(null);
 
   useEffect(() => (): void => activeController.current?.abort(), []);
 
-  const returnToQuestion = (value: string): void => {
+  const cancel = (): void => {
     activeController.current?.abort();
     activeController.current = null;
-    setQuestion(value);
-    setError("");
-    setView({ status: "question" });
-  };
-
-  const requestAnswer = async (signal: AbortSignal): Promise<void> => {
-    setView({ answer: "", status: "loading" });
-    const outcome = await runAskGlossary({
-      askAi: dependencies.askAi,
-      canAccessAi: dependencies.canAccessAi,
-      loadTerms: dependencies.loadTerms,
-      onData: (chunk) => {
-        if (activeController.current?.signal === signal && !signal.aborted) {
-          setView((current) =>
-            current.status === "loading" ? { answer: current.answer + chunk, status: "loading" } : current,
-          );
-        }
-      },
-      question,
-      signal,
-    });
-    if (signal.aborted) {
-      return;
-    }
-    if (outcome.status === "answered") {
-      setView({ answer: outcome.answer, status: "answered" });
-    } else if (outcome.status === "failed") {
-      setView({ message: outcome.message, question, status: "failure" });
-    }
   };
 
   const askQuestion = async (): Promise<void> => {
@@ -86,7 +84,7 @@ export const AskGlossaryCommand = ({
         }
         acknowledged.current = true;
       }
-      await requestAnswer(controller.signal);
+      await requestAnswer(request, controller.signal, () => activeController.current === controller);
     } catch {
       if (!controller.signal.aborted) {
         setError(
@@ -99,6 +97,50 @@ export const AskGlossaryCommand = ({
         activeController.current = null;
       }
     }
+  };
+
+  return { askQuestion, cancel };
+};
+
+type QuestionFormProps = Readonly<{
+  askQuestion: () => Promise<void>;
+  error: string;
+  onChange: (value: string) => void;
+  question: string;
+}>;
+
+const QuestionForm = ({ askQuestion, error, onChange, question }: QuestionFormProps): ReactElement => {
+  return (
+    <Form
+      actions={
+        <ActionPanel>
+          <Action.SubmitForm title="Ask Glossary" onSubmit={() => askQuestion()} />
+        </ActionPanel>
+      }
+    >
+      <Form.TextArea id="question" title="Question" value={question} error={error} onChange={onChange} />
+      <Form.Description text={`${disclosureMessage} Opening this command alone sends nothing.`} />
+    </Form>
+  );
+};
+
+export const AskGlossaryCommand = ({
+  dependencies,
+}: Readonly<{ dependencies: AskGlossaryCommandDependencies }>): ReactElement => {
+  const [question, setQuestion] = useState("");
+  const [error, setError] = useState("");
+  const [view, setView] = useState<View>({ status: "question" });
+  const { askQuestion, cancel } = useAskRequest({ dependencies, question, setError, setView });
+
+  const changeQuestion = (value: string): void => {
+    setQuestion(value);
+    setError("");
+  };
+
+  const returnToQuestion = (value: string): void => {
+    cancel();
+    changeQuestion(value);
+    setView({ status: "question" });
   };
 
   if (view.status !== "question") {
@@ -119,27 +161,7 @@ export const AskGlossaryCommand = ({
     );
   }
 
-  return (
-    <Form
-      actions={
-        <ActionPanel>
-          <Action.SubmitForm title="Ask Glossary" onSubmit={() => askQuestion()} />
-        </ActionPanel>
-      }
-    >
-      <Form.TextArea
-        id="question"
-        title="Question"
-        value={question}
-        error={error}
-        onChange={(value) => {
-          setQuestion(value);
-          setError("");
-        }}
-      />
-      <Form.Description text={`${disclosureMessage} Opening this command alone sends nothing.`} />
-    </Form>
-  );
+  return <QuestionForm askQuestion={askQuestion} error={error} onChange={changeQuestion} question={question} />;
 };
 
 const askAi: AskGlossaryAi = async (prompt, { onData, signal }) => {

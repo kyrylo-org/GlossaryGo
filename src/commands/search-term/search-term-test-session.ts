@@ -4,39 +4,26 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { stringify } from "yaml";
 import { confirmAlert, getPreferenceValues } from "@raycast/api";
-import { removeTemporaryDirectories } from "../../glossary/glossary-test-utils";
 import type { GlossaryChange } from "../../glossary/apply-glossary-change";
-import type * as GlossaryRepoModule from "../../glossary-repo/glossary-repo";
 import { raycastApiMocks } from "../../test/raycast-api-stub";
 import type { Term } from "../../glossary/glossary-types";
-import type * as RaycastUtils from "@raycast/utils";
 
 const mocks = vi.hoisted(() => ({
   load: vi.fn<(path: string, signal?: AbortSignal) => Promise<readonly Term[]>>(),
   path: "/tmp/first.yaml",
   save: vi.fn<(path: string, change: GlossaryChange) => Promise<void>>(),
 }));
-vi.mock("@raycast/utils", async (importOriginal) => ({
-  ...(await importOriginal<typeof RaycastUtils>()),
-  showFailureToast: vi.fn<() => Promise<void>>().mockResolvedValue(),
-}));
 vi.mock("../../glossary-repo/get-glossary-target", () => ({
   getGlossaryTarget: (): Promise<{ createParent: boolean; path: string }> =>
     Promise.resolve({ createParent: false, path: mocks.path }),
 }));
-vi.mock("../../glossary-repo/glossary-repo", async (importOriginal) => {
-  const actual = await importOriginal<typeof GlossaryRepoModule>();
-  return {
-    ...actual,
-    glossaryRepo: ({ path, ...location }: GlossaryRepoModule.GlossaryLocation): GlossaryRepoModule.GlossaryRepo => ({
-      ...actual.glossaryRepo({ path, ...location }),
-      add: async (term) => mocks.save(path, { term, type: "add" }),
-      delete: async (original) => mocks.save(path, { original, type: "delete" }),
-      edit: async (original, term) => mocks.save(path, { original, term, type: "edit" }),
-      loadSource: async (signal) => stringify({ terms: await mocks.load(path, signal) }),
-    }),
-  };
-});
+vi.mock("../../glossary-repo/save-glossary-change", () => ({
+  saveGlossaryChange: (path: string, change: GlossaryChange): Promise<void> => mocks.save(path, change),
+}));
+vi.mock("../../glossary-repo/load-glossary", () => ({
+  loadGlossarySource: async (path: string, signal?: AbortSignal): Promise<string> =>
+    stringify({ terms: await mocks.load(path, signal) }),
+}));
 export const terms = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Zulu"].map((term) => ({
   definition: `${term} definition`,
   term,
@@ -71,17 +58,6 @@ beforeEach(() => {
   raycastApiMocks.copy.mockResolvedValue();
   raycastApiMocks.showToast.mockResolvedValue();
 });
-afterEach(async () => {
-  cleanup();
-  await removeTemporaryDirectories();
-});
-
-export const fieldValue = (id: string): string => {
-  const field = screen.getByTestId(id);
-  if (!(field instanceof globalThis.HTMLInputElement) && !(field instanceof globalThis.HTMLTextAreaElement)) {
-    throw new TypeError(`Missing ${id} field.`);
-  }
-  return field.value;
-};
+afterEach(cleanup);
 
 export { mocks };

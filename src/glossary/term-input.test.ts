@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { termFromValues, validateTermField } from "./term-form-logic";
+import { termFromValues, validateTermField } from "./term-input";
 
 test("trims the name and preserves the definition exactly", () => {
   const definition = "  First line\nSecond line  ";

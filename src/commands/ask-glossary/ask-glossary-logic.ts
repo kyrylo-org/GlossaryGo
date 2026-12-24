@@ -7,7 +7,7 @@ export type AskGlossaryAi = (
   options: Readonly<{ onData: (chunk: string) => void; signal: AbortSignal }>,
 ) => Promise<string>;
 
-export type AskGlossaryOutcome =
+type AskGlossaryOutcome =
   | Readonly<{ answer: string; status: "answered" }>
   | Readonly<{ status: "cancelled" }>
   | Readonly<{

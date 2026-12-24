@@ -1,10 +1,9 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { chmod, mkdir } from "node:fs/promises";
 
-import { GlossaryError } from "./glossary";
-import { createTemporaryPath, loadGlossary, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
-
-afterEach(removeTemporaryDirectories);
+import { GlossaryError } from "../glossary/glossary-error";
+import { createTemporaryPath, writeGlossary } from "../test/glossary-test-utils";
+import { loadGlossary } from "./load-glossary";
 
 describe("loadGlossary file selection", () => {
   test.each(["team-notes.yaml", "vocabulary.yml"])("loads an existing %s glossary", async (filename) => {

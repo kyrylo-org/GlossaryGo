@@ -1,7 +1,8 @@
-import { Action, ActionPanel, Detail, getPreferenceValues } from "@raycast/api";
+import { Action, ActionPanel, Detail } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
 import type { ReactElement } from "react";
 
+import { readGlossaryFilePreference } from "../glossary-repo/select-glossary-file";
 import { getGlossaryTarget, type EffectiveGlossaryTarget } from "../glossary-repo/get-glossary-target";
 
 type TargetProps = Readonly<{ children: (target: EffectiveGlossaryTarget) => ReactElement }>;
@@ -32,6 +33,6 @@ const ResolveTarget = ({ children }: TargetProps): ReactElement | null => {
 };
 
 export const GlossaryTargetView = ({ children }: TargetProps): ReactElement => {
-  const { glossaryFile } = getPreferenceValues<{ glossaryFile?: string }>();
+  const glossaryFile = readGlossaryFilePreference();
   return <ResolveTarget key={glossaryFile}>{children}</ResolveTarget>;
 };

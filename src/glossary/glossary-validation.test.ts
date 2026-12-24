@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 
 import { applyGlossaryChange } from "./apply-glossary-change";
-import { GlossaryError, parseGlossarySource, type GlossaryErrorCode } from "./glossary";
+import { parseGlossarySource } from "./glossary";
+import { GlossaryError, type GlossaryErrorCode } from "./glossary-error";
 
 const rootError = (line: number) =>
   ["invalid-schema", `The glossary root must contain exactly one terms sequence near line ${line}.`, line] as const;

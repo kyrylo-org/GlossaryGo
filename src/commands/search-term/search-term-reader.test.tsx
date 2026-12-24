@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /// <reference lib="dom" />
 
-import { mocks, names, search, reload, fieldValue } from "./search-term-test-session";
+import { mocks, names, search, reload } from "./search-term-test-session";
+import { fieldValue } from "../../test/field-value";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import Command from "./search-term";

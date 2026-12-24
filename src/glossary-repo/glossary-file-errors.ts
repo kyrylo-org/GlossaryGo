@@ -1,6 +1,9 @@
 import { createMissingError, createUnreadableError, GlossaryError } from "../glossary/glossary-error";
 import { isGlossaryLoadCancelledError } from "../glossary/glossary-load-cancellation";
-import { hasFileSystemCode } from "./has-file-system-code";
+
+export const hasFileSystemCode = (error: unknown, code: string): boolean => {
+  return error instanceof Error && "code" in error && error.code === code;
+};
 
 export const invalidExtensionError = (): GlossaryError =>
   new GlossaryError("invalid-extension", "Choose a file with the .yaml or .yml extension.");

@@ -1,8 +1,7 @@
 import type { FileHandle } from "node:fs/promises";
 import { TextDecoder } from "node:util";
 
-import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
-import { GlossaryError } from "../glossary/glossary-error";
+import { createTooLargeError, GlossaryError, MAXIMUM_GLOSSARY_BYTES } from "../glossary/glossary-error";
 import { throwIfGlossaryLoadCancelled } from "../glossary/glossary-load-cancellation";
 
 const readChunkBytes = 64 * 1024;
@@ -10,7 +9,7 @@ const readChunkBytes = 64 * 1024;
 export const readGlossaryBytes = async (handle: FileHandle, size: bigint, signal?: AbortSignal): Promise<Buffer> => {
   throwIfGlossaryLoadCancelled(signal);
   if (size > BigInt(MAXIMUM_GLOSSARY_BYTES)) {
-    throw new GlossaryError("too-large", "The glossary file is larger than 5 MiB.");
+    throw createTooLargeError();
   }
 
   const chunks: Buffer[] = [];
@@ -29,7 +28,7 @@ export const readGlossaryBytes = async (handle: FileHandle, size: bigint, signal
   }
 
   if (totalBytes > MAXIMUM_GLOSSARY_BYTES) {
-    throw new GlossaryError("too-large", "The glossary file is larger than 5 MiB.");
+    throw createTooLargeError();
   }
 
   return Buffer.concat(chunks, totalBytes);

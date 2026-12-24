@@ -5,12 +5,24 @@ import { memo, useCallback, useMemo, useState, type ReactElement } from "react";
 import { GlossaryTargetView } from "../../components/glossary-target-view";
 import type { EffectiveGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 import { isExistingGlossaryFile } from "../../glossary-repo/glossary-paths";
+import { getEntryIdentity } from "../../glossary/entry-identity";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
-import { toSearchRow, type SearchRow } from "./result-items";
 import { EmptySearchActions, RecoveryActions, type SearchActionsProps } from "./search-actions";
 import { TermActions } from "./term-actions";
-import { useGlossary, type CommandState } from "./use-glossary";
+import type { CommandState } from "./glossary-reducer";
+import { useGlossary } from "./use-glossary";
+
+type SearchRow = Readonly<{ id: string; subtitle: string; term: Term }>;
+
+const toSearchRow = (term: Term, index: number): SearchRow => {
+  const identity = getEntryIdentity(term);
+  if (!identity || identity.equivalentCount < 2) {
+    return { id: identity?.id ?? String(index), subtitle: "", term };
+  }
+  const preview = term.definition.replaceAll(/\s+/gu, " ").trim().slice(0, 100);
+  return { id: identity.id, subtitle: `Entry ${identity.index + 1} · ${preview}`, term };
+};
 
 type ResultItemProps = SearchActionsProps & SearchRow;
 

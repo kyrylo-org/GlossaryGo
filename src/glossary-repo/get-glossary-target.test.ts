@@ -1,15 +1,14 @@
 import { LocalStorage, getPreferenceValues } from "@raycast/api";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { getGlossaryTarget } from "./get-glossary-target";
-import { removeTemporaryDirectories, writeGlossary } from "../glossary/glossary-test-utils";
+import { writeGlossary } from "../test/glossary-test-utils";
 import { selectGlossaryFile } from "./select-glossary-file";
 
 beforeEach(async () => {
   await LocalStorage.clear();
   vi.mocked(getPreferenceValues).mockReturnValue({ glossaryFile: "/legacy/glossary.yaml" });
 });
-afterEach(removeTemporaryDirectories);
 
 describe("effective Glossary File selection", () => {
   test("retains the configured glossary until an existing file is explicitly activated", async () => {

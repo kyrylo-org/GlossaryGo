@@ -1,9 +1,9 @@
 import { isSeq, type Node as YamlNode, type YAMLSeq } from "yaml";
 
-import { MAXIMUM_GLOSSARY_BYTES } from "../constants";
 import type { Term } from "./glossary-types";
-import { GlossaryError } from "./glossary-error";
+import { createTooLargeError, GlossaryError, MAXIMUM_GLOSSARY_BYTES } from "./glossary-error";
 import { resolveSelectedIndex } from "./entry-identity";
+import { termFromValues, validateTermValues } from "./term-input";
 import { compareTermNames } from "./term-name-order";
 import { parseValidatedGlossarySource } from "./validated-glossary-source";
 
@@ -13,11 +13,10 @@ export type GlossaryChange =
   | Readonly<{ original: Term; type: "delete" }>;
 
 const normalizeTerm = (term: Term): Term => {
-  const normalizedTerm = { definition: term.definition, term: term.term.trim() };
-  if (normalizedTerm.term.length === 0 || normalizedTerm.definition.trim().length === 0) {
+  if (validateTermValues(term)) {
     throw new GlossaryError("invalid-schema", "Term and definition must contain non-whitespace text.");
   }
-  return normalizedTerm;
+  return termFromValues(term);
 };
 
 const sortTermsSequence = (sequence: YAMLSeq<YamlNode>, terms: readonly Term[]): void => {
@@ -86,7 +85,7 @@ export const applyGlossaryChange = (source: string, change: GlossaryChange): str
   separateTerms(sequence);
   const nextSource = `${source.startsWith("\uFEFF") ? "\uFEFF" : ""}${document.toString()}`;
   if (Buffer.byteLength(nextSource, "utf8") > MAXIMUM_GLOSSARY_BYTES) {
-    throw new GlossaryError("too-large", "The glossary file is larger than 5 MiB.");
+    throw createTooLargeError();
   }
   parseValidatedGlossarySource(nextSource);
   return nextSource;

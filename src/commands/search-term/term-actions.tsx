@@ -1,16 +1,33 @@
-import { Action, ActionPanel, Alert, confirmAlert, Detail, Icon, Keyboard, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Alert,
+  Clipboard,
+  confirmAlert,
+  Detail,
+  Icon,
+  Keyboard,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { useRef, type ReactElement } from "react";
 
-import { OpenGlossaryFileAction } from "../../components/open-glossary-file-action";
-import { RevealGlossaryFileAction } from "../../components/reveal-glossary-file-action";
+import { GlossaryFileActions } from "../../components/glossary-file-actions";
 import { TermForm } from "../../components/term-form";
 import { glossaryRepo } from "../../glossary-repo/glossary-repo";
 import type { Term } from "../../glossary/glossary-types";
 import { renderPlainTextAsMarkdown } from "../../utils/render-plain-text-as-markdown";
 import { runAction } from "../../utils/run-action";
-import { copyWithFeedback } from "./copy-with-feedback";
 import { runDeleteTerm } from "./delete-term-logic";
 import { AddTermAction, ReloadAction, type SearchActionsProps } from "./search-actions";
+
+const copyWithFeedback = (content: string, label: "Definition" | "Term", onCopied: () => void): void => {
+  runAction(async () => {
+    await Clipboard.copy(content);
+    onCopied();
+    await showToast({ style: Toast.Style.Success, title: `${label} copied` }).catch(() => null);
+  }, `${label} could not be copied`);
+};
 
 type EditTermActionProps = Readonly<{
   glossaryFile: string;
@@ -46,8 +63,6 @@ const EditTermAction = ({
   );
 };
 
-type DeletionLock = { current: boolean };
-
 type DeleteTermActionProps = Readonly<{
   glossaryFile: string;
   onReload: () => Promise<void>;
@@ -72,7 +87,7 @@ const showDeleteSuccess = async (): Promise<void> => {
 };
 
 const DeleteTermAction = ({ glossaryFile, onReload, term }: DeleteTermActionProps): ReactElement => {
-  const deleting: DeletionLock = useRef(false);
+  const deleting = useRef(false);
   return (
     <Action
       title="Delete Term"
@@ -136,8 +151,7 @@ const FullDefinition = ({
       actions={
         <ActionPanel>
           <CopyTermActions onTermUsed={onTermUsed} term={term} />
-          <RevealGlossaryFileAction glossaryFile={glossaryFile} />
-          <OpenGlossaryFileAction glossaryFile={glossaryFile} isAvailable={openWithAvailable} />
+          <GlossaryFileActions glossaryFile={glossaryFile} openWithAvailable={openWithAvailable} />
         </ActionPanel>
       }
     />
@@ -172,8 +186,7 @@ export const TermActions = ({ term, ...props }: TermActionsProps): ReactElement 
         />
         <DeleteTermAction glossaryFile={props.glossaryFile} onReload={props.onDeleteReload} term={term} />
         <ReloadAction onReload={props.onReload} />
-        <RevealGlossaryFileAction glossaryFile={props.glossaryFile} />
-        <OpenGlossaryFileAction glossaryFile={props.glossaryFile} isAvailable={props.openWithAvailable} />
+        <GlossaryFileActions glossaryFile={props.glossaryFile} openWithAvailable={props.openWithAvailable} />
       </ActionPanel.Section>
     </ActionPanel>
   );

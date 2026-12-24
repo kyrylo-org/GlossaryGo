@@ -1,12 +1,10 @@
 import { mkdir, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { afterEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 
-import { createTemporaryPath, removeTemporaryDirectories, writeGlossary } from "./glossary-test-utils";
-import { resolveGlossaryTarget } from "../glossary-repo/resolve-glossary-target";
-
-afterEach(removeTemporaryDirectories);
+import { createTemporaryPath, writeGlossary } from "../test/glossary-test-utils";
+import { resolveGlossaryTarget } from "./resolve-glossary-target";
 
 describe("resolveGlossaryTarget", () => {
   test.each(["custom.yaml", "vocabulary.yml"])("preserves a missing %s file preference", (filename) => {

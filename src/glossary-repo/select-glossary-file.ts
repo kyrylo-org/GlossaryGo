@@ -2,10 +2,13 @@ import { LocalStorage, getPreferenceValues } from "@raycast/api";
 
 import { throwIfGlossaryLoadCancelled } from "../glossary/glossary-load-cancellation";
 import { glossaryRepo } from "./glossary-repo";
-import { hasGlossaryExtension } from "./has-glossary-extension";
+import { hasGlossaryExtension } from "./glossary-paths";
 
 const selectionKey = "glossary-file-selection";
-const configuredGlossaryFile = (): string => getPreferenceValues<{ glossaryFile?: string }>().glossaryFile ?? "";
+export const readGlossaryFilePreference = (): string | undefined =>
+  getPreferenceValues<{ glossaryFile?: string }>().glossaryFile;
+
+const configuredGlossaryFile = (): string => readGlossaryFilePreference() ?? "";
 
 type Selection = Readonly<{ path: string | undefined; preference: string }>;
 

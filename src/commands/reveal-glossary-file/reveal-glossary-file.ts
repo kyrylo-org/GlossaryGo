@@ -1,6 +1,6 @@
 import { Alert, confirmAlert, showInFinder } from "@raycast/api";
 
-import { openGlossarySelection } from "../../utils/open-glossary-selection";
+import { openGlossarySelection, selectionFailure } from "../../utils/open-glossary-selection";
 import { resolveRevealGlossaryPath } from "../../glossary-repo/glossary-paths";
 import { getGlossaryTarget } from "../../glossary-repo/get-glossary-target";
 
@@ -19,9 +19,8 @@ const showRecovery = async (title: string, message: string): Promise<void> => {
     await openGlossarySelection();
   } catch {
     await confirmAlert({
-      message: "Open Raycast root search and run Select Glossary File manually.",
+      ...selectionFailure,
       primaryAction: { title: "OK" },
-      title: "Could Not Open File Selection",
     });
   }
 };

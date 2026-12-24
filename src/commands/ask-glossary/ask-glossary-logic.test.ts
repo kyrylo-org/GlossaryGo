@@ -5,7 +5,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { MAX_GLOSSARY_CONTEXT_BYTES, buildAskGlossaryPrompt } from "./ask-glossary-context";
 import { GlossaryError } from "../../glossary/glossary-error";
-import { loadGlossary, removeTemporaryDirectories, writeGlossary } from "../../glossary/glossary-test-utils";
+import { writeGlossary } from "../../test/glossary-test-utils";
+import { loadGlossary } from "../../glossary-repo/load-glossary";
 import {
   MAX_ASK_QUESTION_CHARACTERS,
   runAskGlossary,
@@ -14,9 +15,8 @@ import {
 } from "./ask-glossary-logic";
 import type { Term } from "../../glossary/glossary-types";
 
-afterEach(async () => {
+afterEach(() => {
   vi.restoreAllMocks();
-  await removeTemporaryDirectories();
 });
 
 const terms: readonly Term[] = [{ definition: "Application Programming Interface", term: "API" }];

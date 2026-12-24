@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { prepareTermsForSearch, searchPreparedTerms } from "../commands/search-term/search";
-import { applyGlossaryChange } from "./apply-glossary-change";
-import { parseGlossarySource } from "./glossary";
+import { prepareTermsForSearch, searchPreparedTerms } from "./search";
+import { applyGlossaryChange } from "../../glossary/apply-glossary-change";
+import { parseGlossarySource } from "../../glossary/glossary";
 
 afterEach(() => {
   vi.restoreAllMocks();

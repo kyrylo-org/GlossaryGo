@@ -12,7 +12,6 @@ const tsParser = require("@typescript-eslint/parser");
 const raycastConfig = require("@raycast/eslint-config");
 const noComments = require("eslint-plugin-no-comments");
 const promise = require("eslint-plugin-promise");
-const react = require("eslint-plugin-react");
 const { default: reactDoctor } = require("eslint-plugin-react-doctor");
 const reactHooks = require("eslint-plugin-react-hooks");
 const reactRefreshModule = require("eslint-plugin-react-refresh");
@@ -25,11 +24,93 @@ const unicorn = unicornModule.default ?? unicornModule;
 const typescriptFiles = ["**/*.ts", "**/*.tsx"];
 const testFiles = ["**/*.test.ts", "**/*.test.tsx"];
 
+const commands = require("./package.json").commands;
+const classify = (category, pattern) => ({ category, pattern });
+const layer = (...categories) => ({ file: { categories } });
+const allow = (from, ...to) => ({ from, allow: { to } });
+const packages = (...source) => ({ module: { source } });
+const raycast = packages("@raycast/api", "@raycast/utils");
+const shared = layer("glossary", "repo-api", "utils");
+const builtins = (...names) => names.flatMap((name) => [`node:${name}`, name]);
+
+const boundaries = {
+  files: ["src/**/*.{ts,tsx}"],
+  plugins: { boundaries: require("eslint-plugin-boundaries") },
+  settings: {
+    "import/resolver": { typescript: { project: "./tsconfig.json" } },
+    "boundaries/root-path": __dirname,
+    "boundaries/files-single-match": true,
+    "boundaries/files": [
+      classify("test", ["src/test/**", "src/**/*.test.{ts,tsx}", "src/**/*-test-{session,utils}.{ts,tsx}"]),
+      classify("manifest", "package.json"),
+      classify("glossary", "src/glossary/**"),
+      classify(
+        "repo-api",
+        "src/glossary-repo/{glossary-repo,glossary-paths,get-glossary-target,select-glossary-file}.ts",
+      ),
+      classify("repo", "src/glossary-repo/**"),
+      classify("components", "src/components/**"),
+      classify("utils", "src/utils/**"),
+      ...commands.flatMap(({ name }) => [
+        classify(`entry-${name}`, `src/${name}.{ts,tsx}`),
+        classify(`command-${name}`, `src/commands/${name}/**`),
+      ]),
+    ],
+  },
+  rules: {
+    "boundaries/no-unknown-files": "error",
+    "boundaries/dependencies": [
+      "error",
+      {
+        default: "disallow",
+        checkAllOrigins: true,
+        checkInternals: true,
+        checkUnknownLocals: true,
+        policies: [
+          allow(
+            layer("test"),
+            layer("*"),
+            raycast,
+            packages("@testing-library/react", "react", "vitest", "yaml"),
+            packages(...builtins("fs", "fs/promises", "os", "path")),
+          ),
+          allow(layer("glossary"), layer("glossary"), packages("yaml", "node:crypto", "crypto")),
+          allow(
+            layer("repo", "repo-api"),
+            layer("repo", "repo-api", "glossary"),
+            packages(...builtins("fs", "fs/promises", "path", "util", "crypto")),
+          ),
+          allow(layer("repo-api"), packages("@raycast/api")),
+          allow(layer("utils"), layer("utils"), raycast),
+          allow(layer("components"), layer("components"), shared, raycast, packages("react")),
+          ...commands.flatMap(({ name, mode }) => {
+            const command = layer(`command-${name}`);
+            const ui = mode === "view" ? [layer("components"), packages("react")] : [];
+            return [
+              allow(layer(`entry-${name}`), { file: { path: `src/commands/${name}/${name}.{ts,tsx}` } }),
+              allow(command, command, shared, raycast, ...ui),
+            ];
+          }),
+        ],
+      },
+    ],
+  },
+};
+
 module.exports = defineConfig([
   ...raycastConfig,
+  boundaries,
   {
-    ...react.configs.flat["jsx-runtime"],
-    files: typescriptFiles,
+    files: commands.map(({ name }) => `src/${name}.{ts,tsx}`),
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Program:not(:has(ImportDeclaration[importKind='value'] > ImportDefaultSpecifier))",
+          message: "Import the default command implementation for this Raycast entry.",
+        },
+      ],
+    },
   },
   {
     ...reactHooks.configs.flat.recommended,
@@ -50,11 +131,10 @@ module.exports = defineConfig([
   {
     files: typescriptFiles,
     languageOptions: {
-      globals: {
-        Preferences: "readonly",
-      },
       parser: tsParser,
       parserOptions: {
+        ecmaFeatures: { jsx: true },
+        jsxPragma: null,
         projectService: true,
         tsconfigRootDir: __dirname,
       },
@@ -81,8 +161,6 @@ module.exports = defineConfig([
       "no-continue": "error",
       "no-duplicate-imports": "error",
       "no-else-return": "error",
-      "no-empty": "error",
-      "no-fallthrough": "error",
       "no-implicit-coercion": "error",
       "no-inner-declarations": "error",
       "no-inline-comments": "error",
@@ -134,19 +212,12 @@ module.exports = defineConfig([
       "@typescript-eslint/explicit-module-boundary-types": "error",
       "@typescript-eslint/no-confusing-non-null-assertion": "error",
       "@typescript-eslint/no-dynamic-delete": "error",
-      "@typescript-eslint/no-empty-object-type": "error",
-      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/no-invalid-void-type": "error",
       "@typescript-eslint/no-misused-promises": "error",
-      "@typescript-eslint/no-namespace": "error",
       "@typescript-eslint/no-non-null-asserted-nullish-coalescing": "error",
       "@typescript-eslint/no-non-null-assertion": "error",
-      "@typescript-eslint/no-require-imports": "error",
-      "@typescript-eslint/no-unnecessary-type-constraint": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
-      "@typescript-eslint/no-unsafe-function-type": "error",
-      "@typescript-eslint/no-var-requires": "error",
       "@typescript-eslint/only-throw-error": "error",
       "@typescript-eslint/prefer-find": "error",
       "@typescript-eslint/prefer-for-of": "error",
@@ -154,7 +225,6 @@ module.exports = defineConfig([
       "@typescript-eslint/prefer-includes": "error",
       "@typescript-eslint/prefer-nullish-coalescing": "error",
       "@typescript-eslint/prefer-readonly": "error",
-      "@typescript-eslint/prefer-ts-expect-error": "error",
       "@typescript-eslint/require-await": "error",
       "@typescript-eslint/restrict-plus-operands": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
@@ -175,7 +245,6 @@ module.exports = defineConfig([
       "promise/param-names": "error",
       "promise/prefer-catch": "error",
       "promise/valid-params": "error",
-      "react-hooks/rules-of-hooks": "error",
       "react-refresh/only-export-components": "error",
       "unicorn/consistent-assert": "error",
       "unicorn/consistent-date-clone": "error",
@@ -230,7 +299,7 @@ module.exports = defineConfig([
   },
   {
     files: typescriptFiles,
-    ignores: ["src/glossary-repo/**", "src/glossary/glossary-test-utils.ts", ...testFiles],
+    ignores: ["src/glossary-repo/**", "src/test/glossary-test-utils.ts", ...testFiles],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -242,7 +311,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ["src/**/*.{ts}"],
+    files: ["src/**/*.{ts,tsx}"],
     rules: {
       "max-lines": ["error", 350],
     },
