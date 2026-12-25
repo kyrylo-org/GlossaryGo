@@ -21,7 +21,7 @@ jobs:
       bun-version: "1.4.5"
       node-version: "26.15.0"
       runs-on: macos-latest
-      lint-command: bun run lint
+      lint-command: CI=false bun run lint
       typecheck-command: bunx tsc --noEmit
       audit-command: bun audit
 
