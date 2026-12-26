@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   lint:
-    uses: kyrylo-org/ci/.github/workflows/lint.yml@f9ec6bcbf0b6c53b03ecf59ea39eb67c564459a3 # v1.0.0
+    uses: kyrylo-org/ci/.github/workflows/lint.yml@1c872a76a3e74dc8a77938b4021b7885b8a3ce9d # v2.0.0
     permissions:
       contents: read
     with:
@@ -26,7 +26,7 @@ jobs:
       audit-command: bun audit
 
   test:
-    uses: kyrylo-org/ci/.github/workflows/test.yml@f9ec6bcbf0b6c53b03ecf59ea39eb67c564459a3 # v1.0.0
+    uses: kyrylo-org/ci/.github/workflows/test.yml@1c872a76a3e74dc8a77938b4021b7885b8a3ce9d # v2.0.0
     permissions:
       contents: read
     with:
@@ -36,7 +36,7 @@ jobs:
       test-command: bun run test
 
   build:
-    uses: kyrylo-org/ci/.github/workflows/build.yml@f9ec6bcbf0b6c53b03ecf59ea39eb67c564459a3 # v1.0.0
+    uses: kyrylo-org/ci/.github/workflows/build.yml@1c872a76a3e74dc8a77938b4021b7885b8a3ce9d # v2.0.0
     permissions:
       contents: read
     with:
